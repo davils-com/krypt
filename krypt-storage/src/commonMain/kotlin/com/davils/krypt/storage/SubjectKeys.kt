@@ -50,8 +50,7 @@ public class SubjectKeys(public val vault: KeysetVault) {
      */
     public suspend fun aead(subject: String): Outcome<KeysetAead, KeysetFailure> {
         val name = nameOf(subject)
-        val loaded = vault.load(name)
-        val keyset = when (loaded) {
+        val keyset = when (val loaded = vault.load(name)) {
             is Outcome.Success -> loaded
             is Outcome.Failure -> createdOr(name, loaded)
         }

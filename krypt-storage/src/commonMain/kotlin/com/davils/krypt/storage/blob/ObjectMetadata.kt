@@ -54,7 +54,12 @@ public class ObjectMetadata(
 
     init {
         require(attributes.size <= MAXIMUM_ATTRIBUTES) { "An object has at most $MAXIMUM_ATTRIBUTES attributes" }
-        val texts = listOf(name, contentType) + attributes.keys + attributes.values
+        val texts = buildList {
+            add(name)
+            add(contentType)
+            addAll(attributes.keys)
+            addAll(attributes.values)
+        }
         require(
             texts.all { text -> text.length <= MAXIMUM_TEXT },
         ) { "A text of an object has at most $MAXIMUM_TEXT characters" }

@@ -225,8 +225,7 @@ public class EncryptedBlobStore(
      */
     public suspend fun get(name: String): Outcome<ByteString, StorageFailure> {
         val sink = BufferSink(Int.MAX_VALUE)
-        val result = read(name, sink)
-        val content = when (result) {
+        val content = when (val result = read(name, sink)) {
             is Outcome.Success -> Outcome.Success(sink.toByteString())
             is Outcome.Failure -> result
         }
@@ -346,7 +345,7 @@ public class EncryptedBlobStore(
     private suspend fun readableVersion(name: String, keys: List<String>): Long? {
         val located = try {
             locate(name, keys)
-        } catch (ignored: StorageRefusal) {
+        } catch (_: StorageRefusal) {
             null
         }
         val metadata = located?.metadata
