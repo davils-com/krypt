@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.io.bytestring.ByteString
 
 /**
- * Reads [bytes] as a source.
+ * Reads the receiver bytes as a source.
  *
  * @receiver the bytes, which the source reads without copying; they must not change while it is read.
  * @return the source.
@@ -31,7 +31,7 @@ import kotlinx.io.bytestring.ByteString
 public fun ByteArray.asByteSource(): ByteSource = ArraySource(this)
 
 /**
- * Reads [bytes] as a source.
+ * Reads the receiver bytes as a source.
  *
  * @receiver the bytes.
  * @return the source.

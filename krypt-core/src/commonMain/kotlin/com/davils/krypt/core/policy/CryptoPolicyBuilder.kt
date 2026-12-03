@@ -210,15 +210,17 @@ public class CryptoPolicyBuilder internal constructor(
     override fun assemble(): CryptoPolicy = CryptoPolicy(this)
 
     private companion object {
-        val ALL: List<Algorithm> = DigestAlgorithm.entries +
-            MacAlgorithm.entries +
-            AeadAlgorithm.entries +
-            KeyWrapAlgorithm.entries +
-            KdfAlgorithm.entries +
-            SignatureAlgorithm.entries +
-            KeyAgreementAlgorithm.entries +
-            AsymmetricEncryptionAlgorithm.entries +
-            KemAlgorithm.entries
+        val ALL: List<Algorithm> = buildList {
+            addAll(DigestAlgorithm.entries)
+            addAll(MacAlgorithm.entries)
+            addAll(AeadAlgorithm.entries)
+            addAll(KeyWrapAlgorithm.entries)
+            addAll(KdfAlgorithm.entries)
+            addAll(SignatureAlgorithm.entries)
+            addAll(KeyAgreementAlgorithm.entries)
+            addAll(AsymmetricEncryptionAlgorithm.entries)
+            addAll(KemAlgorithm.entries)
+        }
 
         val CURRENT: List<Algorithm> = ALL.filterNot { algorithm -> algorithm.isLegacy }
 
