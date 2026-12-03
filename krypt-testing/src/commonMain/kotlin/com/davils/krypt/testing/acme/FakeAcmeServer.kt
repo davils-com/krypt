@@ -73,7 +73,8 @@ public class FakeAcmeServer(
      *
      * @since 1.0.0
      */
-    override val isPlainHttpAllowed: Boolean = baseUrl.startsWith(HTTP)
+    override val isPlainHttpAllowed: Boolean =
+        baseUrl.substringBefore(delimiter = SCHEME_SEPARATOR, missingDelimiterValue = "") == PLAIN_SCHEME
 
     /**
      * Returns every request the server received, in order.
@@ -125,6 +126,8 @@ public class FakeAcmeServer(
          */
         public const val DEFAULT_BASE_URL: String = "https://acme.test"
 
-        private const val HTTP: String = "http://"
+        private const val PLAIN_SCHEME: String = "http"
+
+        private const val SCHEME_SEPARATOR: String = "://"
     }
 }
