@@ -98,9 +98,9 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
 - **Names.** No type, file, function or property carries the name of the library as a prefix: `Crypto`, never
   `KryptCrypto`. The ids of the Gradle plugins keep their `krypt.` prefix. krypt uses the annotations of Kore, such as
   `DavilsInternal` and `DavilsDsl`; its only own annotation is `LegacyCryptography`.
-- **Immutable values.** Public types are immutable. No public `data class`: a public value writes `equals`,
-  `hashCode` and `toString` by hand and is listed in the `UseDataClass` excludes of `detekt.yaml`; `value class` stays
-  allowed.
+- **Immutable values.** Public types are immutable. No public `data class`: a public value declares its
+  properties in the constructor and writes `equals`, `hashCode` and `toString` by hand, which is why `UseDataClass` is
+  off in `detekt.yaml`; `value class` stays allowed.
 - **Kotlin first.** Suspending calls are the primary API, configuration is a DSL of `ValidatingBuilder`s, and typed
   results are `Outcome`s of Kore with sealed failures. Atomics come from `kotlin.concurrent.atomics` through a local
   `@OptIn(ExperimentalAtomicApi::class)`; experimental API never appears in a public signature.
