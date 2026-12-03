@@ -344,7 +344,7 @@ class CwtTest : FunSpec({
         everything { untaggedType = CoseMessageType.Sign1 }.untaggedType shouldBe CoseMessageType.Sign1
         everything { skew = 1.minutes }.skew shouldBe 1.minutes
         shouldThrow<ValidationException> { cwtValidation {} }
-        shouldThrow<ValidationException> { everything { skew = -1.minutes } }
+        shouldThrow<ValidationException> { everything { skew = (-1).minutes } }
         shouldThrow<ValidationException> { everything { skew = 2.hours } }
     }
 
