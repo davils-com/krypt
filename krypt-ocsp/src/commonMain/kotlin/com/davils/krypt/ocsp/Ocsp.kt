@@ -14,11 +14,8 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
-
 package com.davils.krypt.ocsp
 
-import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.outcome.Outcome
 import com.davils.krypt.asn1.Der
 import com.davils.krypt.asn1.DerInteger
