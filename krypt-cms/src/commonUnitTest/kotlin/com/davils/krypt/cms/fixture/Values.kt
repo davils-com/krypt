@@ -22,7 +22,7 @@ import io.kotest.matchers.shouldNotBe
 internal fun <T : Any> checkValue(value: T, same: T, different: List<T>): String {
     value shouldBe same
     value.hashCode() shouldBe same.hashCode()
-    value.equals(Any()) shouldBe false
+    (value == Any()) shouldBe false
     different.forEach { other -> value shouldNotBe other }
     return value.toString()
 }

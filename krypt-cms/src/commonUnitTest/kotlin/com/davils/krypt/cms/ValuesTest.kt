@@ -50,7 +50,7 @@ class ValuesTest : FunSpec({
                 CmsLimits(maximumNesting = 1),
             ),
         ) shouldContain "maximumNesting=${CmsLimits.DEFAULT_MAXIMUM_NESTING}"
-        val invalid = listOf<() -> CmsLimits>(
+        val invalid = listOf(
             { CmsLimits(maximumBytes = 0) },
             { CmsLimits(maximumBytes = CmsLimits.HARD_MAXIMUM_BYTES + 1) },
             { CmsLimits(maximumContentBytes = 0) },

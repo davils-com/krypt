@@ -183,7 +183,14 @@ class HostileEnvelopedTest : FunSpec({
         val base = EnvelopedBase(envelope)
         val credential = Credential.Kek(KEK_ID, kek())
         val originatorInfo = tagged(constructed(0), emptyList())
-        val extended = base.withParts(listOf(base.parts[0], originatorInfo) + base.parts.drop(1) + attributes(1))
+        val extended = base.withParts(
+            buildList {
+                add(base.parts[0])
+                add(originatorInfo)
+                addAll(base.parts.drop(1))
+                add(attributes(1))
+            },
+        )
         val decoded = cms.enveloped(extended)
         decoded.unprotectedAttributes shouldBe listOf(ATTRIBUTE)
         cms.opened(decoded, credential) shouldBe CONTENT

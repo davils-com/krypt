@@ -45,7 +45,7 @@ class TimeStampValuesTest : FunSpec({
             different = listOf(Accuracy(seconds = 1), Accuracy(millis = 2), Accuracy(millis = 1, micros = 1)),
         ) shouldBe "Accuracy(1ms)"
         Accuracy(seconds = 1, millis = PART, micros = PART).duration shouldBe 1_999.999.milliseconds
-        val invalid = listOf<() -> Accuracy>(
+        val invalid = listOf(
             { Accuracy() },
             { Accuracy(seconds = -1) },
             { Accuracy(millis = -1) },

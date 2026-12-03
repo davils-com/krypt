@@ -40,8 +40,14 @@ internal class SignedBase(val pki: Pki, val identity: Identity, val signed: Sign
         parts.with(index, value),
     )
 
-    fun withExtra(value: ByteString): ByteString =
-        contentInfo(ContentTypes.SignedData, parts.subList(fromIndex = 0, toIndex = SIGNERS) + value + parts[SIGNERS])
+    fun withExtra(value: ByteString): ByteString = contentInfo(
+        ContentTypes.SignedData,
+        buildList {
+            addAll(parts.subList(fromIndex = 0, toIndex = SIGNERS))
+            add(value)
+            add(parts[SIGNERS])
+        },
+    )
 
     companion object {
         suspend fun create(): SignedBase {

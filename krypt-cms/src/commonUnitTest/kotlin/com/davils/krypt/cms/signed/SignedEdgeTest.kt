@@ -76,12 +76,12 @@ class SignedEdgeTest : FunSpec({
                 signer(identity.signer, identity.certificate)
             }
         }
-        var signed = small.sign(CONTENT) { signer(identity.signer, identity.certificate) }
-        repeat(ATTRIBUTES) { index ->
-            val type = ObjectIdentifier.of("1.2.3.${index + 1}")
-            signed = small.addUnsignedAttribute(
-                signed,
-                signed.signers.single(),
+        val unsigned = small.sign(CONTENT) { signer(identity.signer, identity.certificate) }
+        val signed = (1..ATTRIBUTES).fold(unsigned) { current, number ->
+            val type = ObjectIdentifier.of("1.2.3.$number")
+            small.addUnsignedAttribute(
+                current,
+                current.signers.single(),
                 Attribute(type, listOf(der { nullValue() })),
             )
         }

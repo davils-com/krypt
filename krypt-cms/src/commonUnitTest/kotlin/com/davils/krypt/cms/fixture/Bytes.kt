@@ -17,8 +17,6 @@
 package com.davils.krypt.cms.fixture
 
 import com.davils.krypt.asn1.Der
-import com.davils.krypt.asn1.DerElement
-import com.davils.krypt.asn1.readRemaining
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.indexOf
 
@@ -48,6 +46,3 @@ internal fun indefinite(encoded: ByteString): ByteString {
     val head = byteArrayOf(SEQUENCE.toByte(), INDEFINITE.toByte())
     return ByteString(head + content.toByteArray() + byteArrayOf(0, 0))
 }
-
-internal fun children(encoded: ByteString): List<DerElement> =
-    checkNotNull(Der.decodeOrNull(encoded) { readSequence { readRemaining() } })
