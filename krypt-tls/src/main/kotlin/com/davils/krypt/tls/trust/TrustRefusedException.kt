@@ -16,6 +16,7 @@
 
 package com.davils.krypt.tls.trust
 
+import java.io.Serial
 import java.security.cert.CertificateException
 
 /**
@@ -31,6 +32,7 @@ import java.security.cert.CertificateException
 public class TrustRefusedException(public val failure: TrustFailure) :
     CertificateException("The peer is not trusted: $failure") {
     private companion object {
+        @Serial
         private const val serialVersionUID: Long = 1L
     }
 }
