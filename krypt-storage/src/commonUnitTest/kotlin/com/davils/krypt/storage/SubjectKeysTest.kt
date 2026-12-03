@@ -62,8 +62,9 @@ class SubjectKeysTest : FunSpec({
         val repository = MemoryRepository()
         val kms = LocalKms(crypto, crypto.keys.generateSecret())
         SubjectKeys(KeysetVault(keysets = keysets, repository = repository, kms = kms)).aead(ADA)
-        var isHidden = true
         val late = object : KeysetRepository by repository {
+            private var isHidden = true
+
             override suspend fun load(name: String): StoredKeyset? {
                 val found = repository.load(name).takeUnless { isHidden }
                 isHidden = false
