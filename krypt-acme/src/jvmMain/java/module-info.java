@@ -17,7 +17,6 @@
 /**
  * ACME of krypt: the client logic of RFC 8555 over a transport of the application.
  */
-@SuppressWarnings("module")
 module com.davils.krypt.acme {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.krypt.jose;

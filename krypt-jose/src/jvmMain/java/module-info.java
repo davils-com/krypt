@@ -17,7 +17,6 @@
 /**
  * JOSE of krypt: JSON Web Keys, signatures, encryption and tokens.
  */
-@SuppressWarnings("module")
 module com.davils.krypt.jose {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.krypt.x509;

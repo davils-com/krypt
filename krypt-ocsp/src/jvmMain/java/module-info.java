@@ -17,7 +17,6 @@
 /**
  * OCSP of krypt: requests, responses, verification, a revocation checker and a responder.
  */
-@SuppressWarnings("module")
 module com.davils.krypt.ocsp {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.krypt.x509;

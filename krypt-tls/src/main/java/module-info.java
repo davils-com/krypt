@@ -18,7 +18,6 @@
  * TLS of krypt: configured contexts, engines and socket factories, rotating key and trust managers, revocation,
  * Certificate Transparency, mutual TLS and hot reload.
  */
-@SuppressWarnings("module")
 module com.davils.krypt.tls {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.krypt.keystore;

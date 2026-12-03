@@ -17,7 +17,6 @@
 /**
  * COSE of krypt: deterministic CBOR, COSE messages, COSE keys and CBOR Web Tokens.
  */
-@SuppressWarnings("module")
 module com.davils.krypt.cose {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.krypt.x509;

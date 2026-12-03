@@ -17,7 +17,6 @@
 /**
  * Key sets of krypt: keys with ids and a lifecycle, envelope encryption and encrypted key sets.
  */
-@SuppressWarnings("module")
 module com.davils.krypt.keyset {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.krypt.primitive;

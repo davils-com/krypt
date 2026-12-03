@@ -17,7 +17,6 @@
 /**
  * CMS of krypt: signed, enveloped, authenticated-enveloped and encrypted data and RFC 3161 time stamps.
  */
-@SuppressWarnings("module")
 module com.davils.krypt.cms {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.krypt.x509;

@@ -17,7 +17,6 @@
 /**
  * SPIFFE of krypt: SPIFFE ids, SVIDs, trust bundles and their sources.
  */
-@SuppressWarnings("module")
 module com.davils.krypt.spiffe {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.krypt.jose;
