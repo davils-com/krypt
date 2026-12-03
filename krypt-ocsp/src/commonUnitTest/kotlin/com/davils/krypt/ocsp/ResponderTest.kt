@@ -89,10 +89,10 @@ class ResponderTest : FunSpec({
     test("answers without a nonce are cached and pre-signed") {
         val scenario = Scenario.create()
         val cache = OcspResponseCache()
-        var status: CertificateStatus = CertificateStatus.Good
-        val responder = scenario.authority.responder(source = { _ -> status }, cache = cache)
+        val statuses = mutableListOf<CertificateStatus>(CertificateStatus.Good)
+        val responder = scenario.authority.responder(source = { _ -> statuses.last() }, cache = cache)
         val first = responder.respond(scenario.request())
-        status = CertificateStatus.Unknown
+        statuses += CertificateStatus.Unknown
         responder.respond(scenario.request()) shouldBe first
         cache.size() shouldBe 1
         val fresh = responder.respond(scenario.request(nonceBytes = Ocsp.DEFAULT_NONCE_SIZE))
@@ -105,12 +105,7 @@ class ResponderTest : FunSpec({
 
     test("answers carry the extensions they are given") {
         val scenario = Scenario.create()
-        val extension = Extension(
-            ExtensionIds.OcspNoCheck,
-            false,
-            com.davils.krypt.ocsp.fixture
-                .der { nullValue() },
-        )
+        val extension = Extension(ExtensionIds.OcspNoCheck, false, der { nullValue() })
         val answer = SingleResponse(
             certId = scenario.certId(),
             status = CertificateStatus.Good,

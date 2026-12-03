@@ -56,9 +56,9 @@ class RevocationCheckerTest : FunSpec({
         val root = Authority.root()
         val ca = root.issue("ca", isCa = true)
         val leaf = ca.issue(LEAF).certificate
-        var revoked: CertificateStatus? = null
+        val revocations = mutableListOf<CertificateStatus>()
         val leafSource = OcspStatusSource { serial ->
-            revoked.takeIf { serial == leaf.serialNumber }
+            revocations.lastOrNull().takeIf { serial == leaf.serialNumber }
                 ?: CertificateStatus.Good
         }
         val responders = listOf(root.responder(), ca.responder(source = leafSource))
@@ -68,13 +68,13 @@ class RevocationCheckerTest : FunSpec({
         val checker = OcspRevocationChecker(ocsp, source)
         val validator = PathValidator(crypto, listOf(TrustAnchor.of(root.certificate)), checker)
         validator.validate(leaf, listOf(ca.certificate), AT).isValid shouldBe true
-        revoked = CertificateStatus.Revoked(NOW - 1.days)
+        revocations += CertificateStatus.Revoked(NOW - 1.days)
         val result = validator.validate(leaf, listOf(ca.certificate), AT)
         result.shouldBeInstanceOf<PathValidation.Invalid>().failure shouldBe PathFailure.Revoked
         val silent = PathValidator(
             crypto,
             listOf(TrustAnchor.of(root.certificate)),
-            OcspRevocationChecker(ocsp, OcspResponseSource { _, _, _ -> null }),
+            OcspRevocationChecker(ocsp, source = { _, _, _ -> null }),
         )
         val unknown = silent.validate(leaf, listOf(ca.certificate), AT)
         unknown.shouldBeInstanceOf<PathValidation.Invalid>().failure shouldBe PathFailure.RevocationUnknown
@@ -100,13 +100,13 @@ class RevocationCheckerTest : FunSpec({
         val late = checker.check(certificate = leaf, issuer = ca.certificate, anchor = anchor, at = NOW + 2.days)
         late shouldBe RevocationStatus.Unknown
         val unknown = ca.responder(source = { _ -> CertificateStatus.Unknown })
-        val answering = OcspRevocationChecker(ocsp, OcspResponseSource { request, _, _ -> unknown.respond(request) })
+        val answering = OcspRevocationChecker(ocsp, source = { request, _, _ -> unknown.respond(request) })
         answering.statusOf(
             certificate = leaf,
             issuer = ca.certificate,
             anchor = anchor,
         ) shouldBe RevocationStatus.Unknown
-        val garbage = OcspRevocationChecker(ocsp, OcspResponseSource { _, _, _ -> ByteString(1) })
+        val garbage = OcspRevocationChecker(ocsp, source = { _, _, _ -> ByteString(1) })
         garbage.statusOf(certificate = leaf, issuer = ca.certificate, anchor = anchor) shouldBe RevocationStatus.Unknown
         val noP256 = Crypto(
             environment {

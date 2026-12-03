@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(LegacyCryptography::class)
-
 package com.davils.krypt.ocsp
 
 import com.davils.kore.core.outcome.failureOrNull
@@ -24,7 +22,6 @@ import com.davils.krypt.asn1.DerInteger
 import com.davils.krypt.asn1.DerWriter
 import com.davils.krypt.asn1.ObjectIdentifier
 import com.davils.krypt.asn1.Tag
-import com.davils.krypt.core.LegacyCryptography
 import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.ocsp.fixture.SHA256_BYTES
 import com.davils.krypt.ocsp.fixture.Scenario
