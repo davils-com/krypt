@@ -37,7 +37,9 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import javax.net.ssl.SNIHostName
 import javax.net.ssl.SSLServerSocket
+import javax.net.ssl.SSLServerSocketFactory
 import javax.net.ssl.SSLSocket
+import javax.net.ssl.SSLSocketFactory
 import kotlin.concurrent.thread
 
 private const val ADDRESS: String = "192.0.2.1"
@@ -60,6 +62,19 @@ private fun exchange(secureClient: SSLSocket, secureServer: SSLSocket, identity:
     answer.decodeToString() shouldBe MESSAGE
     received shouldBe MESSAGE
     PeerIdentity.of(secureClient.session).shouldNotBeNull().certificate shouldBe identity.certificate
+}
+
+private fun checkClientSocket(factory: SSLSocketFactory) {
+    val socket = factory.createSocket() as SSLSocket
+    socket.useClientMode shouldBe true
+    socket.enabledProtocols.toList() shouldContainExactly listOf(TlsVersion.Tls13.protocolName)
+    socket.close()
+}
+
+private fun checkServerSocket(factory: SSLServerSocketFactory) {
+    val serverSocket = factory.createServerSocket() as SSLServerSocket
+    serverSocket.enabledProtocols.toList() shouldContainExactly listOf(TlsVersion.Tls13.protocolName)
+    serverSocket.close()
 }
 
 class TlsContextTest : FunSpec({
@@ -94,16 +109,11 @@ class TlsContextTest : FunSpec({
         val factory = client.socketFactory()
         factory.defaultCipherSuites.toList() shouldBe client.configuration.cipherSuites.map { suite -> suite.suiteName }
         factory.supportedCipherSuites.isNotEmpty() shouldBe true
-        val socket = factory.createSocket() as SSLSocket
-        socket.useClientMode shouldBe true
-        socket.enabledProtocols.toList() shouldContainExactly listOf(TlsVersion.Tls13.protocolName)
-        socket.close()
+        checkClientSocket(factory)
         val serverFactory = server.serverSocketFactory()
         serverFactory.supportedCipherSuites.isNotEmpty() shouldBe true
         serverFactory.defaultCipherSuites.toList() shouldBe server.parameters().cipherSuites.toList()
-        val serverSocket = serverFactory.createServerSocket() as SSLServerSocket
-        serverSocket.enabledProtocols.toList() shouldContainExactly listOf(TlsVersion.Tls13.protocolName)
-        serverSocket.close()
+        checkServerSocket(serverFactory)
         shouldThrow<IllegalStateException> { server.socketFactory() }
         shouldThrow<IllegalStateException> { client.serverSocketFactory() }
         PipeSocket.connected { left, right ->

@@ -47,7 +47,7 @@ private const val FOREIGN: String = "example.com"
 
 private val CLIENT: ExtensionsBuilder.() -> Unit = { extendedKeyUsage(listOf(KeyPurposes.ClientAuth)) }
 
-private fun idOf(text: String): SpiffeId = SpiffeId.parse(text).getOrNull() ?: error("id")
+private fun spiffeId(): SpiffeId = SpiffeId.parse(SPIFFE_ID).getOrNull() ?: error("id")
 
 private suspend fun peer(
     pki: Pki,
@@ -69,10 +69,10 @@ class SpiffeAuthorizerTest : FunSpec({
         val inside = peer(pki, GeneralName.Uri(SPIFFE_ID))
         val outside = peer(pki, GeneralName.Uri(FOREIGN_ID))
         val bundles = federationOf(pki)
-        val exact = SpiffeAuthorizer.ids(bundles, idOf(SPIFFE_ID))
+        val exact = SpiffeAuthorizer.ids(bundles, spiffeId())
         exact.authorize(inside) shouldBe Authorization.Granted
         exact.authorize(outside) shouldBe Authorization.Denied
-        exact.ids shouldBe setOf(idOf(SPIFFE_ID))
+        exact.ids shouldBe setOf(spiffeId())
         val domains = SpiffeAuthorizer.trustDomains(bundles, TrustDomain.of(FOREIGN))
         domains.authorize(outside) shouldBe Authorization.Granted
         domains.authorize(inside) shouldBe Authorization.Denied
@@ -116,7 +116,7 @@ class SpiffeAuthorizerTest : FunSpec({
             Authorization.Denied
         SpiffeAuthorizer.trustDomains(BundleSet(), domain).authorize(inside) shouldBe Authorization.Denied
         val broken = BundleSource { _ -> error("The Workload API is gone") }
-        SpiffeAuthorizer.ids(broken, idOf(SPIFFE_ID)).authorize(inside) shouldBe Authorization.Denied
+        SpiffeAuthorizer.ids(broken, spiffeId()).authorize(inside) shouldBe Authorization.Denied
         val foreignInside = peer(pki, GeneralName.Uri(FOREIGN_ID))
         val federated = SpiffeAuthorizer.matching(bundlesOf(pki)) { true }
         federated.authorize(foreignInside) shouldBe Authorization.Denied

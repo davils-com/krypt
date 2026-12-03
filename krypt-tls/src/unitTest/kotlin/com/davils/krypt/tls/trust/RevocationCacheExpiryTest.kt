@@ -31,6 +31,7 @@ import com.davils.krypt.tls.tls
 import com.davils.krypt.x509.path.RevocationListSource
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -59,21 +60,21 @@ class RevocationCacheExpiryTest : FunSpec({
         val server = TlsContext(serverConfiguration(pki, listOf(identity)))
         val clock = MovableClock()
         val lists = mutableListOf(pki.revocationList())
-        var fetches = 0
+        val fetches = AtomicInteger()
         val source = RevocationListSource { _ ->
-            fetches += 1
+            fetches.incrementAndGet()
             lists.toList()
         }
         val client = clientOf(pki = pki, clock = clock, lifetime = 10.minutes, source = source)
         connect(client, server).isEstablished shouldBe true
         clock.offset = 6.minutes
         connect(client, server).isEstablished shouldBe true
-        fetches shouldBe 1
+        fetches.get() shouldBe 1
         pki.revoke(identity)
         lists[0] = pki.revocationList()
         clock.offset = 12.minutes
         failureOf(connect(client, server)) shouldBe TrustFailure.Revoked
-        fetches shouldBe 2
+        fetches.get() shouldBe 2
     }
 
     test("a cached status expires at the next update of the revocation list it came from") {
@@ -82,20 +83,20 @@ class RevocationCacheExpiryTest : FunSpec({
         val server = TlsContext(serverConfiguration(pki, listOf(identity)))
         val clock = MovableClock()
         val lists = mutableListOf(pki.revocationList(validity = 5.minutes))
-        var fetches = 0
+        val fetches = AtomicInteger()
         val source = RevocationListSource { _ ->
-            fetches += 1
+            fetches.incrementAndGet()
             lists.toList()
         }
         val client = clientOf(pki = pki, clock = clock, lifetime = 1.hours, source = source)
         connect(client, server).isEstablished shouldBe true
         clock.offset = 4.minutes
         connect(client, server).isEstablished shouldBe true
-        fetches shouldBe 1
+        fetches.get() shouldBe 1
         pki.revoke(identity)
         lists[0] = pki.revocationList()
         clock.offset = 6.minutes
         failureOf(connect(client, server)) shouldBe TrustFailure.Revoked
-        fetches shouldBe 2
+        fetches.get() shouldBe 2
     }
 })
