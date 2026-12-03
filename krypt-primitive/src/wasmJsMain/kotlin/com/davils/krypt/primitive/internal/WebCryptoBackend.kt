@@ -249,7 +249,7 @@ internal class WebCryptoBackend : Backend {
         algorithm: KemAlgorithm,
         privateKey: PrivateKey,
         encapsulated: ByteArray,
-    ): ByteArray? = throw UnsupportedAlgorithmException(algorithm.algorithmName)
+    ): ByteArray = throw UnsupportedAlgorithmException(algorithm.algorithmName)
 
     override suspend fun encrypt(
         algorithm: AsymmetricEncryptionAlgorithm,

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class, LegacyCryptography::class)
+@file:OptIn(LegacyCryptography::class)
 
 package com.davils.krypt.primitive.hash
 

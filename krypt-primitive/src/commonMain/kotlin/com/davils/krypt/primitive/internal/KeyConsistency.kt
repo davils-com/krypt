@@ -103,7 +103,7 @@ internal object KeyConsistency {
         if (!crypto.capabilities.supports(algorithm)) return null
         return try {
             probe()
-        } catch (ignored: CryptoException) {
+        } catch (_: CryptoException) {
             false
         }
     }

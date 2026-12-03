@@ -17,7 +17,6 @@
 package com.davils.krypt.primitive.internal
 
 import com.davils.krypt.core.Environment
-import com.davils.krypt.core.LegacyCryptography
 import com.davils.krypt.core.RandomSource
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.SecretText
@@ -52,7 +51,6 @@ import javax.crypto.spec.SecretKeySpec
 private const val BYTE_BITS: Int = 8
 private const val AES: String = "AES"
 
-@OptIn(LegacyCryptography::class)
 internal class JcaBackend(environment: Environment) : Backend {
     private val jca = JcaInstances(environment.provider)
     private val random: SecureRandom = randomOf(environment)

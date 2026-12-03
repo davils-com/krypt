@@ -17,7 +17,6 @@
 package com.davils.krypt.primitive.internal
 
 import com.davils.kore.core.failure.rethrowIfFatal
-import com.davils.krypt.core.LegacyCryptography
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.algorithm.AeadAlgorithm
 import com.davils.krypt.core.algorithm.Algorithm
@@ -49,7 +48,6 @@ import javax.crypto.SecretKeyFactory
 import java.security.PrivateKey as JcaPrivateKey
 import java.security.PublicKey as JcaPublicKey
 
-@OptIn(LegacyCryptography::class)
 internal class JcaInstances(private val provider: Provider?) {
     fun messageDigest(name: String): MessageDigest = instance(
         name,
