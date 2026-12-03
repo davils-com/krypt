@@ -150,8 +150,7 @@ class ContainersTest : FunSpec({
         failure(flipped(container, container.size - 1)) shouldBe StreamFailure.DecryptionFailed
         failure(flipped(container, container.size - SEGMENT)) shouldBe StreamFailure.DecryptionFailed
         val chunk = SEGMENT + TAG
-        val body = container.size - THREE_SEGMENTS - 3 * TAG
-        val headerEnd = body
+        val headerEnd = container.size - THREE_SEGMENTS - 3 * TAG
         failure(
             container.substring(startIndex = 0, endIndex = container.size - chunk),
         ) shouldBe StreamFailure.DecryptionFailed

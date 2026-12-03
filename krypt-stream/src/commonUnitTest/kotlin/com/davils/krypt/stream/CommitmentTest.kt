@@ -74,13 +74,7 @@ class CommitmentTest : FunSpec({
     test("a password recipient with a malformed label is malformed") {
         val container = containers.encrypt(
             plaintext = bytes(SIZE),
-            recipients = listOf(
-                Recipient.Password(
-                    com.davils.krypt.stream.fixture
-                        .password(),
-                    1_000,
-                ),
-            ),
+            recipients = listOf(Recipient.Password(password = password(), iterations = 1_000)),
         )
         val header = HeaderCodec.read(container.asByteSource(), containers.limits)
         val entry = header.recipients.single()
@@ -88,12 +82,7 @@ class CommitmentTest : FunSpec({
         val tampered = Octets.concat(forged.encoded, container.substring(startIndex = header.encoded.size))
         val opened = containers.decrypt(
             container = tampered,
-            credentials = listOf(
-                Credential.Password(
-                    com.davils.krypt.stream.fixture
-                        .password(),
-                ),
-            ),
+            credentials = listOf(Credential.Password(password())),
         )
         opened.failureOrNull() shouldBe StreamFailure.Malformed
     }

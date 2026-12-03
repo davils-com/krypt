@@ -23,7 +23,7 @@ import kotlinx.io.bytestring.ByteString
 internal class FailingKms(override val keyUri: String) : KeyManagementService {
     override suspend fun encrypt(plaintext: SecretBytes, associatedData: ByteString): ByteString = error(MESSAGE)
 
-    override suspend fun decrypt(ciphertext: ByteString, associatedData: ByteString): SecretBytes? = error(MESSAGE)
+    override suspend fun decrypt(ciphertext: ByteString, associatedData: ByteString): SecretBytes = error(MESSAGE)
 
     private companion object {
         const val MESSAGE: String = "The service is down"
