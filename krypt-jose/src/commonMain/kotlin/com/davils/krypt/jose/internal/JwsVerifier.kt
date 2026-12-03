@@ -115,7 +115,7 @@ internal class JwsVerifier(private val signatures: JwsCrypto) {
     private inline fun attempt(block: () -> Outcome<VerifiedJws, JoseFailure>): Outcome<VerifiedJws, JoseFailure> =
         try {
             block()
-        } catch (ignored: CryptoException) {
+        } catch (_: CryptoException) {
             Outcome.Failure(JoseFailure.AlgorithmNotAllowed)
         }
 

@@ -268,9 +268,11 @@ public class Jws(public val crypto: Crypto, public val limits: JoseLimits = Jose
     private suspend fun entryOf(signer: JwsSigner, payload: ByteString, isEncoded: Boolean): JsonValue.Object {
         val (protected, signature) = signOne(signer = signer, payload = payload, isEncoded = isEncoded)
         val unprotected = signer.unprotectedHeader
-        val members = listOf(PROTECTED to text(protected)) +
-            listOfNotNull((HEADER to unprotected).takeIf { unprotected.members.isNotEmpty() }) +
-            (SIGNATURE to text(Base64Url.encode(signature)))
+        val members = buildList {
+            add(PROTECTED to text(protected))
+            if (unprotected.members.isNotEmpty()) add(HEADER to unprotected)
+            add(SIGNATURE to text(Base64Url.encode(signature)))
+        }
         return JsonValue.Object(members)
     }
 
@@ -295,10 +297,12 @@ public class Jws(public val crypto: Crypto, public val limits: JoseLimits = Jose
         require(OWN.none { name -> name in unprotected }) { "alg, b64 and crit are protected" }
         val isKeyIdNamed = HeaderNames.KEY_ID in header || HeaderNames.KEY_ID in unprotected
         val keyId = signer.key.keyId?.takeUnless { isKeyIdNamed }
-        val members = listOf(HeaderNames.ALGORITHM to text(signer.algorithm.algorithmName)) +
-            header.members +
-            listOfNotNull(keyId?.let { found -> HeaderNames.KEY_ID to text(found) }) +
-            unencodedMembers(isEncoded)
+        val members = buildList {
+            add(HeaderNames.ALGORITHM to text(signer.algorithm.algorithmName))
+            addAll(header.members)
+            if (keyId != null) add(HeaderNames.KEY_ID to text(keyId))
+            addAll(unencodedMembers(isEncoded))
+        }
         val protected = JsonValue.Object(members)
         require(protected.names.none { name -> name in unprotected }) { "The headers share a member" }
         HeaderRules.checkTypes(protected)

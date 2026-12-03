@@ -116,7 +116,12 @@ public class Jwe(
             HeaderNames.ENCRYPTION to text(encryption.algorithmName),
         )
         val generated = wrapped.members + keyIdOf(recipient.key, callerHeader)
-        val protected = JsonValue.Object(algorithms + callerHeader.members + generated)
+        val protectedMembers = buildList {
+            addAll(algorithms)
+            addAll(callerHeader.members)
+            addAll(generated)
+        }
+        val protected = JsonValue.Object(protectedMembers)
         val protectedEncoded = Base64Url.encode(protected.encode().encodeToByteArray())
         val sealed = seal(cek = wrapped.cek, encryption = encryption, plaintext = plaintext, aad = protectedEncoded)
         cek.destroy()
@@ -182,7 +187,12 @@ public class Jwe(
             listOfNotNull((SHARED to sharedHeader).takeIf { sharedHeader.members.isNotEmpty() })
         val additional = listOfNotNull(additionalEncoded?.let { found -> ADDITIONAL_DATA to text(found) })
         val content = listOf(IV to text(sealed.iv), CIPHERTEXT to text(sealed.ciphertext), TAG to text(sealed.tag))
-        val members = head + recipientMembers + additional + content
+        val members = buildList {
+            addAll(head)
+            addAll(recipientMembers)
+            addAll(additional)
+            addAll(content)
+        }
         return JsonValue.Object(members).encode()
     }
 
@@ -417,7 +427,12 @@ public class Jwe(
         val wrapped = management.encrypt(recipient = recipient, encryption = encryption, cek = cek, header = partial)
         val algorithm = HeaderNames.ALGORITHM to text(recipient.algorithm.algorithmName)
         val generated = wrapped.members + keyIdOf(recipient.key, partial)
-        val header = JsonValue.Object(listOf(algorithm) + recipient.header.members + generated)
+        val headerMembers = buildList {
+            add(algorithm)
+            addAll(recipient.header.members)
+            addAll(generated)
+        }
+        val header = JsonValue.Object(headerMembers)
         requireDisjoint(shared + header)
         val encryptedKey = ENCRYPTED_KEY to text(Base64Url.encode(wrapped.encryptedKey))
         val members = listOf(HEADER to header) + listOfNotNull(encryptedKey.takeUnless { recipient.algorithm.isDirect })
@@ -466,7 +481,7 @@ public class Jwe(
     private inline fun attempt(block: () -> Outcome<DecryptedJwe, JoseFailure>): Outcome<DecryptedJwe, JoseFailure> =
         try {
             block()
-        } catch (ignored: CryptoException) {
+        } catch (_: CryptoException) {
             Outcome.Failure(JoseFailure.AlgorithmNotAllowed)
         }
 

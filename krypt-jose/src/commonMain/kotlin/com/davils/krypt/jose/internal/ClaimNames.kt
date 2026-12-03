@@ -27,5 +27,9 @@ internal object ClaimNames {
 
     val TEXTS: List<String> = listOf(ISSUER, SUBJECT, JWT_ID)
     val DATES: List<String> = listOf(EXPIRES_AT, NOT_BEFORE, ISSUED_AT)
-    val REGISTERED: Set<String> = (TEXTS + DATES + AUDIENCE).toSet()
+    val REGISTERED: Set<String> = buildSet {
+        addAll(TEXTS)
+        addAll(DATES)
+        add(AUDIENCE)
+    }
 }

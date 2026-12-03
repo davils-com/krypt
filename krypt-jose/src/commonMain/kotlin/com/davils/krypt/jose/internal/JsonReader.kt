@@ -276,7 +276,7 @@ internal class JsonReader private constructor(private val bytes: ByteArray, priv
             val reader = JsonReader(bytes, limits)
             return try {
                 Outcome.Success(reader.document())
-            } catch (ignored: IllegalArgumentException) {
+            } catch (_: IllegalArgumentException) {
                 Outcome.Failure(failureOf(reader.isLimitHit))
             }
         }

@@ -41,7 +41,11 @@ internal class JwkReader(private val certificates: Certificates, private val lim
         val curve = curveOf(type, json)
         val publicNames = PUBLIC_NAMES.getValue(type)
         val privateNames = PRIVATE_NAMES.getValue(type)
-        val allowed = publicNames + privateNames + listOfNotNull(JwkNames.CURVE.takeIf { curve != null })
+        val allowed = buildList {
+            addAll(publicNames)
+            addAll(privateNames)
+            if (curve != null) add(JwkNames.CURVE)
+        }
         require(JwkNames.KEY_PARAMETERS.all { name -> name !in json || name in allowed })
         val parameters = publicNames.map { name -> name to requireNotNull(json.bytes(name)) }
         val present = privateNames.filter { name -> name in json }

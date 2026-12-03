@@ -42,7 +42,14 @@ import kotlinx.io.bytestring.ByteString
 
 private const val SIGNED_DOTS: Int = 2
 private const val ENCRYPTED_DOTS: Int = 4
-private val COMPACT_ALPHABET: Set<Char> = (('A'..'Z') + ('a'..'z') + ('0'..'9') + listOf('-', '_', '.')).toSet()
+private val COMPACT_ALPHABET: Set<Char> = buildSet {
+    addAll('A'..'Z')
+    addAll('a'..'z')
+    addAll('0'..'9')
+    add('-')
+    add('_')
+    add('.')
+}
 
 /**
  * JSON Web Tokens of RFC 7519, signed, encrypted or both (nested), and validated by the best current practice of

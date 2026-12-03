@@ -40,13 +40,13 @@ internal inline fun <T> decoding(block: () -> T): Outcome<T, JoseFailure> = try 
 
 internal fun utf8OrNull(text: String): ByteArray? = try {
     text.encodeToByteArray(startIndex = 0, endIndex = text.length, throwOnInvalidSequence = true)
-} catch (ignored: CharacterCodingException) {
+} catch (_: CharacterCodingException) {
     null
 }
 
 internal fun textOrNull(bytes: ByteArray): String? = try {
     bytes.decodeToString(startIndex = 0, endIndex = bytes.size, throwOnInvalidSequence = true)
-} catch (ignored: CharacterCodingException) {
+} catch (_: CharacterCodingException) {
     null
 }
 

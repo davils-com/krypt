@@ -351,7 +351,7 @@ public class JsonWebKeys(public val crypto: Crypto, public val limits: JoseLimit
 
     private suspend fun pairOrNull(key: PrivateKey, publicKey: PublicKey): PrivateKey? = try {
         crypto.keys.pair(privateKey = key, publicKey = publicKey)?.privateKey
-    } catch (ignored: CryptoException) {
+    } catch (_: CryptoException) {
         null
     } finally {
         key.destroy()
