@@ -19,8 +19,9 @@ package com.davils.krypt.acme.internal
 import com.davils.krypt.acme.AcmeError
 
 internal object Urls {
-    private const val HTTPS: String = "https://"
-    private const val HTTP: String = "http://"
+    private const val SCHEME_END: String = "://"
+    private const val HTTPS: String = "https$SCHEME_END"
+    private const val HTTP: String = "http$SCHEME_END"
     private const val LOWEST_VISIBLE: Char = '!'
     private const val HIGHEST_VISIBLE: Char = '~'
     private val AUTHORITY_ENDS: CharArray = charArrayOf('/', '?')
@@ -29,7 +30,7 @@ internal object Urls {
         refuseUnless(condition = text.length <= maximumLength, error = AcmeError.LimitExceeded)
         val isHttp = isHttpAllowed && text.startsWith(HTTP)
         refuseUnless(condition = text.startsWith(HTTPS) || isHttp, error = AcmeError.InsecureUrl)
-        val rest = text.substringAfter(delimiter = "://")
+        val rest = text.substringAfter(delimiter = SCHEME_END)
         val authority = rest.takeWhile { char -> char !in AUTHORITY_ENDS }
         val isVisible = text.all { char -> char in LOWEST_VISIBLE..HIGHEST_VISIBLE }
         refuseUnless(isVisible && authority.isNotEmpty() && '@' !in authority && '#' !in text)

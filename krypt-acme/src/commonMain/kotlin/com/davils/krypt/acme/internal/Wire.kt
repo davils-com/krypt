@@ -35,7 +35,7 @@ internal inline fun <T> reading(block: () -> T): Outcome<T, AcmeFailure> = try {
     Outcome.Success(block())
 } catch (refusal: WireRefusal) {
     Outcome.Failure(refusal.error)
-} catch (ignored: IllegalArgumentException) {
+} catch (_: IllegalArgumentException) {
     Outcome.Failure(AcmeError.Malformed)
 }
 

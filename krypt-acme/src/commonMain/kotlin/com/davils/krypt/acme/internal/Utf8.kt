@@ -22,7 +22,7 @@ import kotlinx.io.bytestring.ByteString
 internal object Utf8 {
     fun decode(bytes: ByteString): String = try {
         bytes.toByteArray().decodeToString(throwOnInvalidSequence = true)
-    } catch (ignored: CharacterCodingException) {
+    } catch (_: CharacterCodingException) {
         refuse(AcmeError.Malformed)
     }
 }

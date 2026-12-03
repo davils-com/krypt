@@ -51,8 +51,8 @@ public class Challenges(public val crypto: Crypto) {
     private val certificates = Certificates(crypto)
 
     /**
-     * Returns the key authorization of [token] for [key]: the token, a period and the base64url of the SHA-256 JWK
-     * thumbprint of RFC 7638 of the public key.
+     * Returns the key authorization of [token] for [accountKey]: the token, a period and the base64url of the SHA-256
+     * JWK thumbprint of RFC 7638 of the public key.
      *
      * @param token the token of the challenge.
      * @param accountKey the public key of the account.
