@@ -273,7 +273,7 @@ internal class Recipients(
         val map = (item ?: return null).mapOrNull().sure()
         val key = try {
             keyCodec.decode(map)
-        } catch (ignored: CoseException) {
+        } catch (_: CoseException) {
             null
         }
         return key?.takeIf { found -> found.privateKey == null }
@@ -293,7 +293,7 @@ internal class Recipients(
 
     private inline fun <T> attempted(block: () -> T?): T? = try {
         block()
-    } catch (ignored: CryptoException) {
+    } catch (_: CryptoException) {
         null
     }
 

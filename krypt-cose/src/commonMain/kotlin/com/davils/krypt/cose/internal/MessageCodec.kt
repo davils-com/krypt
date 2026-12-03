@@ -122,7 +122,7 @@ internal class MessageCodec(private val limits: CoseLimits, private val mode: Cb
             unprotectedHeaders = buckets.unprotectedHeaders,
             payload = optionalBytes(parts[2]),
             tag = bytes(parts[THIRD]),
-            recipients = recipients(parts[FOURTH], Budget(limits.maximumRecipients), isRequired = true),
+            recipients = recipients(parts[FOURTH], Budget(limits.maximumRecipients)),
             protectedEncoding = buckets.protectedEncoding,
         )
     }
@@ -145,14 +145,14 @@ internal class MessageCodec(private val limits: CoseLimits, private val mode: Cb
             protectedHeaders = buckets.protectedHeaders,
             unprotectedHeaders = buckets.unprotectedHeaders,
             ciphertext = optionalBytes(parts[2]),
-            recipients = recipients(parts[THIRD], Budget(limits.maximumRecipients), isRequired = true),
+            recipients = recipients(parts[THIRD], Budget(limits.maximumRecipients)),
             protectedEncoding = buckets.protectedEncoding,
         )
     }
 
-    private fun recipients(item: CborItem, budget: Budget, isRequired: Boolean): List<CoseRecipient> {
+    private fun recipients(item: CborItem, budget: Budget): List<CoseRecipient> {
         val entries = present(item.itemsOrNull(), CoseFailure.Malformed)
-        ensure(entries.isNotEmpty() || !isRequired, CoseFailure.Malformed)
+        ensure(entries.isNotEmpty(), CoseFailure.Malformed)
         budget.spend(entries.size)
         return entries.map { entry -> recipient(entry, budget) }
     }
@@ -161,7 +161,7 @@ internal class MessageCodec(private val limits: CoseLimits, private val mode: Cb
         val parts = present(item.itemsOrNull(), CoseFailure.Malformed)
         ensure(parts.size == SIGNATURE_SIZE || parts.size == RECIPIENT_SIZE, CoseFailure.Malformed)
         val buckets = buckets(parts)
-        val nested = parts.getOrNull(THIRD)?.let { found -> recipients(found, budget, isRequired = true) }
+        val nested = parts.getOrNull(THIRD)?.let { found -> recipients(found, budget) }
         return CoseRecipient(
             protectedHeaders = buckets.protectedHeaders,
             unprotectedHeaders = buckets.unprotectedHeaders,

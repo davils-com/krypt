@@ -45,10 +45,15 @@ internal object Structures {
         externalAad: ByteString,
         payload: ByteString,
     ): ByteString {
-        val signer = signerProtected?.let { bytes -> listOf(CborBytes(bytes)) }.orEmpty()
-        val head = listOf(CborText(context), CborBytes(bodyProtected))
-        val tail = listOf(CborBytes(externalAad), CborBytes(payload))
-        val items = head + signer + tail
+        val items: List<CborItem> = buildList {
+            add(CborText(context))
+            add(CborBytes(bodyProtected))
+            if (signerProtected != null) {
+                add(CborBytes(signerProtected))
+            }
+            add(CborBytes(externalAad))
+            add(CborBytes(payload))
+        }
         return Cbor.encode(CborArray(items))
     }
 

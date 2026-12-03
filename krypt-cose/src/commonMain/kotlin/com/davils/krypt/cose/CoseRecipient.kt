@@ -44,10 +44,12 @@ public class CoseRecipient internal constructor(
 ) {
     private val values: List<Any?> get() = listOf(protectedEncoding, unprotectedHeaders, ciphertext, recipients)
 
-    internal fun body(): List<CborItem> {
-        val nested = CborArray(recipients.map { recipient -> CborArray(recipient.body()) })
-        val layers = listOfNotNull(nested.takeIf { recipients.isNotEmpty() })
-        return Bodies.headers(protectedEncoding, unprotectedHeaders) + Bodies.optional(ciphertext) + layers
+    internal fun body(): List<CborItem> = buildList {
+        addAll(Bodies.headers(protectedEncoding, unprotectedHeaders))
+        add(Bodies.optional(ciphertext))
+        if (recipients.isNotEmpty()) {
+            add(CborArray(recipients.map { recipient -> CborArray(recipient.body()) }))
+        }
     }
 
     /**
