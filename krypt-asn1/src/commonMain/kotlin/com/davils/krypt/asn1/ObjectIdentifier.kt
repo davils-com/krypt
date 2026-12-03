@@ -153,7 +153,7 @@ public class ObjectIdentifier private constructor(private val arcList: List<Long
             var current = 0L
             var bytesInArc = 0
             var isValid = content.size > 0
-            for (index in 0 until content.size) {
+            repeat(content.size) { index ->
                 val byte = content[index].toInt() and BYTE_MASK
                 isValid = isValid && !(bytesInArc == 0 && byte == CONTINUATION) && bytesInArc < MAXIMUM_ARC_BYTES
                 current = (current shl SEVEN_BITS) or (byte and LOW_SEVEN).toLong()

@@ -97,7 +97,11 @@ public object Pem {
     public fun encode(label: String, bytes: ByteString): String {
         require(isLabel(label)) { "This is not a valid PEM label" }
         val body = Base64.encode(bytes).chunked(LINE_LENGTH)
-        val lines = listOf("$BEGIN$label$DASHES") + body + "$END$label$DASHES"
+        val lines = buildList {
+            add("$BEGIN$label$DASHES")
+            addAll(body)
+            add("$END$label$DASHES")
+        }
         return lines.joinToString(separator = "\n", postfix = "\n")
     }
 

@@ -71,7 +71,7 @@ public class DerInteger private constructor(private val twosComplement: ByteStri
     public fun toLongOrNull(): Long? {
         if (twosComplement.size > LONG_BYTES) return null
         var value = -isNegative.compareTo(false).toLong()
-        for (index in 0 until twosComplement.size) {
+        repeat(twosComplement.size) { index ->
             value = (value shl BYTE_BITS) or (twosComplement[index].toLong() and BYTE_MASK.toLong())
         }
         return value
@@ -91,7 +91,7 @@ public class DerInteger private constructor(private val twosComplement: ByteStri
     }
 
     private fun compareBytes(other: DerInteger): Int {
-        for (index in 0 until twosComplement.size) {
+        repeat(twosComplement.size) { index ->
             val order =
                 (twosComplement[index].toInt() and BYTE_MASK) - (other.twosComplement[index].toInt() and BYTE_MASK)
             if (order != 0) return order
