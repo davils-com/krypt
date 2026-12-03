@@ -128,7 +128,7 @@ class SpiffeIdTest : FunSpec({
     test("forbidden forms are refused") {
         val cases = listOf(
             "" to SpiffeIdFailure.Empty,
-            "http://example.org/a" to SpiffeIdFailure.WrongScheme,
+            "https://example.org/a" to SpiffeIdFailure.WrongScheme,
             "SPIFFE://example.org/a" to SpiffeIdFailure.WrongScheme,
             "spiffe:/example.org/a" to SpiffeIdFailure.WrongScheme,
             "spiffe:example.org" to SpiffeIdFailure.WrongScheme,

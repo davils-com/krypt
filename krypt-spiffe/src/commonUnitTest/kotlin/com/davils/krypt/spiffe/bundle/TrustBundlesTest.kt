@@ -243,7 +243,7 @@ class TrustBundlesTest : FunSpec({
         val cases = listOf(
             "{}" to BundleFailure.Malformed,
             """{"trust_domains":[]}""" to BundleFailure.Malformed,
-            mapText(ORG + "[]") to BundleFailure.Malformed,
+            mapText("$ORG[]") to BundleFailure.Malformed,
             mapText(""""Example.org":$bundle""") to BundleFailure.InvalidTrustDomain,
             mapText(""""spiffe://example.org":$bundle""") to BundleFailure.InvalidTrustDomain,
             mapText(ORG + bundle, ORG + bundle) to BundleFailure.Malformed,
