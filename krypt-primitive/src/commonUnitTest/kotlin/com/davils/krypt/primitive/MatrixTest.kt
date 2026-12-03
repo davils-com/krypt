@@ -53,15 +53,17 @@ private val everything: Crypto = Crypto(
     },
 )
 
-private val algorithms: List<Algorithm> = DigestAlgorithm.entries +
-    MacAlgorithm.entries +
-    AeadAlgorithm.entries +
-    KeyWrapAlgorithm.entries +
-    KdfAlgorithm.entries +
-    SignatureAlgorithm.entries +
-    KeyAgreementAlgorithm.entries +
-    AsymmetricEncryptionAlgorithm.entries +
-    KemAlgorithm.entries
+private val algorithms: List<Algorithm> = buildList {
+    addAll(DigestAlgorithm.entries)
+    addAll(MacAlgorithm.entries)
+    addAll(AeadAlgorithm.entries)
+    addAll(KeyWrapAlgorithm.entries)
+    addAll(KdfAlgorithm.entries)
+    addAll(SignatureAlgorithm.entries)
+    addAll(KeyAgreementAlgorithm.entries)
+    addAll(AsymmetricEncryptionAlgorithm.entries)
+    addAll(KemAlgorithm.entries)
+}
 
 private val baseline: Set<Algorithm> = setOf(
     DigestAlgorithm.Sha256,

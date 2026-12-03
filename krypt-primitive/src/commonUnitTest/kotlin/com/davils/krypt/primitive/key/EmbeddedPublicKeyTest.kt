@@ -99,7 +99,7 @@ private fun scalarOf(sec1: DerElement): ByteString = checkNotNull(
     },
 )
 
-private fun ecPkcs8(curve: EllipticCurve, scalar: ByteString, publicBits: BitString?): SecretBytes {
+private fun p256Pkcs8(scalar: ByteString, publicBits: BitString?): SecretBytes {
     val sec1 = Der.encode {
         sequence {
             integer(1L)
@@ -109,7 +109,7 @@ private fun ecPkcs8(curve: EllipticCurve, scalar: ByteString, publicBits: BitStr
     val encoded = Der.encode {
         sequence {
             integer(1L.takeIf { publicBits != null } ?: 0L)
-            raw(KeyCodec.ecAlgorithm(curve))
+            raw(KeyCodec.ecAlgorithm(EllipticCurve.P256))
             octetString(sec1)
             publicBits?.let { bits -> raw(publicElement(bits)) }
         }
@@ -170,13 +170,13 @@ class EmbeddedPublicKeyTest : FunSpec({
         val other = bitsOf(stranger.publicKey.encoded)
         crypto.keys.decodePrivate(withPublic(pkcs8 = pkcs8, publicBits = other)) shouldBe malformed
         val scalar = scalarOf(sec1Of(pkcs8))
-        val bare = ecPkcs8(curve = EllipticCurve.P256, scalar = scalar, publicBits = null)
+        val bare = p256Pkcs8(scalar = scalar, publicBits = null)
         val anonymous = crypto.keys.decodePrivate(bare)
         anonymous.getOrNull()?.publicKey shouldBe null
-        val foreign = ecPkcs8(curve = EllipticCurve.P256, scalar = scalar, publicBits = other)
+        val foreign = p256Pkcs8(scalar = scalar, publicBits = other)
         crypto.keys.decodePrivate(foreign) shouldBe malformed
         val own = checkNotNull(crypto.keys.decodePublic(hex(OpenSslKeys.EC_SPKI)).getOrNull())
-        val paired = ecPkcs8(curve = EllipticCurve.P256, scalar = scalar, publicBits = bitsOf(own.encoded))
+        val paired = p256Pkcs8(scalar = scalar, publicBits = bitsOf(own.encoded))
         val decoded = crypto.keys.decodePrivate(paired)
         decoded.getOrNull()?.publicKey shouldBe own
     }

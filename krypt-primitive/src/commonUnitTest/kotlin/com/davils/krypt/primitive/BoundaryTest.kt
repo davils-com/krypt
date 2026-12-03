@@ -136,7 +136,7 @@ class BoundaryTest : FunSpec({
     }
 
     test("a hash that is too short for its length is malformed") {
-        val hash = "\$pbkdf2-sha256\$i=1000,l=8\$AAAAAAAAAAAAAAAAAAAAAA\$AAAAAAAAAAA"
+        val hash = $$"$pbkdf2-sha256$i=1000,l=8$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAA"
         fastCrypto.passwords.verify(SecretText.of(MESSAGE), hash) shouldBe PasswordVerification.Malformed
     }
 

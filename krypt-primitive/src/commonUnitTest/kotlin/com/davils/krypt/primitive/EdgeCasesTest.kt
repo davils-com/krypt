@@ -260,11 +260,11 @@ class EdgeCasesTest : FunSpec({
     context("stored password hashes with missing or inconsistent fields are malformed") {
         withData(
             listOf(
-                "\$pbkdf2-sha256\$l=32\$$SALT_B64\$$HASH_B64",
-                "\$pbkdf2-sha256\$i=1000\$$SALT_B64\$$HASH_B64",
-                "\$pbkdf2-sha256\$i=1000,l=8\$$SALT_B64\$AAAAAAAAAAA",
-                "\$pbkdf2-sha256\$i=1000,l=32\$$SALT_B64\$!!",
-                "x\$pbkdf2-sha256\$i=1000,l=32\$$SALT_B64\$$HASH_B64",
+                $$"$pbkdf2-sha256$l=32$$$SALT_B64$$$HASH_B64",
+                $$"$pbkdf2-sha256$i=1000$$$SALT_B64$$$HASH_B64",
+                $$"$pbkdf2-sha256$i=1000,l=8$$$SALT_B64$AAAAAAAAAAA",
+                $$"$pbkdf2-sha256$i=1000,l=32$$$SALT_B64$!!",
+                $$"x$pbkdf2-sha256$i=1000,l=32$$$SALT_B64$$$HASH_B64",
             ),
         ) { encoded ->
             fastCrypto.passwords.verify(

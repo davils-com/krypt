@@ -36,7 +36,7 @@ private const val FIELDS_HASH: String = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 class PasswordTest : FunSpec({
     test("a password hash verifies the right password only") {
         val hash = fastCrypto.passwords.hash(SecretText.of(PASSWORD))
-        hash shouldStartWith "\$pbkdf2-sha256\$i=1000,l=32\$"
+        hash shouldStartWith $$"$pbkdf2-sha256$i=1000,l=32$"
         fastCrypto.passwords.verify(SecretText.of(PASSWORD), hash) shouldBe PasswordVerification.Valid
         fastCrypto.passwords.verify(SecretText.of("wrong"), hash) shouldBe PasswordVerification.Invalid
         PasswordVerification.Valid.isValid shouldBe true
@@ -45,7 +45,7 @@ class PasswordTest : FunSpec({
             password = SecretText.of(PASSWORD),
             algorithm = KdfAlgorithm.Pbkdf2Sha512,
         )
-        sha512 shouldStartWith "\$pbkdf2-sha512\$"
+        sha512 shouldStartWith $$"$pbkdf2-sha512$"
         shouldThrow<IllegalArgumentException> {
             fastCrypto.passwords.hash(
                 password = SecretText.of(PASSWORD),
@@ -66,14 +66,14 @@ class PasswordTest : FunSpec({
         withData(
             listOf(
                 "plain text",
-                "\$pbkdf2-sha256\$i=1000,l=32\$$FIELDS_SALT",
-                "\$md5\$i=1000,l=32\$$FIELDS_SALT\$$FIELDS_HASH",
-                "\$pbkdf2-sha256\$i=x,l=32\$$FIELDS_SALT\$$FIELDS_HASH",
-                "\$pbkdf2-sha256\$i=1000,l=31\$$FIELDS_SALT\$$FIELDS_HASH",
-                "\$pbkdf2-sha256\$i=1000,l=32\$AAAA\$$FIELDS_HASH",
-                "\$pbkdf2-sha256\$i=1000,l=32,x=1\$$FIELDS_SALT\$$FIELDS_HASH",
-                "\$pbkdf2-sha256\$i=99999999,l=32\$$FIELDS_SALT\$$FIELDS_HASH",
-                "\$pbkdf2-sha256\$i=1000,l=32\$!!!\$$FIELDS_HASH",
+                $$"$pbkdf2-sha256$i=1000,l=32$$$FIELDS_SALT",
+                $$"$md5$i=1000,l=32$$$FIELDS_SALT$$$FIELDS_HASH",
+                $$"$pbkdf2-sha256$i=x,l=32$$$FIELDS_SALT$$$FIELDS_HASH",
+                $$"$pbkdf2-sha256$i=1000,l=31$$$FIELDS_SALT$$$FIELDS_HASH",
+                $$"$pbkdf2-sha256$i=1000,l=32$AAAA$$$FIELDS_HASH",
+                $$"$pbkdf2-sha256$i=1000,l=32,x=1$$$FIELDS_SALT$$$FIELDS_HASH",
+                $$"$pbkdf2-sha256$i=99999999,l=32$$$FIELDS_SALT$$$FIELDS_HASH",
+                $$"$pbkdf2-sha256$i=1000,l=32$!!!$$$FIELDS_HASH",
                 "x".repeat(SIZE_PAST_LIMIT),
             ),
         ) { encoded ->
