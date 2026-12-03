@@ -1,36 +1,60 @@
 [versions]
 kotlin = "2.4.21"
-kreate = "5.5.2"
-kore = "2.5.0"
-konfetti = "1.1.0"
-kontinuity = "1.2.0"
-konnect = "1.2.0"
-kollect = "1.1.0"
+kreate = "5.6.3"
+
+# davils
+kore = "2.5.2"
+konfetti = "1.1.3"
+kollect = "1.1.2"
+kontinuity = "1.2.1"
+konnect = "1.2.1"
+
+# kotlinx
 coroutines = "1.11.0"
 kotlinx-io = "0.9.3"
-serialization = "1.13.0"
-# The benchmark runtime is released together with the kotlinx-benchmark plugin that Kreate brings along.
+
+# benchmark runtime, read by krypt.benchmark through findVersion; released together with the
+# kotlinx-benchmark plugin that Kreate brings along
+#noinspection UnusedVersionCatalogEntry
 kotlinx-benchmark = "0.5.0"
+#noinspection UnusedVersionCatalogEntry
 jmh = "1.37"
-# Floors for the classpaths of build tools, raised past known vulnerabilities.
+
+# classpath patches to fix vulnerabilities, read by krypt.tool-classpaths through findVersion
+#noinspection UnusedVersionCatalogEntry
 tooling-jackson = "2.23.0"
+#noinspection UnusedVersionCatalogEntry
 tooling-bouncycastle = "1.87"
 
 [libraries]
-kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
-kreate-gradle-plugin = { module = "com.davils.kreate:com.davils.kreate.gradle.plugin", version.ref = "kreate" }
+# kore
 kore-core = { module = "com.davils:kore-core", version.ref = "kore" }
 kore-testing = { module = "com.davils:kore-testing", version.ref = "kore" }
+
+# konfetti
 konfetti-core = { module = "com.davils:konfetti-core", version.ref = "konfetti" }
 konfetti-testing = { module = "com.davils:konfetti-testing", version.ref = "konfetti" }
+
+# kollect
 kollect-core = { module = "com.davils:kollect-core", version.ref = "kollect" }
+
+# kontinuity
 kontinuity-core = { module = "com.davils:kontinuity-core", version.ref = "kontinuity" }
 kontinuity-cache = { module = "com.davils:kontinuity-cache", version.ref = "kontinuity" }
 kontinuity-retry = { module = "com.davils:kontinuity-retry", version.ref = "kontinuity" }
+
+# konnect
 konnect-internet-protocol = { module = "com.davils:konnect-internet-protocol", version.ref = "konnect" }
+
+# coroutines
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+
+# io
 kotlinx-io-bytestring = { module = "org.jetbrains.kotlinx:kotlinx-io-bytestring", version.ref = "kotlinx-io" }
-kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+
+# actual plugins, but needed as dependencies in build-logic
+kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+kreate-gradle-plugin = { module = "com.davils.kreate:com.davils.kreate.gradle.plugin", version.ref = "kreate" }
 
 [bundles]
 build-logic = [
