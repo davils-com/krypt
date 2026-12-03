@@ -23,15 +23,17 @@ import io.kotest.matchers.shouldBe
 private const val RSA_BITS: Int = 2_048
 
 class AlgorithmTest : FunSpec({
-    val algorithms: List<Algorithm> = DigestAlgorithm.entries +
-        MacAlgorithm.entries +
-        AeadAlgorithm.entries +
-        KeyWrapAlgorithm.entries +
-        KdfAlgorithm.entries +
-        SignatureAlgorithm.entries +
-        KeyAgreementAlgorithm.entries +
-        AsymmetricEncryptionAlgorithm.entries +
-        KemAlgorithm.entries
+    val algorithms: List<Algorithm> = buildList {
+        addAll(DigestAlgorithm.entries)
+        addAll(MacAlgorithm.entries)
+        addAll(AeadAlgorithm.entries)
+        addAll(KeyWrapAlgorithm.entries)
+        addAll(KdfAlgorithm.entries)
+        addAll(SignatureAlgorithm.entries)
+        addAll(KeyAgreementAlgorithm.entries)
+        addAll(AsymmetricEncryptionAlgorithm.entries)
+        addAll(KemAlgorithm.entries)
+    }
 
     test("every algorithm has a unique canonical name") {
         algorithms.map { algorithm -> algorithm.algorithmName }.shouldBeUnique()

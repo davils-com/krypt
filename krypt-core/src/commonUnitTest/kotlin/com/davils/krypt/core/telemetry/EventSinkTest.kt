@@ -24,27 +24,23 @@ import com.davils.krypt.core.Environment
 import com.davils.krypt.core.environment
 import com.davils.krypt.core.fixture.ProbeEvent
 import com.davils.krypt.core.fixture.withBus
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.testCoroutineScheduler
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
 private const val THREE: Int = 3
 
-@OptIn(ExperimentalKotest::class)
 class EventSinkTest : FunSpec({
     coroutineTestScope = true
 
     test("an event nobody listens to is never built") {
         val sink = EventSink(Environment.Default, ProbeEvent.TOPIC)
-        var built = 0
-        sink.emit {
-            built += 1
-            ProbeEvent(1)
-        }
-        built shouldBe 0
+        val built = mutableListOf<ProbeEvent>()
+        sink.emit { ProbeEvent(1).also { event -> built += event } }
+        built.shouldBeEmpty()
         sink.isListened shouldBe false
     }
 
