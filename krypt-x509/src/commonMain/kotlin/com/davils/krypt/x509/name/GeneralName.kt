@@ -39,6 +39,9 @@ public sealed interface GeneralName {
      * @since 1.0.0
      */
     public class Dns(public val name: String) : GeneralName {
+        private val normalized: String
+            get() = name.lowercase()
+
         /**
          * Compares the name ignoring case.
          *
@@ -46,7 +49,7 @@ public sealed interface GeneralName {
          * @return true if [other] is the same name.
          * @since 1.0.0
          */
-        override fun equals(other: Any?): Boolean = other is Dns && name.lowercase() == other.name.lowercase()
+        override fun equals(other: Any?): Boolean = other is Dns && normalized == other.normalized
 
         /**
          * Hashes the name in lower case.
@@ -54,7 +57,7 @@ public sealed interface GeneralName {
          * @return the hash.
          * @since 1.0.0
          */
-        override fun hashCode(): Int = name.lowercase().hashCode()
+        override fun hashCode(): Int = normalized.hashCode()
 
         /**
          * Shows the name escaped.

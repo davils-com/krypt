@@ -33,10 +33,14 @@ internal object NameChecks {
 
     fun namesOf(certificate: Certificate): List<GeneralName> {
         val subject = certificate.subject
-        val directories = listOf(GeneralName.Directory(subject))
-        val directory = directories.takeUnless { subject.isEmpty }.orEmpty()
         val emails = subject.valuesOf(AttributeTypes.EmailAddress).map { address -> GeneralName.Email(address) }
-        return certificate.extensions.subjectAlternativeNames + directory + emails
+        return buildList {
+            addAll(certificate.extensions.subjectAlternativeNames)
+            if (!subject.isEmpty) {
+                add(GeneralName.Directory(subject))
+            }
+            addAll(emails)
+        }
     }
 
     fun dnsMatches(name: String, base: String): Boolean {
