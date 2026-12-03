@@ -86,7 +86,12 @@ class PemTest : FunSpec({
 
     test("too many headers and too long a text are refused") {
         val headers = (0..Pem.MAXIMUM_HEADERS).map { index -> "H$index: v" }
-        val pem = (listOf("-----BEGIN X-----") + headers + listOf("", BODY, "-----END X-----")).joinToString(NEWLINE)
+        val lines = buildList {
+            add("-----BEGIN X-----")
+            addAll(headers)
+            addAll(listOf("", BODY, "-----END X-----"))
+        }
+        val pem = lines.joinToString(NEWLINE)
         Pem.decode(pem) shouldBe Outcome.Failure(PemFailure.LimitExceeded)
         Pem.decode("A".repeat(Pem.MAXIMUM_TEXT_LENGTH + 1)) shouldBe Outcome.Failure(PemFailure.LimitExceeded)
     }
