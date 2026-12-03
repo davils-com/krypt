@@ -422,8 +422,8 @@
         },
         {
             "id": "rfc:5280",
-            "reviewedOn": "2026-11-22",
-            "note": "Reviewed for the PKI modules: krypt-x509, krypt-keystore and krypt-ct.",
+            "reviewedOn": "2026-12-03",
+            "note": "Reviewed for the PKI modules: krypt-x509, krypt-keystore and krypt-ct. Reviewed again on 2026-12-03: erratum 9259 makes step (f) of section 6.1.5 fail the path on an unrecognised critical extension of the end-entity certificate; PathCheck already refuses it with UnknownCriticalExtension for every certificate of the path, the leaf included, and PathValidatorTest proves it.",
             "snapshot": {
                 "title": "Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile",
                 "status": "PROPOSED STANDARD",
@@ -465,7 +465,7 @@
                     "7658": "VERIFIED",
                     "7661": "VERIFIED",
                     "8561": "HELD",
-                    "9259": "REPORTED"
+                    "9259": "VERIFIED"
                 }
             }
         },
@@ -1076,8 +1076,8 @@
         },
         {
             "id": "rfc:8259",
-            "reviewedOn": "2026-11-22",
-            "note": "Reviewed for krypt-jose.",
+            "reviewedOn": "2026-12-03",
+            "note": "Reviewed for krypt-jose. Reviewed again on 2026-12-03: erratum 9095, held for document update, removes the note on a charset parameter from the media type registration of section 11; it changes nothing the JSON parser of krypt-jose reads or writes.",
             "snapshot": {
                 "title": "The JavaScript Object Notation (JSON) Data Interchange Format",
                 "status": "INTERNET STANDARD",
@@ -1101,14 +1101,14 @@
                     "8438": "HELD",
                     "8622": "REJECTED",
                     "8874": "REJECTED",
-                    "9095": "REPORTED"
+                    "9095": "HELD"
                 }
             }
         },
         {
             "id": "rfc:8288",
-            "reviewedOn": "2026-11-22",
-            "note": "Reviewed for krypt-acme.",
+            "reviewedOn": "2026-12-03",
+            "note": "Reviewed for krypt-acme. Reviewed again on 2026-12-03: erratum 9381, held for document update, makes the parsing algorithm of appendix B.2 skip the comma between link-values of one field; the Link parser of krypt-acme already reads every comma-separated link-value of a field, as ParsersTest proves.",
             "snapshot": {
                 "title": "Web Linking",
                 "status": "PROPOSED STANDARD",
@@ -1122,7 +1122,8 @@
                     "5319": "VERIFIED",
                     "5878": "VERIFIED",
                     "9024": "REJECTED",
-                    "9091": "REPORTED"
+                    "9091": "REPORTED",
+                    "9381": "HELD"
                 }
             }
         },
