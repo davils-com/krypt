@@ -166,7 +166,7 @@ class ValuesTest : FunSpec({
     test("checks every limit against its ceiling") {
         checkValue(value = AcmeLimits(), same = AcmeLimits.Default, others = listOf(AcmeLimits(maximumEntries = 1)))
         AcmeLimits.Default.toString() shouldContain "maximumNonceRetries=3"
-        val invalid = listOf<() -> AcmeLimits>(
+        val invalid = listOf(
             { AcmeLimits(maximumResponseBytes = 0) },
             { AcmeLimits(maximumResponseBytes = AcmeLimits.HARD_MAXIMUM_RESPONSE_BYTES + 1) },
             { AcmeLimits(maximumHeaders = 0) },

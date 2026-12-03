@@ -85,7 +85,7 @@ private suspend fun newAccount(transport: AcmeTransport): Outcome<AcmeAccount, A
 
 class HostileTest : FunSpec({
     test("contains a transport that throws") {
-        directoryFailure(AcmeTransport { _ -> error("boom") }) shouldBe AcmeError.Transport
+        directoryFailure(transport = { _ -> error("boom") }) shouldBe AcmeError.Transport
     }
 
     test("checks the size of the body and of the header fields of every response") {

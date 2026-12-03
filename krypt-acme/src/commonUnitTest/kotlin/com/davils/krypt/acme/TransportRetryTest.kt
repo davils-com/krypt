@@ -21,7 +21,6 @@ import com.davils.krypt.acme.fixture.FlakyTransport
 import com.davils.krypt.acme.fixture.crypto
 import com.davils.krypt.acme.fixture.failure
 import com.davils.krypt.testing.acme.FakeAcmeServer
-import io.kotest.common.ExperimentalKotest
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -39,7 +38,6 @@ private fun clientOf(transport: FlakyTransport, server: FakeAcmeServer, retry: B
     return AcmeClient(transport = transport, directoryUrl = server.directoryUrl, crypto = crypto)
 }
 
-@OptIn(ExperimentalKotest::class)
 class TransportRetryTest : FunSpec({
     coroutineTestScope = true
 
