@@ -48,9 +48,9 @@ import kotlin.time.Duration.Companion.days
 
 private const val SERIAL_BYTES: Int = 20
 private const val STATUS_REQUEST: Int = 5
-private const val CRL_URL: String = "http://crl.example.com/root.crl"
-private const val OCSP_URL: String = "http://ocsp.example.com"
-private const val ISSUER_URL: String = "http://example.com/root.crt"
+private const val CRL_URL: String = "https://crl.example.com/root.crl"
+private const val OCSP_URL: String = "https://ocsp.example.com"
+private const val ISSUER_URL: String = "https://example.com/root.crt"
 private const val SPIFFE_ID: String = "spiffe://example.org/web"
 
 private fun Certificate.isCritical(id: ObjectIdentifier): Boolean {
