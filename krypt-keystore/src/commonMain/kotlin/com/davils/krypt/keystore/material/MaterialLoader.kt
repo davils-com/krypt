@@ -115,8 +115,7 @@ public class MaterialLoader(
     override fun toString(): String = "MaterialLoader($source, $limits)"
 
     private suspend fun fromKeyStore(spec: IdentitySpec.KeyStore): Identity {
-        val decoded = Pkcs12(crypto, limits).decode(read(spec.ref), spec.password)
-        val store = when (decoded) {
+        val store = when (val decoded = Pkcs12(crypto, limits).decode(read(spec.ref), spec.password)) {
             is Outcome.Success -> decoded.value
             is Outcome.Failure -> throw MaterialRefusal(STORE_FAILURES.getValue(decoded.failure))
         }

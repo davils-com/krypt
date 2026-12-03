@@ -94,9 +94,9 @@ public class Pkcs12(public val crypto: Crypto, public val limits: KeystoreLimits
         Outcome.Success(read(bytes = bytes, password = password))
     } catch (refusal: KeystoreRefusal) {
         Outcome.Failure(refusal.failure)
-    } catch (ignored: PolicyViolationException) {
+    } catch (_: PolicyViolationException) {
         Outcome.Failure(KeystoreFailure.Refused)
-    } catch (ignoredAbsence: UnsupportedAlgorithmException) {
+    } catch (_: UnsupportedAlgorithmException) {
         Outcome.Failure(KeystoreFailure.Unsupported)
     }
 
