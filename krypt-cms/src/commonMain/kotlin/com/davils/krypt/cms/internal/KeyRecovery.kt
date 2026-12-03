@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(LegacyCryptography::class)
-
 package com.davils.krypt.cms.internal
 
 import com.davils.kore.core.outcome.getOrNull
@@ -24,7 +22,6 @@ import com.davils.krypt.asn1.Der
 import com.davils.krypt.asn1.ObjectIdentifier
 import com.davils.krypt.cms.enveloped.Credential
 import com.davils.krypt.cms.enveloped.RecipientType
-import com.davils.krypt.core.LegacyCryptography
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.algorithm.KemAlgorithm
 import com.davils.krypt.core.algorithm.KeyFamily

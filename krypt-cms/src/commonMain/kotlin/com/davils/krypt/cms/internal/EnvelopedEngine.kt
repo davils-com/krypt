@@ -208,7 +208,7 @@ internal class EnvelopedEngine(private val crypto: Crypto, private val limits: C
         recovery.recover(candidate)
     } catch (refused: PolicyViolationException) {
         throw RefusedException(refused)
-    } catch (ignored: CryptoException) {
+    } catch (_: CryptoException) {
         null
     }
 
@@ -273,11 +273,11 @@ internal class EnvelopedEngine(private val crypto: Crypto, private val limits: C
     private suspend fun guarded(block: suspend () -> Outcome<ByteString, CmsFailure>): Outcome<ByteString, CmsFailure> =
         try {
             block()
-        } catch (ignored: RefusedException) {
+        } catch (_: RefusedException) {
             Outcome.Failure(CmsFailure.AlgorithmNotPermitted)
-        } catch (ignored: PolicyViolationException) {
+        } catch (_: PolicyViolationException) {
             Outcome.Failure(CmsFailure.AlgorithmNotPermitted)
-        } catch (ignored: CryptoException) {
+        } catch (_: CryptoException) {
             Outcome.Failure(CmsFailure.DecryptionFailed)
         }
 

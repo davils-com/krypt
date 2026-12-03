@@ -90,7 +90,7 @@ internal class TimeStampCodec(private val signedCodec: SignedCodec, private val 
     fun decodeResponse(encoded: ByteString): TimeStampResponse? = Der.decodeOrNull(encoded, signedCodec.derLimits) {
         readSequence {
             val (status, text, failures) = readSequence {
-                val code = readInt(0 until TimeStampStatus.entries.size)
+                val code = readInt(TimeStampStatus.entries.indices)
                 val text = takeIf { isNext(Tag.Sequence) }?.readListOf(limits.maximumAttributes) {
                     readText(Tag.Utf8String)
                 }

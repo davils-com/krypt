@@ -79,9 +79,9 @@ internal class SignedVerifier(
         parameters: SignatureParameters,
     ): Outcome<VerifiedSigner, CmsFailure> = try {
         verified(pool = pool, signer = signer, target = target, parameters = parameters)
-    } catch (ignored: PolicyViolationException) {
+    } catch (_: PolicyViolationException) {
         Outcome.Failure(CmsFailure.AlgorithmNotPermitted)
-    } catch (ignored: CryptoException) {
+    } catch (_: CryptoException) {
         Outcome.Failure(CmsFailure.BadSignature)
     }
 

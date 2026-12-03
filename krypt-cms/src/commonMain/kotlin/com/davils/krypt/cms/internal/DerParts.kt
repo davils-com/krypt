@@ -28,16 +28,7 @@ import com.davils.krypt.asn1.Tag
 import kotlinx.io.bytestring.ByteString
 import kotlinx.io.bytestring.buildByteString
 
-private const val BYTE_MASK: Int = 0xFF
-
-internal val ENCODING_ORDER: Comparator<ByteString> = Comparator { first, second ->
-    val shared = minOf(a = first.size, b = second.size)
-    val index = (0 until shared).firstOrNull { position -> first[position] != second[position] }
-    val byByte = index?.let { position ->
-        (first[position].toInt() and BYTE_MASK) - (second[position].toInt() and BYTE_MASK)
-    }
-    byByte ?: first.size.compareTo(second.size)
-}
+internal val ENCODING_ORDER: Comparator<ByteString> = naturalOrder()
 
 internal fun <T> successOf(outcome: Outcome<T, DerFailure>): T =
     outcome.getOrElse { failure -> throw DerException(failure, "an encoding krypt wrote itself") }

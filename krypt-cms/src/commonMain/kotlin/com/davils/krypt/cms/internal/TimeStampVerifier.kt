@@ -96,7 +96,7 @@ internal class TimeStampVerifier(private val cms: Cms) {
     private inline fun guarded(block: () -> Outcome<TimeStampToken, CmsFailure>): Outcome<TimeStampToken, CmsFailure> =
         try {
             block()
-        } catch (ignored: CryptoException) {
+        } catch (_: CryptoException) {
             Outcome.Failure(CmsFailure.AlgorithmNotPermitted)
         }
 
