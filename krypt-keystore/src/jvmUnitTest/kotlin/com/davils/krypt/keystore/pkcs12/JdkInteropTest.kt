@@ -29,11 +29,28 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.security.KeyFactory
 import java.security.KeyStore
+import java.security.PrivateKey
+import java.security.cert.Certificate
 import java.security.cert.CertificateFactory
 import java.security.spec.PKCS8EncodedKeySpec
 
 private const val PASSWORD: String = "interop"
 private const val SERVER: String = "server"
+
+private fun loaded(encoded: ByteArray): KeyStore {
+    val jdk = KeyStore.getInstance("PKCS12")
+    jdk.load(ByteArrayInputStream(encoded), PASSWORD.toCharArray())
+    return jdk
+}
+
+private fun stored(key: PrivateKey, chain: List<Certificate>): ByteArray {
+    val jdk = KeyStore.getInstance("PKCS12")
+    jdk.load(null, null)
+    jdk.setKeyEntry("jdk", key, PASSWORD.toCharArray(), chain.toTypedArray())
+    val output = ByteArrayOutputStream()
+    jdk.store(output, PASSWORD.toCharArray())
+    return output.toByteArray()
+}
 
 class JdkInteropTest : FunSpec({
     test("the JDK reads what krypt writes") {
@@ -43,8 +60,7 @@ class JdkInteropTest : FunSpec({
             certificates = listOf(CertificateEntry(root.certificate, alias = "root", isTrusted = true)),
         )
         val encoded = Pkcs12(crypto).encode(store, SecretText.of(PASSWORD), iterations = ITERATIONS)
-        val jdk = KeyStore.getInstance("PKCS12")
-        jdk.load(ByteArrayInputStream(encoded.toByteArray()), PASSWORD.toCharArray())
+        val jdk = loaded(encoded.toByteArray())
         jdk.getKey(SERVER, PASSWORD.toCharArray()) shouldNotBe null
         jdk.getCertificateChain(SERVER).size shouldBe 2
         jdk.isCertificateEntry("root") shouldBe true
@@ -60,12 +76,8 @@ class JdkInteropTest : FunSpec({
             encoded.reveal { bytes -> bytes.copyOf() }
         }
         val key = KeyFactory.getInstance("EC").generatePrivate(PKCS8EncodedKeySpec(pkcs8))
-        val jdk = KeyStore.getInstance("PKCS12")
-        jdk.load(null, null)
-        jdk.setKeyEntry("jdk", key, PASSWORD.toCharArray(), chain.toTypedArray())
-        val output = ByteArrayOutputStream()
-        jdk.store(output, PASSWORD.toCharArray())
-        val decoded = Pkcs12(crypto).decode(ByteString(output.toByteArray()), SecretText.of(PASSWORD))
+        val written = stored(key = key, chain = chain)
+        val decoded = Pkcs12(crypto).decode(ByteString(written), SecretText.of(PASSWORD))
         val entry = checkNotNull(decoded.getOrNull()).keys.single()
         entry.alias shouldBe "jdk"
         entry.identity shouldBe server

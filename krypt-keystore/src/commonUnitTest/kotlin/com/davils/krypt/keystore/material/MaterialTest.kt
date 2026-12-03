@@ -181,23 +181,23 @@ class MaterialTest : FunSpec({
 
     test("failing sources and sinks are contained") {
         val (server, _) = identity()
-        val failingSource = MaterialLoader(crypto, MaterialSource { _, _ -> error("source down") })
+        val failingSource = MaterialLoader(crypto, source = { _, _ -> error("source down") })
         failingSource.certificates(CHAIN).failureOrNull() shouldBe MaterialFailure.Unavailable
-        val failingSink = MaterialWriter(crypto, MaterialSink { _, _, _ -> error("sink down") })
+        val failingSink = MaterialWriter(crypto) { _, _, _ -> error("sink down") }
         val pkcs12 = failingSink.writePkcs12(ref = STORE, identity = server, password = password())
         pkcs12.failureOrNull() shouldBe MaterialFailure.Unavailable
         val pem = failingSink.writePem(certificates = CHAIN, key = KEY, identity = server)
         pem.failureOrNull() shouldBe MaterialFailure.Unavailable
         val material = MemoryMaterial()
-        var writes = 0
+        val writes = mutableListOf<MaterialRef>()
         val chainFailing = MaterialWriter(crypto) { ref, bytes, isSecret ->
-            writes += 1
+            writes += ref
             check(isSecret) { "chain down" }
             material.write(ref, bytes, isSecret)
         }
         val partial = chainFailing.writePem(certificates = CHAIN, key = KEY, identity = server)
         partial.failureOrNull() shouldBe MaterialFailure.Unavailable
-        writes shouldBe 2
+        writes.size shouldBe 2
         material.stored.keys shouldBe setOf(KEY)
         val complete = MaterialWriter(crypto, material).writePem(certificates = CHAIN, key = KEY, identity = server)
         complete.getOrNull() shouldBe Unit
