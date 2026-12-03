@@ -94,7 +94,7 @@ class ValuesTest : FunSpec({
         JoseLimits(maximumKeys = 1) shouldNotBe JoseLimits.Default
         JoseLimits.Default shouldNotBe NAME
         JoseLimits.Default.toString() shouldContain "maximumIterations"
-        listOf<() -> JoseLimits>(
+        listOf(
             { JoseLimits(maximumBytes = 0) },
             { JoseLimits(maximumBytes = JoseLimits.HARD_MAXIMUM_BYTES + 1) },
             { JoseLimits(maximumDepth = 0) },

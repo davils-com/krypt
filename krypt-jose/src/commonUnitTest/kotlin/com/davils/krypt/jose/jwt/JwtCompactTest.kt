@@ -48,12 +48,12 @@ private val validator: JwtValidator = jwtValidator {
     encryption(setOf(JweAlgorithm.Dir), setOf(JweEncryption.A256GCM))
 }
 
-private fun flattened(compact: String, unprotected: String): String {
+private fun flattened(compact: String): String {
     val parts = compact.split('.').iterator()
     val header = parts.next()
     parts.next()
     return listOf(
-        """{"protected":"$header","unprotected":$unprotected,""",
+        """{"protected":"$header","unprotected":{"typ":"$ACCESS","x":"...."},""",
         """"iv":"${parts.next()}","ciphertext":"${parts.next()}","tag":"${parts.next()}"}""",
     ).joinToString(separator = "")
 }
@@ -72,7 +72,7 @@ class JwtCompactTest : FunSpec({
         )
         val decryptionKeys = listOf(key)
         validated(compact, decryptionKeys).failure() shouldBe JoseFailure.WrongType
-        val retyped = flattened(compact, unprotected = """{"typ":"$ACCESS","x":"...."}""")
+        val retyped = flattened(compact)
         validated(retyped, decryptionKeys).failure() shouldBe JoseFailure.Malformed
         val typed = jwt.encrypt(
             claims = claims,

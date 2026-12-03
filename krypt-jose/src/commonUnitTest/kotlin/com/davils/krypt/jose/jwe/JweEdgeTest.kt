@@ -136,7 +136,7 @@ class JweEdgeTest : FunSpec({
     test("reads JSON serializations without a protected header and refuses missing parts") {
         val general = edge.encryptJson(message, listOf(JweRecipient(kek(), JweAlgorithm.A128KW)), JweEncryption.A128GCM)
         val rest = general.substring(general.indexOf(RECIPIENTS))
-        val withoutProtected = """{"unprotected":{"enc":"A128GCM"},""" + rest
+        val withoutProtected = """{"unprotected":{"enc":"A128GCM"},$rest"""
         edge.decode(withoutProtected).value().protectedHeader shouldBe JsonValue.Object.Empty
         listOf("ciphertext", "tag").forEach { member ->
             val start = general.indexOf(""""$member":""")

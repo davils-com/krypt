@@ -70,11 +70,9 @@ private val ecObject: JsonValue.Object = JsonValue.Object.of(
 )
 private val ecMembers: List<Pair<String, JsonValue>> = ecObject.members
 
-private fun ec(vararg changes: Pair<String, JsonValue?>): String = edited(base = ecMembers, changes = changes.toList())
-
-private fun edited(base: List<Pair<String, JsonValue>>, changes: List<Pair<String, JsonValue?>>): String {
+private fun ec(vararg changes: Pair<String, JsonValue?>): String {
     val names = changes.map { (name, _) -> name }.toSet()
-    val kept = base.filterNot { (name, _) -> name in names }
+    val kept = ecMembers.filterNot { (name, _) -> name in names }
     val added = changes.mapNotNull { (name, value) -> value?.let { found -> name to found } }
     return JsonValue.Object(kept + added).encode()
 }
@@ -156,7 +154,7 @@ class JwkTest : FunSpec({
         val second = keys.of(crypto.keys.generate(KeyType.P256).privateKey)
         val mixed = JsonValue.Object(
             objectOf(first.encode()).members.map { (name, value) ->
-                name to (value.takeUnless { name == "d" } ?: memberOf(text = second.encode(), name = "d"))
+                name to (value.takeUnless { name == "d" } ?: privateScalarOf(second.encode()))
             },
         )
         keys.privateKey(keys.decode(mixed.encode()).value()).failure() shouldBe JoseFailure.InvalidKey
@@ -255,7 +253,7 @@ class JwkTest : FunSpec({
     test("hides and wipes private parameters") {
         val jwk = keys.of(crypto.keys.generate(KeyType.P256).privateKey, keyId = KEY_ID, use = KeyUse.Signature)
         val encoded = jwk.encode()
-        val d = memberOf(text = encoded, name = "d").toString()
+        val d = privateScalarOf(encoded).toString()
         jwk.toString() shouldNotContain d.trim('"')
         jwk shouldBe keys.decode(encoded).value()
         jwk shouldNotBe jwk.toPublic()
@@ -322,4 +320,4 @@ private suspend fun roundTrip(engine: Crypto, jwks: JsonWebKeys, type: KeyType) 
     jwks.thumbprint(decodedPublic) shouldBe jwks.thumbprint(decodedPrivate)
 }
 
-private fun memberOf(text: String, name: String): JsonValue = checkNotNull(objectOf(text)[name])
+private fun privateScalarOf(text: String): JsonValue = checkNotNull(objectOf(text)["d"])
