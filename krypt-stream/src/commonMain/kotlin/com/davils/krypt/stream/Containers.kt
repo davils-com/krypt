@@ -438,7 +438,7 @@ public class Containers(public val crypto: Crypto, public val limits: StreamLimi
         Outcome.Success(block())
     } catch (refusal: StreamRefusal) {
         Outcome.Failure(refusal.failure)
-    } catch (ignored: PolicyViolationException) {
+    } catch (_: PolicyViolationException) {
         Outcome.Failure(StreamFailure.Refused)
     }
 }

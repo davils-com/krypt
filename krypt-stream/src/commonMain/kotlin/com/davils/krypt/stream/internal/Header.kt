@@ -34,7 +34,13 @@ internal data class Header(
     val authenticated: ByteString
         get() {
             val entries = recipients.map { entry -> entry.encoded }
-            return Octets.join(listOf(core, ByteString(recipients.size.toByte())) + entries + commitment)
+            val parts = buildList {
+                add(core)
+                add(ByteString(recipients.size.toByte()))
+                addAll(entries)
+                add(commitment)
+            }
+            return Octets.join(parts)
         }
 
     val encoded: ByteString get() = Octets.concat(authenticated, mac)
