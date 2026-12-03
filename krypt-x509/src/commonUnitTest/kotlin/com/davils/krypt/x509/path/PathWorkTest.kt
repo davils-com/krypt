@@ -16,6 +16,7 @@
 
 package com.davils.krypt.x509.path
 
+import com.davils.krypt.x509.Certificate
 import com.davils.krypt.x509.X509Limits
 import com.davils.krypt.x509.extension.KeyUsage
 import com.davils.krypt.x509.fixture.Authority
@@ -57,13 +58,13 @@ class PathWorkTest : FunSpec({
         val root = Authority.root()
         val pool = (1..POOL).map { root.issue(ROOT_NAME, isCa = true).certificate }
         val leaf = Authority.root().issue(HOST).certificate
-        var checks = 0
-        val counting = RevocationChecker { _, _, _, _ ->
-            checks += 1
+        val checked = mutableListOf<Certificate>()
+        val counting = RevocationChecker { certificate, _, _, _ ->
+            checked += certificate
             RevocationStatus.Good
         }
         validator(root, counting).validate(leaf, pool, AT).isValid shouldBe false
-        checks shouldBeLessThanOrEqual X509Limits.DEFAULT_MAXIMUM_PATH_ATTEMPTS
+        checked.size shouldBeLessThanOrEqual X509Limits.DEFAULT_MAXIMUM_PATH_ATTEMPTS
     }
 
     test("forged self-issued intermediates do not make path building exponential") {

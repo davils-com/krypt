@@ -40,8 +40,8 @@ import kotlin.time.Duration.Companion.hours
 private const val HOST: String = "api.example.com"
 private const val ISSUER_HOURS: Int = 3
 private val UNKNOWN: ObjectIdentifier = ObjectIdentifier.of("1.3.6.1.4.1.99999.9")
-private val POINT_A: GeneralName = GeneralName.Uri("http://crl.example.com/a.crl")
-private val POINT_B: GeneralName = GeneralName.Uri("http://crl.example.com/b.crl")
+private val POINT_A: GeneralName = GeneralName.Uri("https://crl.example.com/a.crl")
+private val POINT_B: GeneralName = GeneralName.Uri("https://crl.example.com/b.crl")
 
 private suspend fun issuedList(
     root: Authority,

@@ -206,7 +206,7 @@ class NamesTest : FunSpec({
         id shouldBe GeneralName.RegisteredId(AttributeTypes.CommonName)
         id.hashCode() shouldBe AttributeTypes.CommonName.hashCode()
         id.toString() shouldBe "RID:2.5.4.3"
-        listOf<GeneralName>(
+        listOf(
             GeneralName.Dns("a"),
             GeneralName.Email("a"),
             GeneralName.Uri("a"),

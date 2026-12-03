@@ -268,7 +268,7 @@ class PathValidatorTest : FunSpec({
             "x",
             extensions = {
                 subjectAlternativeNames(
-                    listOf(GeneralName.Email("ops@example.com"), GeneralName.Uri("http://user@example.com/")),
+                    listOf(GeneralName.Email("ops@example.com"), GeneralName.Uri("https://user@example.com/")),
                 )
             },
         )
@@ -372,10 +372,9 @@ class PathValidatorTest : FunSpec({
         ) shouldBe PathFailure.RevocationUnknown
         val soft = ValidationParameters(at = NOW, isRevocationRequired = false)
         validator(root, unknown).validate(leaf.certificate, parameters = soft).isValid shouldBe true
-        validator(
-            root,
-            RevocationChecker { _, _, _, _ -> RevocationStatus.Good },
-        ).validate(leaf.certificate, parameters = AT).isValid shouldBe true
+        validator(root) { _, _, _, _ -> RevocationStatus.Good }
+            .validate(leaf.certificate, parameters = AT)
+            .isValid shouldBe true
     }
 
     test("anchors compare by name and key") {

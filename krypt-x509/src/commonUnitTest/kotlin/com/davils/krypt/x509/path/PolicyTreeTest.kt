@@ -32,16 +32,14 @@ private const val NODES: Int = 2
 private val FIRST: ObjectIdentifier = ObjectIdentifier.of("1.3.6.1.4.1.99999.1")
 private val SECOND: ObjectIdentifier = ObjectIdentifier.of("1.3.6.1.4.1.99999.2")
 private val ANY: ObjectIdentifier = KeyPurposes.AnyPolicy
-private val FIRST_TO_SECOND: Extension = mapping(from = FIRST, to = SECOND)
-
-private fun mapping(from: ObjectIdentifier, to: ObjectIdentifier): Extension = Extension(
+private val FIRST_TO_SECOND: Extension = Extension(
     ExtensionIds.PolicyMappings,
     true,
     der {
         sequence {
             sequence {
-                objectIdentifier(from)
-                objectIdentifier(to)
+                objectIdentifier(FIRST)
+                objectIdentifier(SECOND)
             }
         }
     },

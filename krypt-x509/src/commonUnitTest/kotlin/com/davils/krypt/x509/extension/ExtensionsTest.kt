@@ -39,8 +39,8 @@ import kotlinx.io.bytestring.ByteString
 import kotlin.time.Duration.Companion.days
 
 private const val HOST: String = "example.com"
-private const val URL: String = "http://crl.example.com/root.crl"
-private const val OCSP: String = "http://ocsp.example.com"
+private const val URL: String = "https://crl.example.com/root.crl"
+private const val OCSP: String = "https://ocsp.example.com"
 private val POLICY: ObjectIdentifier = ObjectIdentifier.of("1.3.6.1.4.1.99999.1")
 private val OTHER_POLICY: ObjectIdentifier = ObjectIdentifier.of("1.3.6.1.4.1.99999.2")
 private val UNKNOWN: ObjectIdentifier = ObjectIdentifier.of("1.3.6.1.4.1.99999.9")

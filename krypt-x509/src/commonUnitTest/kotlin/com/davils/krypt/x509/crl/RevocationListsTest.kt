@@ -36,7 +36,7 @@ import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import kotlin.time.Duration.Companion.days
 
-private const val URL: String = "http://crl.example.com/a.crl"
+private const val URL: String = "https://crl.example.com/a.crl"
 private const val FIRST: Long = 3L
 private const val SECOND: Long = 1L
 private const val THIRD: Long = 2L

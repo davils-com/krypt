@@ -129,12 +129,11 @@ class RemainingEdgeTest : FunSpec({
         val anchor = TrustAnchor.of(root.certificate)
         anchor shouldNotBe TrustAnchor(distinguishedName { commonName("other") }, anchor.publicKey)
         anchor shouldNotBe TrustAnchor(anchor.name, rsa.publicKey)
-        val hiddenIssuer = unreadable
         CrlRevocationChecker(
             revocationLists,
         ) { _ -> emptyList() }.check(
             certificate = leaf,
-            issuer = hiddenIssuer,
+            issuer = unreadable,
             anchor = anchor,
             at = NOW,
         ) shouldBe RevocationStatus.Unknown
