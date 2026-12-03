@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.2.1 - 2026-12-03
+
+### Changed
+
+- **Built with Kreate 5.6.3 and Gradle 9.9.3 on Kore 2.5.2, konfetti 1.1.3, kollect 1.1.2, kontinuity 1.2.1 and Konnect
+  1.2.1.** The API and the behaviour of every module are unchanged from 1.2.0.
+- **Clean inspections.** The code and the tests of every module pass the inspections of IntelliJ without a warning;
+  the module descriptors keep the `module` suppression only where javac needs it, in `krypt-asn1`.
+- **The errata of RFC 5280, RFC 8259 and RFC 8288 are reviewed.** Path validation already refuses an end-entity
+  certificate with an unknown critical extension, as erratum 9259 makes explicit, and the Link parser of
+  `krypt-acme` already reads every link-value of a combined field, as erratum 9381 asks.
+
 ## 1.2.0 - 2026-11-27
 
 ### Added
