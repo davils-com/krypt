@@ -34,8 +34,8 @@ private const val UNAVAILABLE: String = "An algorithm is not available on this p
 private const val REFUSED: String = "The crypto policy refused an operation"
 private const val POST_QUANTUM_KEY: String = "krypt.post_quantum"
 private const val HINT_KEY: String = "krypt.hint"
-private const val CLASSICAL_HINT: String = "A classical asymmetric algorithm, which a quantum computer would break; " +
-    "only a policy of the profile Compatible permits it for every use, for peers without post-quantum support"
+private const val CLASSICAL_HINT: String = "A classical asymmetric algorithm, which a quantum computer would break: " +
+    "PostQuantum and Cnsa2 refuse it for anything new, Modern runs it when named and Compatible defaults to it"
 
 private val LEVELS: Map<Boolean, LogLevel> = mapOf(false to LogLevel.Info, true to LogLevel.Warn)
 
