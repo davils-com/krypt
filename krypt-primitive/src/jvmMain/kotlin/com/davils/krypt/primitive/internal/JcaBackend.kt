@@ -55,6 +55,10 @@ internal class JcaBackend(environment: Environment) : Backend {
     private val jca = JcaInstances(environment.provider)
     private val random: SecureRandom = randomOf(environment)
 
+    override val name: String = "JCA"
+
+    override val platform: String = platformOf(environment)
+
     override val hasIncrementalDigest: Boolean = true
 
     override suspend fun supports(algorithm: Algorithm): Boolean = jca.probe(algorithm)
@@ -265,6 +269,11 @@ internal class JcaBackend(environment: Environment) : Backend {
         val curve = type.curve?.let { found -> ECGenParameterSpec(JcaNames.curve(found)) }
         val rsa = RSAKeyGenParameterSpec(type.bits, RSAKeyGenParameterSpec.F4).takeIf { type.family == KeyFamily.Rsa }
         return curve ?: rsa ?: NamedParameterSpec(JcaNames.generator(type))
+    }
+
+    private fun platformOf(environment: Environment): String {
+        val provider = environment.provider ?: return "Java ${Runtime.version()}"
+        return "${provider.name} ${provider.versionStr}"
     }
 
     private fun randomOf(environment: Environment): SecureRandom {

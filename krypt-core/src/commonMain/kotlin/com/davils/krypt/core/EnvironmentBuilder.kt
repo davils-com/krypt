@@ -24,6 +24,7 @@ import com.davils.konfetti.core.EventBus
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.dsl.ValidatingBuilder
+import com.davils.kore.kheck.Logger
 import com.davils.krypt.core.audit.AuditSink
 import com.davils.krypt.core.policy.CryptoPolicy
 import kotlin.time.Clock
@@ -76,6 +77,17 @@ public class EnvironmentBuilder internal constructor() : ValidatingBuilder<Envir
      * @since 1.0.0
      */
     public var tracer: Tracer = Tracer.None
+        set(value) {
+            checkOpen()
+            field = value
+        }
+
+    /**
+     * See [Environment.logger].
+     *
+     * @since 2.0.0
+     */
+    public var logger: Logger = Logger.None
         set(value) {
             checkOpen()
             field = value
@@ -171,6 +183,7 @@ public class EnvironmentBuilder internal constructor() : ValidatingBuilder<Envir
         clock = base.clock
         policy = base.policy
         tracer = base.tracer
+        logger = base.logger
         isAuditRequired = base.isAuditRequired
         eventCapacity = base.eventCapacity
         events = base.events

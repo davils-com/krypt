@@ -30,3 +30,13 @@ dependencies {
     commonMainApi(project(":krypt-x509"))
     commonMainImplementation(libs.kontinuity.cache)
 }
+
+val testConfigurations: Set<String> = setOf(
+    "commonUnitTestImplementation",
+    "wasmJsTestImplementation",
+    "nativeTestImplementation",
+)
+
+configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
+    dependencies.add(project.dependencies.create(project(":krypt-testing")))
+}

@@ -68,6 +68,7 @@ internal class Exchange(
     private val jws = Jws(crypto)
     private val nonces = NoncePool(limits.maximumNonces)
     private val cache = AtomicReference<AcmeDirectory?>(null)
+    private val log = AcmeLog(crypto.environment)
 
     suspend fun directory(): Outcome<AcmeDirectory, AcmeFailure> {
         val cached = cache.load()
@@ -136,13 +137,19 @@ internal class Exchange(
 
     suspend fun send(request: AcmeRequest, isPooled: Boolean = true): Outcome<Reply, AcmeFailure> {
         val exchanged = attempted { exchanged(request) }
+        exchanged.onFailure { cause -> log.transportFailed(method = request.method, cause = cause) }
         val response = exchanged.getOrNull() ?: return Outcome.Failure(AcmeError.Transport)
         return reading { checked(response = response, isPooled = isPooled) }
     }
 
     private suspend fun exchanged(request: AcmeRequest): AcmeResponse {
         val active = retry ?: return transport.exchange(request)
-        return active.execute { transport.exchange(request) }
+        var attempt = 0
+        return active.execute {
+            attempt += 1
+            if (attempt > 1) log.retried(method = request.method, attempt = attempt)
+            transport.exchange(request)
+        }
     }
 
     private suspend fun attempt(

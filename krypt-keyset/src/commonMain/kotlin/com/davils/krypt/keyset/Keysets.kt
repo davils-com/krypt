@@ -23,7 +23,9 @@ import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.telemetry.AuditTrail
+import com.davils.krypt.core.telemetry.ACTION_KEY
 import com.davils.krypt.core.telemetry.EventSink
+import com.davils.krypt.core.telemetry.KEY_ID_KEY
 import com.davils.krypt.keyset.internal.Bytes
 import com.davils.krypt.keyset.internal.KeyFactory
 import com.davils.krypt.keyset.internal.KeysetCodec
@@ -52,7 +54,10 @@ private const val ENCRYPT_LABEL: String = "krypt keyset v1 "
  * @since 1.0.0
  */
 public class Keysets(public val crypto: Crypto, public val limits: KeysetLimits = KeysetLimits.Default) {
-    private val sink = EventSink(crypto.environment, KeysetEvent.TOPIC)
+    private val sink = EventSink(environment = crypto.environment, key = KeysetEvent.TOPIC) { event ->
+        field(name = ACTION_KEY, value = event.action.audit.value)
+        field(name = KEY_ID_KEY, value = event.keyId.hex)
+    }
     private val trail = AuditTrail(crypto.environment)
 
     /**

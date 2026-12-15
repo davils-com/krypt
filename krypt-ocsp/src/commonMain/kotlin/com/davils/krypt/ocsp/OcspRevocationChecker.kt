@@ -17,6 +17,7 @@
 package com.davils.krypt.ocsp
 
 import com.davils.kore.core.failure.attempted
+import com.davils.krypt.ocsp.internal.OcspLog
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.x509.Certificate
@@ -54,6 +55,8 @@ public class OcspRevocationChecker(
     private val hashAlgorithm: DigestAlgorithm = DigestAlgorithm.Sha256,
     private val nonceBytes: Int? = null,
 ) : RevocationChecker {
+    private val log = OcspLog(ocsp.crypto.environment)
+
     init {
         require(nonceBytes == null || nonceBytes in Ocsp.MINIMUM_NONCE_SIZE..Ocsp.MAXIMUM_NONCE_SIZE) {
             "A nonce of a request has ${Ocsp.MINIMUM_NONCE_SIZE} to ${Ocsp.MAXIMUM_NONCE_SIZE} bytes"
@@ -80,8 +83,10 @@ public class OcspRevocationChecker(
         val certId = ocsp.certId(certificate = certificate, issuer = responseIssuer, algorithm = hashAlgorithm)
         val request = ocsp.request(listOf(certId), nonceBytes)
         val fetched = attempted { source.response(request, certificate, responseIssuer) }
+        fetched.onFailure { cause -> log.sourceFailed(cause) }
         val encoded = fetched.getOrNull()
         val response = encoded?.let { bytes -> ocsp.decodeResponse(bytes).getOrNull() }
+        if (fetched.isSuccess && response == null) log.unusable()
         val verification = OcspParameters(
             at = at,
             skew = parameters.skew,

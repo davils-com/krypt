@@ -442,12 +442,14 @@ sealed interface com.davils.krypt.core.algorithm/Algorithm { // com.davils.krypt
 }
 
 final class <#A: com.davils.krypt.core/CryptoEvent> com.davils.krypt.core.telemetry/EventSink { // com.davils.krypt.core.telemetry/EventSink|null[0]
-    constructor <init>(com.davils.krypt.core/Environment, com.davils.konfetti.core/TopicKey<#A>) // com.davils.krypt.core.telemetry/EventSink.<init>|<init>(com.davils.krypt.core.Environment;com.davils.konfetti.core.TopicKey<1:0>){}[0]
+    constructor <init>(com.davils.krypt.core/Environment, com.davils.konfetti.core/TopicKey<#A>, kotlin/Function2<com.davils.kore.kheck.record/LogEventBuilder, #A, kotlin/Unit> = ...) // com.davils.krypt.core.telemetry/EventSink.<init>|<init>(com.davils.krypt.core.Environment;com.davils.konfetti.core.TopicKey<1:0>;kotlin.Function2<com.davils.kore.kheck.record.LogEventBuilder,1:0,kotlin.Unit>){}[0]
 
     final val events // com.davils.krypt.core.telemetry/EventSink.events|{}events[0]
         final fun <get-events>(): kotlinx.coroutines.flow/Flow<#A> // com.davils.krypt.core.telemetry/EventSink.events.<get-events>|<get-events>(){}[0]
     final val isListened // com.davils.krypt.core.telemetry/EventSink.isListened|{}isListened[0]
         final fun <get-isListened>(): kotlin/Boolean // com.davils.krypt.core.telemetry/EventSink.isListened.<get-isListened>|<get-isListened>(){}[0]
+    final val isWanted // com.davils.krypt.core.telemetry/EventSink.isWanted|{}isWanted[0]
+        final fun <get-isWanted>(): kotlin/Boolean // com.davils.krypt.core.telemetry/EventSink.isWanted.<get-isWanted>|<get-isWanted>(){}[0]
     final val rejected // com.davils.krypt.core.telemetry/EventSink.rejected|{}rejected[0]
         final fun <get-rejected>(): kotlin/Long // com.davils.krypt.core.telemetry/EventSink.rejected.<get-rejected>|<get-rejected>(){}[0]
 
@@ -609,6 +611,19 @@ final class com.davils.krypt.core.telemetry/AuditTrail { // com.davils.krypt.cor
     final suspend fun require(com.davils.krypt.core.audit/AuditAction, kotlin/String, com.davils.krypt.core.audit/AuditOutcome = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...) // com.davils.krypt.core.telemetry/AuditTrail.require|require(com.davils.krypt.core.audit.AuditAction;kotlin.String;com.davils.krypt.core.audit.AuditOutcome;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
 }
 
+final class com.davils.krypt.core.telemetry/LogWriter { // com.davils.krypt.core.telemetry/LogWriter|null[0]
+    constructor <init>(com.davils.kore.kheck/Logger, kotlin/String) // com.davils.krypt.core.telemetry/LogWriter.<init>|<init>(com.davils.kore.kheck.Logger;kotlin.String){}[0]
+
+    final val failures // com.davils.krypt.core.telemetry/LogWriter.failures|{}failures[0]
+        final fun <get-failures>(): kotlin/Long // com.davils.krypt.core.telemetry/LogWriter.failures.<get-failures>|<get-failures>(){}[0]
+    final val logger // com.davils.krypt.core.telemetry/LogWriter.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.krypt.core.telemetry/LogWriter.logger.<get-logger>|<get-logger>(){}[0]
+
+    final fun countFailure() // com.davils.krypt.core.telemetry/LogWriter.countFailure|countFailure(){}[0]
+    final fun isEnabled(com.davils.kore.kheck/LogLevel): kotlin/Boolean // com.davils.krypt.core.telemetry/LogWriter.isEnabled|isEnabled(com.davils.kore.kheck.LogLevel){}[0]
+    final inline fun write(com.davils.kore.kheck/LogLevel, crossinline kotlin/Function1<com.davils.kore.kheck.record/LogEventBuilder, kotlin/String>) // com.davils.krypt.core.telemetry/LogWriter.write|write(com.davils.kore.kheck.LogLevel;kotlin.Function1<com.davils.kore.kheck.record.LogEventBuilder,kotlin.String>){}[0]
+}
+
 final class com.davils.krypt.core/Environment : com.davils.kore.core.validation/Validatable { // com.davils.krypt.core/Environment|null[0]
     final val audit // com.davils.krypt.core/Environment.audit|{}audit[0]
         final fun <get-audit>(): com.davils.krypt.core.audit/AuditSink? // com.davils.krypt.core/Environment.audit.<get-audit>|<get-audit>(){}[0]
@@ -620,6 +635,8 @@ final class com.davils.krypt.core/Environment : com.davils.kore.core.validation/
         final fun <get-events>(): com.davils.konfetti.core/EventBus? // com.davils.krypt.core/Environment.events.<get-events>|<get-events>(){}[0]
     final val isAuditRequired // com.davils.krypt.core/Environment.isAuditRequired|{}isAuditRequired[0]
         final fun <get-isAuditRequired>(): kotlin/Boolean // com.davils.krypt.core/Environment.isAuditRequired.<get-isAuditRequired>|<get-isAuditRequired>(){}[0]
+    final val logger // com.davils.krypt.core/Environment.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.krypt.core/Environment.logger.<get-logger>|<get-logger>(){}[0]
     final val meters // com.davils.krypt.core/Environment.meters|{}meters[0]
         final fun <get-meters>(): com.davils.kollect.core/MeterRegistry? // com.davils.krypt.core/Environment.meters.<get-meters>|<get-meters>(){}[0]
     final val platformProvider // com.davils.krypt.core/Environment.platformProvider|{}platformProvider[0]
@@ -653,6 +670,9 @@ final class com.davils.krypt.core/EnvironmentBuilder : com.davils.kore.core.dsl/
     final var isAuditRequired // com.davils.krypt.core/EnvironmentBuilder.isAuditRequired|{}isAuditRequired[0]
         final fun <get-isAuditRequired>(): kotlin/Boolean // com.davils.krypt.core/EnvironmentBuilder.isAuditRequired.<get-isAuditRequired>|<get-isAuditRequired>(){}[0]
         final fun <set-isAuditRequired>(kotlin/Boolean) // com.davils.krypt.core/EnvironmentBuilder.isAuditRequired.<set-isAuditRequired>|<set-isAuditRequired>(kotlin.Boolean){}[0]
+    final var logger // com.davils.krypt.core/EnvironmentBuilder.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.krypt.core/EnvironmentBuilder.logger.<get-logger>|<get-logger>(){}[0]
+        final fun <set-logger>(com.davils.kore.kheck/Logger) // com.davils.krypt.core/EnvironmentBuilder.logger.<set-logger>|<set-logger>(com.davils.kore.kheck.Logger){}[0]
     final var policy // com.davils.krypt.core/EnvironmentBuilder.policy|{}policy[0]
         final fun <get-policy>(): com.davils.krypt.core.policy/CryptoPolicy // com.davils.krypt.core/EnvironmentBuilder.policy.<get-policy>|<get-policy>(){}[0]
         final fun <set-policy>(com.davils.krypt.core.policy/CryptoPolicy) // com.davils.krypt.core/EnvironmentBuilder.policy.<set-policy>|<set-policy>(com.davils.krypt.core.policy.CryptoPolicy){}[0]
@@ -741,10 +761,25 @@ final object com.davils.krypt.core/ConstantTime { // com.davils.krypt.core/Const
 
 final const val com.davils.krypt.core.io/DEFAULT_CHUNK // com.davils.krypt.core.io/DEFAULT_CHUNK|{}DEFAULT_CHUNK[0]
     final fun <get-DEFAULT_CHUNK>(): kotlin/Int // com.davils.krypt.core.io/DEFAULT_CHUNK.<get-DEFAULT_CHUNK>|<get-DEFAULT_CHUNK>(){}[0]
+final const val com.davils.krypt.core.telemetry/ACTION_KEY // com.davils.krypt.core.telemetry/ACTION_KEY|{}ACTION_KEY[0]
+    final fun <get-ACTION_KEY>(): kotlin/String // com.davils.krypt.core.telemetry/ACTION_KEY.<get-ACTION_KEY>|<get-ACTION_KEY>(){}[0]
+final const val com.davils.krypt.core.telemetry/ALGORITHM_KEY // com.davils.krypt.core.telemetry/ALGORITHM_KEY|{}ALGORITHM_KEY[0]
+    final fun <get-ALGORITHM_KEY>(): kotlin/String // com.davils.krypt.core.telemetry/ALGORITHM_KEY.<get-ALGORITHM_KEY>|<get-ALGORITHM_KEY>(){}[0]
+final const val com.davils.krypt.core.telemetry/BACKEND_KEY // com.davils.krypt.core.telemetry/BACKEND_KEY|{}BACKEND_KEY[0]
+    final fun <get-BACKEND_KEY>(): kotlin/String // com.davils.krypt.core.telemetry/BACKEND_KEY.<get-BACKEND_KEY>|<get-BACKEND_KEY>(){}[0]
+final const val com.davils.krypt.core.telemetry/COMPONENT_KEY // com.davils.krypt.core.telemetry/COMPONENT_KEY|{}COMPONENT_KEY[0]
+    final fun <get-COMPONENT_KEY>(): kotlin/String // com.davils.krypt.core.telemetry/COMPONENT_KEY.<get-COMPONENT_KEY>|<get-COMPONENT_KEY>(){}[0]
+final const val com.davils.krypt.core.telemetry/EVENT_KEY // com.davils.krypt.core.telemetry/EVENT_KEY|{}EVENT_KEY[0]
+    final fun <get-EVENT_KEY>(): kotlin/String // com.davils.krypt.core.telemetry/EVENT_KEY.<get-EVENT_KEY>|<get-EVENT_KEY>(){}[0]
+final const val com.davils.krypt.core.telemetry/KEY_ID_KEY // com.davils.krypt.core.telemetry/KEY_ID_KEY|{}KEY_ID_KEY[0]
+    final fun <get-KEY_ID_KEY>(): kotlin/String // com.davils.krypt.core.telemetry/KEY_ID_KEY.<get-KEY_ID_KEY>|<get-KEY_ID_KEY>(){}[0]
+final const val com.davils.krypt.core.telemetry/USE_KEY // com.davils.krypt.core.telemetry/USE_KEY|{}USE_KEY[0]
+    final fun <get-USE_KEY>(): kotlin/String // com.davils.krypt.core.telemetry/USE_KEY.<get-USE_KEY>|<get-USE_KEY>(){}[0]
 
 final val com.davils.krypt.core/secretText // com.davils.krypt.core/secretText|@com.davils.kore.core.arguments.conversion.Converters{}secretText[0]
     final fun (com.davils.kore.core.arguments.conversion/Converters).<get-secretText>(): com.davils.kore.core.arguments.conversion/Converter<com.davils.krypt.core/SecretText> // com.davils.krypt.core/secretText.<get-secretText>|<get-secretText>@com.davils.kore.core.arguments.conversion.Converters(){}[0]
 
+final fun (com.davils.kore.kheck.record/LogEventBuilder).com.davils.krypt.core.telemetry/failureType(kotlin/Throwable) // com.davils.krypt.core.telemetry/failureType|failureType@com.davils.kore.kheck.record.LogEventBuilder(kotlin.Throwable){}[0]
 final fun (com.davils.krypt.core.io/ByteSource).com.davils.krypt.core.io/asFlow(kotlin/Int = ...): kotlinx.coroutines.flow/Flow<kotlinx.io.bytestring/ByteString> // com.davils.krypt.core.io/asFlow|asFlow@com.davils.krypt.core.io.ByteSource(kotlin.Int){}[0]
 final fun (com.davils.krypt.core/Environment).com.davils.krypt.core.telemetry/resilience(): com.davils.kontinuity.core/Environment // com.davils.krypt.core.telemetry/resilience|resilience@com.davils.krypt.core.Environment(){}[0]
 final fun (kotlin/ByteArray).com.davils.krypt.core.io/asByteSource(): com.davils.krypt.core.io/ByteSource // com.davils.krypt.core.io/asByteSource|asByteSource@kotlin.ByteArray(){}[0]

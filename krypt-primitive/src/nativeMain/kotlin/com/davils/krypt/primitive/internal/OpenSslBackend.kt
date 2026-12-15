@@ -38,6 +38,10 @@ internal class OpenSslBackend : Backend {
         OpenSslRuntime.requireModern()
     }
 
+    override val name: String = "OpenSSL"
+
+    override val platform: String = OpenSslRuntime.version
+
     override val hasIncrementalDigest: Boolean = true
 
     override suspend fun supports(algorithm: Algorithm): Boolean = OpenSslProbes.supports(algorithm)

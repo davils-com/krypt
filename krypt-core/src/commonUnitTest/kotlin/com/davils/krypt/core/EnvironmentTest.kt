@@ -19,6 +19,7 @@ package com.davils.krypt.core
 import com.davils.kollect.core.meterRegistry
 import com.davils.kollect.core.trace.Tracer
 import com.davils.kore.core.validation.report.ValidationException
+import com.davils.kore.kheck.Logger
 import com.davils.krypt.core.fixture.withBus
 import com.davils.krypt.core.policy.CryptoPolicy
 import io.kotest.assertions.throwables.shouldThrow
@@ -38,8 +39,9 @@ class EnvironmentTest : FunSpec({
         environment.audit shouldBe null
         environment.isAuditRequired shouldBe false
         environment.tracer shouldBeSameInstanceAs Tracer.None
+        environment.logger shouldBeSameInstanceAs Logger.None
         environment.toString() shouldBe "Environment(policy=Modern, events=false, meters=false, audit=false, " +
-            "isAuditRequired=false, provider=false, eventCapacity=64)"
+            "isAuditRequired=false, provider=false, eventCapacity=64, logger=false)"
     }
 
     test("an environment starts from its base and changes what is set") {

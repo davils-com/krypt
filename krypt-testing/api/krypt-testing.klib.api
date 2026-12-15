@@ -42,6 +42,40 @@ final class com.davils.krypt.testing/AuditLog : com.davils.krypt.core.audit/Audi
     final suspend fun record(com.davils.krypt.core.audit/AuditEntry) // com.davils.krypt.testing/AuditLog.record|record(com.davils.krypt.core.audit.AuditEntry){}[0]
 }
 
+final class com.davils.krypt.testing/LoggedRecord { // com.davils.krypt.testing/LoggedRecord|null[0]
+    final val event // com.davils.krypt.testing/LoggedRecord.event|{}event[0]
+        final fun <get-event>(): com.davils.kore.kheck.record/LogEvent // com.davils.krypt.testing/LoggedRecord.event.<get-event>|<get-event>(){}[0]
+    final val fields // com.davils.krypt.testing/LoggedRecord.fields|{}fields[0]
+        final fun <get-fields>(): kotlin.collections/Map<kotlin/String, com.davils.kore.kheck.record/LogValue> // com.davils.krypt.testing/LoggedRecord.fields.<get-fields>|<get-fields>(){}[0]
+    final val level // com.davils.krypt.testing/LoggedRecord.level|{}level[0]
+        final fun <get-level>(): com.davils.kore.kheck/LogLevel // com.davils.krypt.testing/LoggedRecord.level.<get-level>|<get-level>(){}[0]
+    final val logger // com.davils.krypt.testing/LoggedRecord.logger|{}logger[0]
+        final fun <get-logger>(): kotlin/String // com.davils.krypt.testing/LoggedRecord.logger.<get-logger>|<get-logger>(){}[0]
+    final val message // com.davils.krypt.testing/LoggedRecord.message|{}message[0]
+        final fun <get-message>(): kotlin/String // com.davils.krypt.testing/LoggedRecord.message.<get-message>|<get-message>(){}[0]
+    final val text // com.davils.krypt.testing/LoggedRecord.text|{}text[0]
+        final fun <get-text>(): kotlin/String // com.davils.krypt.testing/LoggedRecord.text.<get-text>|<get-text>(){}[0]
+
+    final fun text(kotlin/String): kotlin/String? // com.davils.krypt.testing/LoggedRecord.text|text(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.davils.krypt.testing/LoggedRecord.toString|toString(){}[0]
+}
+
+final class com.davils.krypt.testing/RecordingLogger : com.davils.kore.kheck/Logger { // com.davils.krypt.testing/RecordingLogger|null[0]
+    constructor <init>(com.davils.kore.kheck/LogLevel = ...) // com.davils.krypt.testing/RecordingLogger.<init>|<init>(com.davils.kore.kheck.LogLevel){}[0]
+
+    final val name // com.davils.krypt.testing/RecordingLogger.name|{}name[0]
+        final fun <get-name>(): com.davils.kore.kheck/LoggerName // com.davils.krypt.testing/RecordingLogger.name.<get-name>|<get-name>(){}[0]
+    final val records // com.davils.krypt.testing/RecordingLogger.records|{}records[0]
+        final fun <get-records>(): kotlin.collections/List<com.davils.krypt.testing/LoggedRecord> // com.davils.krypt.testing/RecordingLogger.records.<get-records>|<get-records>(){}[0]
+
+    final fun child(kotlin/String): com.davils.kore.kheck/Logger // com.davils.krypt.testing/RecordingLogger.child|child(kotlin.String){}[0]
+    final fun emit(com.davils.kore.kheck/LogLevel, com.davils.kore.kheck.record/LogEvent) // com.davils.krypt.testing/RecordingLogger.emit|emit(com.davils.kore.kheck.LogLevel;com.davils.kore.kheck.record.LogEvent){}[0]
+    final fun isEnabled(com.davils.kore.kheck/LogLevel): kotlin/Boolean // com.davils.krypt.testing/RecordingLogger.isEnabled|isEnabled(com.davils.kore.kheck.LogLevel){}[0]
+    final fun of(kotlin/String): kotlin.collections/List<com.davils.krypt.testing/LoggedRecord> // com.davils.krypt.testing/RecordingLogger.of|of(kotlin.String){}[0]
+    final fun reveals(kotlin/String): kotlin/Boolean // com.davils.krypt.testing/RecordingLogger.reveals|reveals(kotlin.String){}[0]
+    final fun toString(): kotlin/String // com.davils.krypt.testing/RecordingLogger.toString|toString(){}[0]
+}
+
 final class com.davils.krypt.testing/ReplayedRandom : com.davils.krypt.core/RandomSource { // com.davils.krypt.testing/ReplayedRandom|null[0]
     constructor <init>(kotlinx.io.bytestring/ByteString) // com.davils.krypt.testing/ReplayedRandom.<init>|<init>(kotlinx.io.bytestring.ByteString){}[0]
 

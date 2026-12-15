@@ -35,6 +35,7 @@ import com.davils.krypt.primitive.hash.KeyDerivations
 import com.davils.krypt.primitive.hash.Macs
 import com.davils.krypt.primitive.internal.Backend
 import com.davils.krypt.primitive.internal.KeyShape
+import com.davils.krypt.primitive.internal.PrimitiveLog
 import com.davils.krypt.primitive.internal.platformBackend
 import com.davils.krypt.primitive.key.Keys
 import com.davils.krypt.primitive.key.PrivateKey
@@ -71,6 +72,12 @@ import com.davils.krypt.primitive.signature.Signatures
 public class Crypto(public val environment: Environment = Environment.Default) {
     private val platform: Backend = platformBackend(environment)
 
+    private val log: PrimitiveLog = PrimitiveLog(environment)
+
+    init {
+        log.chosen(platform)
+    }
+
     internal val backend: Backend
         get() {
             checkProvider()
@@ -82,7 +89,7 @@ public class Crypto(public val environment: Environment = Environment.Default) {
      *
      * @since 1.0.0
      */
-    public val capabilities: Capabilities = Capabilities(platform)
+    public val capabilities: Capabilities = Capabilities(backend = platform, log = log)
 
     /**
      * Generating, reading and writing keys.
@@ -174,6 +181,7 @@ public class Crypto(public val environment: Environment = Environment.Default) {
                 use,
             )
         ) {
+            log.refused(subject = algorithm.algorithmName, use = use)
             throw PolicyViolationException("${algorithm.algorithmName} ($use)")
         }
     }
@@ -205,7 +213,10 @@ public class Crypto(public val environment: Environment = Environment.Default) {
 
     private fun permitShape(shape: KeyShape, use: AlgorithmUse) {
         val isPermitted = isPermitted(shape, use)
-        if (!isPermitted) throw PolicyViolationException("a ${shape.family} key of ${shape.bits} bits ($use)")
+        if (isPermitted) return
+        val subject = "a ${shape.family} key of ${shape.bits} bits"
+        log.refused(subject = subject, use = use)
+        throw PolicyViolationException("$subject ($use)")
     }
 
     /**

@@ -37,4 +37,5 @@ dependencies {
 
 configurations.matching { configuration -> configuration.name == "unitTestImplementation" }.configureEach {
     dependencies.add(project.dependencies.project(":krypt-authority"))
+    dependencies.add(project.dependencies.project(":krypt-testing"))
 }

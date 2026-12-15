@@ -26,6 +26,7 @@ import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.inRange
 import com.davils.kore.core.validation.validateOrThrow
+import com.davils.kore.kheck.Logger
 import com.davils.krypt.core.audit.AuditSink
 import com.davils.krypt.core.policy.CryptoPolicy
 import kotlin.time.Clock
@@ -34,7 +35,7 @@ private const val SUBJECT: String = "environment"
 
 /**
  * What krypt takes from its surroundings: the randomness, the clock, the policy, the event bus, the meter registry,
- * the tracer and the audit trail.
+ * the tracer, the logger and the audit trail.
  *
  * An environment holds no state of its own, so one environment can serve a whole application. Without an event bus the
  * events of a component are only a `Flow`, without a meter registry it records no meters, and without an audit sink it
@@ -85,6 +86,19 @@ public class Environment internal constructor(builder: EnvironmentBuilder) : Val
      * @since 1.0.0
      */
     public val tracer: Tracer = builder.tracer
+
+    /**
+     * The logger krypt writes to, through one child per component, such as `primitive`, `keyset` or `events`;
+     * [Logger.None] by default, which writes nothing.
+     *
+     * A record names the component, the algorithm, the key id, the action or the type of a failure, never key
+     * material, plaintext, a password, a shared secret or the message of a failure. A logger that throws, even a
+     * cancellation, is contained and never changes an operation. The retries of kontinuity write to its child
+     * `resilience`.
+     *
+     * @since 2.0.0
+     */
+    public val logger: Logger = builder.logger
 
     /**
      * Where audited actions are recorded, or null for none.
@@ -140,7 +154,7 @@ public class Environment internal constructor(builder: EnvironmentBuilder) : Val
     override fun toString(): String =
         "Environment(policy=${policy.profile}, events=${events != null}, meters=${meters != null}, " +
             "audit=${audit != null}, isAuditRequired=$isAuditRequired, provider=${platformProvider != null}, " +
-            "eventCapacity=$eventCapacity)"
+            "eventCapacity=$eventCapacity, logger=${logger !== Logger.None})"
 
     /**
      * The hard ceiling and the default environment.

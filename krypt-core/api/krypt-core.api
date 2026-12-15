@@ -16,6 +16,7 @@ public final class com/davils/krypt/core/Environment : com/davils/kore/core/vali
 	public final fun getClock ()Lkotlin/time/Clock;
 	public final fun getEventCapacity ()I
 	public final fun getEvents ()Lcom/davils/konfetti/core/EventBus;
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getMeters ()Lcom/davils/kollect/core/MeterRegistry;
 	public final fun getPlatformProvider ()Ljava/lang/Object;
 	public final fun getPolicy ()Lcom/davils/krypt/core/policy/CryptoPolicy;
@@ -37,6 +38,7 @@ public final class com/davils/krypt/core/EnvironmentBuilder : com/davils/kore/co
 	public final fun events (Lcom/davils/konfetti/core/EventBus;)V
 	public final fun getClock ()Lkotlin/time/Clock;
 	public final fun getEventCapacity ()I
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
 	public final fun getPolicy ()Lcom/davils/krypt/core/policy/CryptoPolicy;
 	public final fun getRandom ()Lcom/davils/krypt/core/RandomSource;
 	public final fun getTracer ()Lcom/davils/kollect/core/trace/Tracer;
@@ -46,6 +48,7 @@ public final class com/davils/krypt/core/EnvironmentBuilder : com/davils/kore/co
 	public final fun setAuditRequired (Z)V
 	public final fun setClock (Lkotlin/time/Clock;)V
 	public final fun setEventCapacity (I)V
+	public final fun setLogger (Lcom/davils/kore/kheck/Logger;)V
 	public final fun setPolicy (Lcom/davils/krypt/core/policy/CryptoPolicy;)V
 	public final fun setRandom (Lcom/davils/krypt/core/RandomSource;)V
 	public final fun setTracer (Lcom/davils/kollect/core/trace/Tracer;)V
@@ -558,12 +561,34 @@ public final class com/davils/krypt/core/telemetry/AuditTrail {
 }
 
 public final class com/davils/krypt/core/telemetry/EventSink {
-	public fun <init> (Lcom/davils/krypt/core/Environment;Lcom/davils/konfetti/core/TopicKey;)V
+	public fun <init> (Lcom/davils/krypt/core/Environment;Lcom/davils/konfetti/core/TopicKey;Lkotlin/jvm/functions/Function2;)V
+	public synthetic fun <init> (Lcom/davils/krypt/core/Environment;Lcom/davils/konfetti/core/TopicKey;Lkotlin/jvm/functions/Function2;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun emit (Lkotlin/jvm/functions/Function0;)V
 	public final fun getEvents ()Lkotlinx/coroutines/flow/Flow;
 	public final fun getRejected ()J
 	public final fun isListened ()Z
+	public final fun isWanted ()Z
 	public final fun send (Lcom/davils/krypt/core/CryptoEvent;)V
+}
+
+public final class com/davils/krypt/core/telemetry/LogFieldsKt {
+	public static final field ACTION_KEY Ljava/lang/String;
+	public static final field ALGORITHM_KEY Ljava/lang/String;
+	public static final field BACKEND_KEY Ljava/lang/String;
+	public static final field COMPONENT_KEY Ljava/lang/String;
+	public static final field EVENT_KEY Ljava/lang/String;
+	public static final field KEY_ID_KEY Ljava/lang/String;
+	public static final field USE_KEY Ljava/lang/String;
+	public static final fun failureType (Lcom/davils/kore/kheck/record/LogEventBuilder;Ljava/lang/Throwable;)V
+}
+
+public final class com/davils/krypt/core/telemetry/LogWriter {
+	public fun <init> (Lcom/davils/kore/kheck/Logger;Ljava/lang/String;)V
+	public final fun countFailure ()V
+	public final fun getFailures ()J
+	public final fun getLogger ()Lcom/davils/kore/kheck/Logger;
+	public final fun isEnabled (Lcom/davils/kore/kheck/LogLevel;)Z
+	public final fun write (Lcom/davils/kore/kheck/LogLevel;Lkotlin/jvm/functions/Function1;)V
 }
 
 public final class com/davils/krypt/core/telemetry/ResilienceKt {

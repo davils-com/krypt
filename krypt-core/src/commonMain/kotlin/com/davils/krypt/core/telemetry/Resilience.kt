@@ -17,9 +17,13 @@
 package com.davils.krypt.core.telemetry
 
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.failure.isolated
+import com.davils.kore.kheck.Logger
 import com.davils.krypt.core.Environment
 import com.davils.kontinuity.core.Environment as ResilienceEnvironment
 import com.davils.kontinuity.core.environment as resilienceEnvironment
+
+private const val RESILIENCE: String = "resilience"
 
 /**
  * Returns the environment of kontinuity that reports to the same tracer, meters and event bus as this environment, so
@@ -36,5 +40,11 @@ public fun Environment.resilience(): ResilienceEnvironment {
         tracer = source.tracer
         source.meters?.let { registry -> meters(registry) }
         source.events?.let { bus -> events(bus) }
+        logging { logger = childOf(source) }
     }
+}
+
+private fun childOf(environment: Environment): Logger {
+    val created = isolated { environment.logger.child(RESILIENCE) }
+    return created.getOrDefault(Logger.None)
 }

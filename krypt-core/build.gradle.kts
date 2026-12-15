@@ -29,6 +29,7 @@ kreate {
 
 dependencies {
     commonMainApi(libs.kore.core)
+    commonMainApi(libs.kore.kheck)
     commonMainApi(libs.konfetti.core)
     commonMainApi(libs.kollect.core)
     commonMainApi(libs.kontinuity.core)
@@ -44,4 +45,5 @@ val testConfigurations: Set<String> = setOf(
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
     dependencies.add(project.dependencies.create(libs.konfetti.testing.get()))
+    dependencies.add(project.dependencies.create(project(":krypt-testing")))
 }

@@ -20,6 +20,10 @@ import com.davils.krypt.core.algorithm.Algorithm
 import com.davils.krypt.core.algorithm.KeyType
 
 internal interface Backend : SymmetricEngine, AsymmetricEngine {
+    val name: String
+
+    val platform: String
+
     val hasIncrementalDigest: Boolean
 
     suspend fun supports(algorithm: Algorithm): Boolean

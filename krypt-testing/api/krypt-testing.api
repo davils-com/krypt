@@ -9,6 +9,30 @@ public final class com/davils/krypt/testing/AuditLog : com/davils/krypt/core/aud
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/krypt/testing/LoggedRecord {
+	public final fun getEvent ()Lcom/davils/kore/kheck/record/LogEvent;
+	public final fun getFields ()Ljava/util/Map;
+	public final fun getLevel ()Lcom/davils/kore/kheck/LogLevel;
+	public final fun getLogger ()Ljava/lang/String;
+	public final fun getMessage ()Ljava/lang/String;
+	public final fun getText ()Ljava/lang/String;
+	public final fun text (Ljava/lang/String;)Ljava/lang/String;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/krypt/testing/RecordingLogger : com/davils/kore/kheck/Logger {
+	public fun <init> (Lcom/davils/kore/kheck/LogLevel;)V
+	public synthetic fun <init> (Lcom/davils/kore/kheck/LogLevel;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun child (Ljava/lang/String;)Lcom/davils/kore/kheck/Logger;
+	public fun emit (Lcom/davils/kore/kheck/LogLevel;Lcom/davils/kore/kheck/record/LogEvent;)V
+	public fun getName-zmca118 ()Ljava/lang/String;
+	public final fun getRecords ()Ljava/util/List;
+	public fun isEnabled (Lcom/davils/kore/kheck/LogLevel;)Z
+	public final fun of (Ljava/lang/String;)Ljava/util/List;
+	public final fun reveals (Ljava/lang/String;)Z
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class com/davils/krypt/testing/ReplayedRandom : com/davils/krypt/core/RandomSource {
 	public fun <init> (Lkotlinx/io/bytestring/ByteString;)V
 	public fun fill ([B)V

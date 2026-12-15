@@ -20,6 +20,7 @@ package com.davils.krypt.core.telemetry
 
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
+import com.davils.kore.kheck.LogLevel
 import com.davils.krypt.core.Environment
 import com.davils.krypt.core.audit.AuditAction
 import com.davils.krypt.core.audit.AuditEntry
@@ -33,7 +34,9 @@ import kotlin.concurrent.atomics.plusAssign
  * Records the audited actions of a component in the audit sink of its environment.
  *
  * A failure of the sink is contained: it is counted in [failures] and reported by [record], which a component with a
- * required audit turns into a refusal of the operation.
+ * required audit turns into a refusal of the operation. Since 2.0.0 such a failure is also written to the child `audit`
+ * of the logger of the environment, with the action and the type of the failure, as an error when the audit is required
+ * and as a warning otherwise; the subject and the attributes of the entry are never written.
  *
  * @param environment the environment of the component.
  * @since 1.0.0
@@ -41,6 +44,7 @@ import kotlin.concurrent.atomics.plusAssign
 @DavilsInternal
 public class AuditTrail(private val environment: Environment) {
     private val failureCount = AtomicLong(0L)
+    private val log = LogWriter(environment.logger, CATEGORY)
 
     /**
      * How many entries the sink failed to record.
@@ -75,7 +79,10 @@ public class AuditTrail(private val environment: Environment) {
             attributes = attributes,
         )
         val recorded = attempted { sink.record(entry) }
-        recorded.onFailure { failureCount += 1L }
+        recorded.onFailure { cause ->
+            failureCount += 1L
+            failed(action = action, cause = cause)
+        }
         return recorded.isSuccess || !environment.isAuditRequired
     }
 
@@ -98,5 +105,19 @@ public class AuditTrail(private val environment: Environment) {
     ) {
         val isRecorded = record(action = action, subject = subject, outcome = outcome, attributes = attributes)
         if (!isRecorded) throw AuditRefusedException(action)
+    }
+
+    private fun failed(action: AuditAction, cause: Throwable) {
+        val level = LogLevel.Error.takeIf { environment.isAuditRequired } ?: LogLevel.Warn
+        log.write(level) {
+            field(name = ACTION_KEY, value = action.value)
+            failureType(cause)
+            FAILED
+        }
+    }
+
+    private companion object {
+        const val CATEGORY: String = "audit"
+        const val FAILED: String = "The audit sink could not record an entry"
     }
 }

@@ -45,6 +45,10 @@ private const val WRAP_UNWRAP: String = "wrapKey,unwrapKey"
 private const val RAW: String = "raw"
 
 internal class WebCryptoBackend : Backend {
+    override val name: String = "WebCrypto"
+
+    override val platform: String = "WebAssembly"
+
     override val hasIncrementalDigest: Boolean = false
 
     override suspend fun supports(algorithm: Algorithm): Boolean = WebCryptoProbes.supports(algorithm)

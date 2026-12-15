@@ -31,6 +31,7 @@ import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
+import com.davils.krypt.core.telemetry.ACTION_KEY
 import com.davils.krypt.core.telemetry.EventSink
 import com.davils.krypt.core.telemetry.resilience
 import com.davils.krypt.keystore.Identity
@@ -59,6 +60,8 @@ import kotlin.time.Instant
 
 private const val RETRY_NAME: String = "krypt-tls-reload"
 private const val WATCH_ATTEMPTS: Int = 3
+private const val GENERATION_KEY: String = "krypt.generation"
+private const val FAILURE_KEY: String = "krypt.failure"
 private val FIRST_RETRY_DELAY: Duration = 1.seconds
 private val LONGEST_RETRY_DELAY: Duration = 30.seconds
 
@@ -113,7 +116,11 @@ public class MaterialReloader(
 
     private val environment = context.configuration.crypto.environment
 
-    private val sink = EventSink(environment, ReloadEvent.TOPIC)
+    private val sink = EventSink(environment = environment, key = ReloadEvent.TOPIC) { event ->
+        field(name = ACTION_KEY, value = event.action.name)
+        field(name = GENERATION_KEY, value = event.generation)
+        field(name = FAILURE_KEY, value = event.failure?.name)
+    }
 
     private val lock = Mutex()
 
