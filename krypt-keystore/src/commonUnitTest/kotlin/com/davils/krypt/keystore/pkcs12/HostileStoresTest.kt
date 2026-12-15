@@ -22,6 +22,7 @@ import com.davils.krypt.asn1.DerWriter
 import com.davils.krypt.asn1.ObjectIdentifier
 import com.davils.krypt.asn1.Tag
 import com.davils.krypt.core.algorithm.DigestAlgorithm
+import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.core.algorithm.MacAlgorithm
 import com.davils.krypt.keystore.KeystoreFailure
 import com.davils.krypt.keystore.fixture.ITERATIONS
@@ -57,9 +58,10 @@ private suspend fun pbmac1(authenticated: ByteString): ByteString {
         salt = SALT,
         iterations = ITERATIONS,
         length = KEY_BYTES,
+        algorithm = KdfAlgorithm.Pbkdf2Sha256,
     )
     val key = derived.use { bytes -> SecretKey.of(bytes) }
-    val tag = crypto.macs.mac(key, authenticated)
+    val tag = crypto.macs.mac(key, authenticated, MacAlgorithm.HmacSha256)
     return Pkcs12Writer.pfx(authenticated = authenticated, salt = SALT, iterations = ITERATIONS, tag = tag)
 }
 

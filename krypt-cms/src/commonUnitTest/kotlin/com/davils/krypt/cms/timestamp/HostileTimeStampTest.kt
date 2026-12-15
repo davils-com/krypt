@@ -152,7 +152,7 @@ class HostileTimeStampTest : FunSpec({
     test("responses are strict") {
         val pki = Pki.create()
         val tsa = pki.authority()
-        val good = token(tsa, tstInfo(hash = crypto.digests.digest(CONTENT)))
+        val good = token(tsa, tstInfo(hash = crypto.digests.digest(CONTENT, DigestAlgorithm.Sha256)))
         val goodResponse = timeStamps.decodeResponse(response(0, good)).value()
         checkNotNull(goodResponse.token).info.policy shouldBe POLICY
         timeStamps.decodeResponse(response(UNKNOWN_STATUS)).failureOrNull() shouldBe CmsFailure.Malformed
@@ -228,7 +228,8 @@ class HostileTimeStampTest : FunSpec({
         val unknown = timeStamps.decodeToken(token(tsa, tstInfo(digest = UNKNOWN, hash = ByteString(1)))).value()
         unknown.info.digest shouldBe null
         timeStamps.verifyToken(unknown, CONTENT).failureOrNull() shouldBe CmsFailure.AlgorithmNotPermitted
-        val otherDigest = timeStamps.decodeToken(token(tsa, tstInfo(hash = crypto.digests.digest(CONTENT)))).value()
+        val contentHash = crypto.digests.digest(CONTENT, DigestAlgorithm.Sha256)
+        val otherDigest = timeStamps.decodeToken(token(tsa, tstInfo(hash = contentHash))).value()
         val request = timeStamps.request(
             data = CONTENT,
             digest = DigestAlgorithm.Sha512,
@@ -238,7 +239,7 @@ class HostileTimeStampTest : FunSpec({
         val response = timeStamps.decodeResponse(response(0, otherDigest.encoded)).value()
         val mismatch = timeStamps.verify(response, request, SignatureParameters())
         mismatch.failureOrNull() shouldBe CmsFailure.TimeStampMismatch
-        val imprinted = tstInfo(hash = crypto.digests.digest(CONTENT))
+        val imprinted = tstInfo(hash = crypto.digests.digest(CONTENT, DigestAlgorithm.Sha256))
         val unsigned = cms.sign(imprinted) { signer(tsa.signer, tsa.certificate) { isSignedAttributesUsed = false } }
         val relabelledInfo = der {
             sequence {

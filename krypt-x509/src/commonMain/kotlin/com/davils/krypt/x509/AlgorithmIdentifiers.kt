@@ -51,6 +51,12 @@ public object AlgorithmIdentifiers {
         X509Oids.ML_DSA_44 to SignatureAlgorithm.MlDsa44,
         X509Oids.ML_DSA_65 to SignatureAlgorithm.MlDsa65,
         X509Oids.ML_DSA_87 to SignatureAlgorithm.MlDsa87,
+        X509Oids.MLDSA44_ED25519 to SignatureAlgorithm.MlDsa44Ed25519Sha512,
+        X509Oids.MLDSA44_ECDSA_P256 to SignatureAlgorithm.MlDsa44EcdsaP256Sha256,
+        X509Oids.MLDSA65_ECDSA_P256 to SignatureAlgorithm.MlDsa65EcdsaP256Sha512,
+        X509Oids.MLDSA65_ECDSA_P384 to SignatureAlgorithm.MlDsa65EcdsaP384Sha512,
+        X509Oids.MLDSA65_ED25519 to SignatureAlgorithm.MlDsa65Ed25519Sha512,
+        X509Oids.MLDSA87_ECDSA_P384 to SignatureAlgorithm.MlDsa87EcdsaP384Sha512,
     )
 
     private val PKCS1: Map<ObjectIdentifier, SignatureAlgorithm> = mapOf(

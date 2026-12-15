@@ -18,6 +18,7 @@ package com.davils.krypt.primitive.hash
 
 import com.davils.krypt.core.ConstantTime
 import com.davils.krypt.core.algorithm.MacAlgorithm
+import com.davils.krypt.core.policy.AlgorithmDefaults
 import com.davils.krypt.core.policy.AlgorithmUse
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.primitive.Verification
@@ -32,21 +33,20 @@ import kotlinx.io.bytestring.ByteString
  * @since 1.0.0
  */
 public class Macs internal constructor(private val crypto: Crypto) {
+    private val defaults: AlgorithmDefaults
+        get() = crypto.defaults
+
     /**
      * Computes the tag of [data].
      *
      * @param key the key, at least 128 bits.
      * @param data the input.
-     * @param algorithm the MAC; [MacAlgorithm.HmacSha256] by default.
+     * @param algorithm the MAC; [AlgorithmDefaults.mac] by default, from the defaults of the crypto policy.
      * @return the tag.
      * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids [algorithm].
      * @since 1.0.0
      */
-    public suspend fun mac(
-        key: SecretKey,
-        data: ByteString,
-        algorithm: MacAlgorithm = MacAlgorithm.HmacSha256,
-    ): ByteString {
+    public suspend fun mac(key: SecretKey, data: ByteString, algorithm: MacAlgorithm = defaults.mac): ByteString {
         crypto.permit(algorithm, AlgorithmUse.Protect)
         return ByteString(crypto.backend.mac(algorithm, key, data.toByteArray()))
     }
@@ -57,7 +57,7 @@ public class Macs internal constructor(private val crypto: Crypto) {
      * @param key the key.
      * @param data the input.
      * @param tag the tag to check.
-     * @param algorithm the MAC; [MacAlgorithm.HmacSha256] by default.
+     * @param algorithm the MAC; [AlgorithmDefaults.mac] by default, from the defaults of the crypto policy.
      * @return whether the tag is valid.
      * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids [algorithm] for verification.
      * @since 1.0.0
@@ -66,7 +66,7 @@ public class Macs internal constructor(private val crypto: Crypto) {
         key: SecretKey,
         data: ByteString,
         tag: ByteString,
-        algorithm: MacAlgorithm = MacAlgorithm.HmacSha256,
+        algorithm: MacAlgorithm = defaults.mac,
     ): Verification {
         crypto.permit(algorithm, AlgorithmUse.Verify)
         val expected = crypto.backend.mac(algorithm, key, data.toByteArray())

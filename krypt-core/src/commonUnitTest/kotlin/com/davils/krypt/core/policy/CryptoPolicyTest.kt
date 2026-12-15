@@ -103,6 +103,8 @@ class CryptoPolicyTest : FunSpec({
             SignatureAlgorithm.RsaPssSha512,
             SignatureAlgorithm.RsaPkcs1Sha384,
             SignatureAlgorithm.RsaPkcs1Sha512,
+            SignatureAlgorithm.MlDsa87EcdsaP384Sha512,
+            KemAlgorithm.MlKem1024P384,
         )
         policy.permits(MacAlgorithm.HmacSha256, AlgorithmUse.Verify) shouldBe false
         policy.permits(KdfAlgorithm.HkdfSha256, AlgorithmUse.Protect) shouldBe false

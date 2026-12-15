@@ -111,4 +111,41 @@ public enum class KemAlgorithm(
         secretBytes = 32,
         isPostQuantum = true,
     ),
+
+    /**
+     * Composite MLKEM768-X25519 of draft-ietf-lamps-pq-composite-kem and draft-ietf-hpke-pq: ML-KEM-768 with X25519,
+     * the X-Wing construction.
+     *
+     * The shared secret is SHA3-256 over both shared secrets, the traditional ciphertext and public key and the label,
+     * so it stays secret as long as one component holds. It runs on the JVM, on Kotlin/Native with OpenSSL 3.5 or newer
+     * and on Node.js, not in a browser.
+     *
+     * @since 2.0.0
+     */
+    MlKem768X25519(
+        algorithmName = "MLKEM768-X25519",
+        securityBits = 192,
+        family = KeyFamily.CompositeMlKem,
+        secretBytes = 32,
+        isFipsApproved = false,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * Composite MLKEM1024-P384 of draft-ietf-lamps-pq-composite-kem and draft-ietf-hpke-pq: ML-KEM-1024 with ECDH on
+     * P-384, the default KEM of krypt.
+     *
+     * The shared secret is SHA3-256 over both shared secrets, the traditional ciphertext and public key and the label,
+     * so it stays secret as long as one component holds. It runs on the JVM, on Kotlin/Native with OpenSSL 3.5 or newer
+     * and on Node.js, not in a browser.
+     *
+     * @since 2.0.0
+     */
+    MlKem1024P384(
+        algorithmName = "MLKEM1024-P384",
+        securityBits = 256,
+        family = KeyFamily.CompositeMlKem,
+        secretBytes = 32,
+        isPostQuantum = true,
+    ),
 }

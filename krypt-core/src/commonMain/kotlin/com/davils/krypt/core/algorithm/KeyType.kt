@@ -194,4 +194,93 @@ public enum class KeyType(
         bits = 1024,
         curve = null,
     ),
+
+    /**
+     * A composite ML-DSA key of RFC 10073: ML-DSA-44 with ECDSA on P-256.
+     *
+     * @since 2.0.0
+     */
+    MlDsa44EcdsaP256(
+        family = KeyFamily.CompositeMlDsa,
+        bits = 44,
+        curve = EllipticCurve.P256,
+    ),
+
+    /**
+     * A composite ML-DSA key of RFC 10073: ML-DSA-44 with Ed25519.
+     *
+     * @since 2.0.0
+     */
+    MlDsa44Ed25519(
+        family = KeyFamily.CompositeMlDsa,
+        bits = 44,
+        curve = null,
+    ),
+
+    /**
+     * A composite ML-DSA key of RFC 10073: ML-DSA-65 with ECDSA on P-256.
+     *
+     * @since 2.0.0
+     */
+    MlDsa65EcdsaP256(
+        family = KeyFamily.CompositeMlDsa,
+        bits = 65,
+        curve = EllipticCurve.P256,
+    ),
+
+    /**
+     * A composite ML-DSA key of RFC 10073: ML-DSA-65 with ECDSA on P-384.
+     *
+     * @since 2.0.0
+     */
+    MlDsa65EcdsaP384(
+        family = KeyFamily.CompositeMlDsa,
+        bits = 65,
+        curve = EllipticCurve.P384,
+    ),
+
+    /**
+     * A composite ML-DSA key of RFC 10073: ML-DSA-65 with Ed25519.
+     *
+     * @since 2.0.0
+     */
+    MlDsa65Ed25519(
+        family = KeyFamily.CompositeMlDsa,
+        bits = 65,
+        curve = null,
+    ),
+
+    /**
+     * A composite ML-DSA key of RFC 10073: ML-DSA-87 with ECDSA on P-384, the default signing key.
+     *
+     * @since 2.0.0
+     */
+    MlDsa87EcdsaP384(
+        family = KeyFamily.CompositeMlDsa,
+        bits = 87,
+        curve = EllipticCurve.P384,
+    ),
+
+    /**
+     * A composite ML-KEM key of draft-ietf-lamps-pq-composite-kem: ML-KEM-768 with X25519.
+     *
+     * @since 2.0.0
+     */
+    MlKem768X25519(
+        family = KeyFamily.CompositeMlKem,
+        bits = 768,
+        curve = null,
+    ),
+
+    /**
+     * A composite ML-KEM key of draft-ietf-lamps-pq-composite-kem: ML-KEM-1024 with ECDH on P-384, the default
+     * decapsulation key.
+     *
+     * @since 2.0.0
+     */
+    MlKem1024P384(
+        family = KeyFamily.CompositeMlKem,
+        bits = 1024,
+        curve = EllipticCurve.P384,
+    ),
 }

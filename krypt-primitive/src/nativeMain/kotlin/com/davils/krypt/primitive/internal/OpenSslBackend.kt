@@ -24,6 +24,7 @@ import com.davils.krypt.core.algorithm.AsymmetricEncryptionAlgorithm
 import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.core.algorithm.KemAlgorithm
 import com.davils.krypt.core.algorithm.KeyAgreementAlgorithm
+import com.davils.krypt.core.algorithm.KeyFamily
 import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.algorithm.KeyWrapAlgorithm
 import com.davils.krypt.core.algorithm.MacAlgorithm
@@ -116,6 +117,30 @@ internal class OpenSslBackend : Backend {
         data: ByteArray,
         signature: ByteArray,
     ): Boolean = OpenSslSignatures.verify(algorithm = algorithm, key = key, data = data, signature = signature)
+
+    override suspend fun supportsContext(algorithm: SignatureAlgorithm): Boolean =
+        algorithm.family == KeyFamily.MlDsa && supports(algorithm)
+
+    override suspend fun signWithContext(
+        algorithm: SignatureAlgorithm,
+        key: PrivateKey,
+        data: ByteArray,
+        context: ByteArray,
+    ): ByteArray = OpenSslSignatures.sign(algorithm = algorithm, key = key, data = data, context = context)
+
+    override suspend fun verifyWithContext(
+        algorithm: SignatureAlgorithm,
+        key: PublicKey,
+        data: ByteArray,
+        signature: ByteArray,
+        context: ByteArray,
+    ): Boolean = OpenSslSignatures.verify(
+        algorithm = algorithm,
+        key = key,
+        data = data,
+        signature = signature,
+        context = context,
+    )
 
     override suspend fun agree(
         algorithm: KeyAgreementAlgorithm,

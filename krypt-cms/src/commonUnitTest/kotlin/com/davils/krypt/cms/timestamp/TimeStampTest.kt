@@ -72,7 +72,7 @@ private suspend fun manualToken(identity: Identity, isBound: Boolean): SignedDat
     val parts = TstParts(
         policy = POLICY,
         digest = DigestAlgorithm.Sha256,
-        hashedMessage = crypto.digests.digest(CONTENT),
+        hashedMessage = crypto.digests.digest(CONTENT, DigestAlgorithm.Sha256),
         serialNumber = DerInteger.of(1),
         genTime = NOW,
         accuracy = null,
@@ -131,7 +131,7 @@ class TimeStampTest : FunSpec({
         val sha384 = timeStamps.request(CONTENT, digest = DigestAlgorithm.Sha384)
         timeStamps.decodeResponse(authority.respond(sha384)).value().failures shouldBe setOf(BAD_ALGORITHM)
         timeStamps.decodeResponse(authority.respond(ByteString(1))).value().failures shouldBe setOf(BAD_DATA_FORMAT)
-        val hashed = crypto.digests.digest(CONTENT)
+        val hashed = crypto.digests.digest(CONTENT, DigestAlgorithm.Sha256)
         val imprint = der {
             sequence {
                 sequence { objectIdentifier(CmsOids.SHA256) }

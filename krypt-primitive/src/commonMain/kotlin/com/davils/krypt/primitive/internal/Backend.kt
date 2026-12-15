@@ -19,7 +19,7 @@ package com.davils.krypt.primitive.internal
 import com.davils.krypt.core.algorithm.Algorithm
 import com.davils.krypt.core.algorithm.KeyType
 
-internal interface Backend : SymmetricEngine, AsymmetricEngine {
+internal interface Backend : SymmetricEngine, AsymmetricEngine, ContextEngine {
     val name: String
 
     val platform: String

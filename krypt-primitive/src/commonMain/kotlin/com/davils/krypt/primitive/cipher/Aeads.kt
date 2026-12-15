@@ -17,6 +17,7 @@
 package com.davils.krypt.primitive.cipher
 
 import com.davils.krypt.core.algorithm.AeadAlgorithm
+import com.davils.krypt.core.policy.AlgorithmDefaults
 import com.davils.krypt.core.policy.AlgorithmUse
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.primitive.key.SecretKey
@@ -34,13 +35,16 @@ private const val BYTE_BITS: Int = 8
  * @since 1.0.0
  */
 public class Aeads internal constructor(private val crypto: Crypto) {
+    private val defaults: AlgorithmDefaults
+        get() = crypto.defaults
+
     /**
      * Encrypts [plaintext] under a fresh random nonce.
      *
      * @param key the key, of the length [algorithm] demands.
      * @param plaintext the message.
      * @param associatedData authenticated but not encrypted context, such as a record id; empty by default.
-     * @param algorithm the AEAD; [AeadAlgorithm.Aes256Gcm] by default.
+     * @param algorithm the AEAD; [AlgorithmDefaults.aead] by default, from the defaults of the crypto policy.
      * @return the nonce and the ciphertext.
      * @throws IllegalArgumentException if the key has the wrong length.
      * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids [algorithm].
@@ -50,7 +54,7 @@ public class Aeads internal constructor(private val crypto: Crypto) {
         key: SecretKey,
         plaintext: ByteString,
         associatedData: ByteString = ByteString(),
-        algorithm: AeadAlgorithm = AeadAlgorithm.Aes256Gcm,
+        algorithm: AeadAlgorithm = defaults.aead,
     ): SealedBox {
         val nonce = ByteString(crypto.environment.random.bytes(algorithm.nonceBytes))
         val ciphertext = encrypt(
@@ -69,7 +73,7 @@ public class Aeads internal constructor(private val crypto: Crypto) {
      * @param key the key.
      * @param box the nonce and the ciphertext.
      * @param associatedData the context the message was sealed with.
-     * @param algorithm the AEAD; [AeadAlgorithm.Aes256Gcm] by default.
+     * @param algorithm the AEAD; [AlgorithmDefaults.aead] by default, from the defaults of the crypto policy.
      * @return the plaintext, or null if the box is not authentic under this key and context.
      * @throws IllegalArgumentException if the key has the wrong length.
      * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids [algorithm] for verification.
@@ -79,7 +83,7 @@ public class Aeads internal constructor(private val crypto: Crypto) {
         key: SecretKey,
         box: SealedBox,
         associatedData: ByteString = ByteString(),
-        algorithm: AeadAlgorithm = AeadAlgorithm.Aes256Gcm,
+        algorithm: AeadAlgorithm = defaults.aead,
     ): ByteString? = decrypt(
         key = key,
         nonce = box.nonce,

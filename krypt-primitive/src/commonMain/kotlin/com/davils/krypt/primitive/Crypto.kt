@@ -23,6 +23,7 @@ import com.davils.krypt.core.Environment
 import com.davils.krypt.core.algorithm.Algorithm
 import com.davils.krypt.core.algorithm.KeyFamily
 import com.davils.krypt.core.algorithm.KeyType
+import com.davils.krypt.core.policy.AlgorithmDefaults
 import com.davils.krypt.core.policy.AlgorithmUse
 import com.davils.krypt.primitive.cipher.Aeads
 import com.davils.krypt.primitive.cipher.AsymmetricEncryptions
@@ -34,6 +35,7 @@ import com.davils.krypt.primitive.hash.Digests
 import com.davils.krypt.primitive.hash.KeyDerivations
 import com.davils.krypt.primitive.hash.Macs
 import com.davils.krypt.primitive.internal.Backend
+import com.davils.krypt.primitive.internal.CompositeBackend
 import com.davils.krypt.primitive.internal.KeyShape
 import com.davils.krypt.primitive.internal.PrimitiveLog
 import com.davils.krypt.primitive.internal.platformBackend
@@ -70,13 +72,16 @@ import com.davils.krypt.primitive.signature.Signatures
  * @since 1.0.0
  */
 public class Crypto(public val environment: Environment = Environment.Default) {
-    private val platform: Backend = platformBackend(environment)
+    private val platform: CompositeBackend = CompositeBackend(platformBackend(environment))
 
     private val log: PrimitiveLog = PrimitiveLog(environment)
 
     init {
         log.chosen(platform)
     }
+
+    internal val defaults: AlgorithmDefaults
+        get() = environment.policy.defaults
 
     internal val backend: Backend
         get() {

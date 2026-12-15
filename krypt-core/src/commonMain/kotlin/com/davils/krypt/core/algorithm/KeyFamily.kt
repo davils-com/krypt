@@ -77,4 +77,20 @@ public enum class KeyFamily {
      * @since 1.0.0
      */
     MlKem,
+
+    /**
+     * A composite ML-DSA signing key of RFC 10073: an ML-DSA key and a traditional ECDSA or Ed25519 key that always
+     * sign together, so a signature holds as long as one of the two holds.
+     *
+     * @since 2.0.0
+     */
+    CompositeMlDsa,
+
+    /**
+     * A composite ML-KEM decapsulation key of draft-ietf-lamps-pq-composite-kem: an ML-KEM key and a traditional ECDH
+     * or X25519 key whose shared secrets are combined, so a secret stays secret as long as one of the two holds.
+     *
+     * @since 2.0.0
+     */
+    CompositeMlKem,
 }

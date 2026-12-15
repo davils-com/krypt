@@ -164,6 +164,8 @@ internal class JcaInstances(private val provider: Provider?) {
         KemAlgorithm.DhkemP256 -> keyAgreement(JcaNames.agreement(KeyAgreementAlgorithm.EcdhP256))
         KemAlgorithm.DhkemP384 -> keyAgreement(JcaNames.agreement(KeyAgreementAlgorithm.EcdhP384))
         KemAlgorithm.DhkemP521 -> keyAgreement(JcaNames.agreement(KeyAgreementAlgorithm.EcdhP521))
+        KemAlgorithm.MlKem768X25519 -> throw UnsupportedAlgorithmException(algorithm.algorithmName)
+        KemAlgorithm.MlKem1024P384 -> throw UnsupportedAlgorithmException(algorithm.algorithmName)
     }
 
     private fun decodePrivate(key: PrivateKey): JcaPrivateKey {

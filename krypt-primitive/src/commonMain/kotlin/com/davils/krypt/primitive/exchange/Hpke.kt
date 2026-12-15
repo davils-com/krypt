@@ -116,7 +116,7 @@ public class Hpke internal constructor(private val crypto: Crypto) {
         permit(suite = suite, isAuthenticated = sender != null, use = AlgorithmUse.Verify)
         requireFits(suite = suite, family = recipient.family, curve = recipient.curve)
         checkPsk(psk, pskId)
-        val isMlKem = suite.kem.family == KeyFamily.MlKem
+        val isMlKem = !Dhkem.isDhkem(suite.kem)
         val secret = when (isMlKem) {
             true -> crypto.kems.decapsulate(recipient = recipient, encapsulated = encapsulated, algorithm = suite.kem)
 
@@ -211,7 +211,7 @@ public class Hpke internal constructor(private val crypto: Crypto) {
         permit(suite = suite, isAuthenticated = sender != null, use = AlgorithmUse.Protect)
         requireFits(suite = suite, family = recipient.family, curve = recipient.curve)
         checkPsk(psk, pskId)
-        val encapsulation = when (suite.kem.family == KeyFamily.MlKem) {
+        val encapsulation = when (!Dhkem.isDhkem(suite.kem)) {
             true -> crypto.kems.encapsulate(recipient = recipient, algorithm = suite.kem)
             false -> Dhkem(crypto, suite.kem).encapsulate(recipient = recipient, sender = sender, ephemeral = ephemeral)
         }
@@ -300,7 +300,7 @@ public class Hpke internal constructor(private val crypto: Crypto) {
         crypto.permit(suite.kem, use)
         crypto.permit(suite.kdf, use)
         suite.aead?.let { aead -> crypto.permit(aead, use) }
-        require(!isAuthenticated || suite.kem.family != KeyFamily.MlKem) { "ML-KEM cannot authenticate a sender" }
+        require(!isAuthenticated || Dhkem.isDhkem(suite.kem)) { "ML-KEM cannot authenticate a sender" }
     }
 
     private fun checkPsk(psk: SecretBytes?, pskId: ByteString) {
@@ -349,6 +349,8 @@ public class Hpke internal constructor(private val crypto: Crypto) {
             KemAlgorithm.DhkemP521 to 133,
             KemAlgorithm.MlKem768 to 1_088,
             KemAlgorithm.MlKem1024 to 1_568,
+            KemAlgorithm.MlKem768X25519 to 1_120,
+            KemAlgorithm.MlKem1024P384 to 1_665,
         )
     }
 }

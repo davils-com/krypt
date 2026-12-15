@@ -164,8 +164,14 @@ final class com.davils.krypt.primitive.exchange/HpkeSuite { // com.davils.krypt.
     final fun toString(): kotlin/String // com.davils.krypt.primitive.exchange/HpkeSuite.toString|toString(){}[0]
 
     final object Companion { // com.davils.krypt.primitive.exchange/HpkeSuite.Companion|null[0]
+        final val MlKem1024Aes256Gcm // com.davils.krypt.primitive.exchange/HpkeSuite.Companion.MlKem1024Aes256Gcm|{}MlKem1024Aes256Gcm[0]
+            final fun <get-MlKem1024Aes256Gcm>(): com.davils.krypt.primitive.exchange/HpkeSuite // com.davils.krypt.primitive.exchange/HpkeSuite.Companion.MlKem1024Aes256Gcm.<get-MlKem1024Aes256Gcm>|<get-MlKem1024Aes256Gcm>(){}[0]
+        final val MlKem1024P384Aes256Gcm // com.davils.krypt.primitive.exchange/HpkeSuite.Companion.MlKem1024P384Aes256Gcm|{}MlKem1024P384Aes256Gcm[0]
+            final fun <get-MlKem1024P384Aes256Gcm>(): com.davils.krypt.primitive.exchange/HpkeSuite // com.davils.krypt.primitive.exchange/HpkeSuite.Companion.MlKem1024P384Aes256Gcm.<get-MlKem1024P384Aes256Gcm>|<get-MlKem1024P384Aes256Gcm>(){}[0]
         final val MlKem768Aes256Gcm // com.davils.krypt.primitive.exchange/HpkeSuite.Companion.MlKem768Aes256Gcm|{}MlKem768Aes256Gcm[0]
             final fun <get-MlKem768Aes256Gcm>(): com.davils.krypt.primitive.exchange/HpkeSuite // com.davils.krypt.primitive.exchange/HpkeSuite.Companion.MlKem768Aes256Gcm.<get-MlKem768Aes256Gcm>|<get-MlKem768Aes256Gcm>(){}[0]
+        final val MlKem768X25519Aes256Gcm // com.davils.krypt.primitive.exchange/HpkeSuite.Companion.MlKem768X25519Aes256Gcm|{}MlKem768X25519Aes256Gcm[0]
+            final fun <get-MlKem768X25519Aes256Gcm>(): com.davils.krypt.primitive.exchange/HpkeSuite // com.davils.krypt.primitive.exchange/HpkeSuite.Companion.MlKem768X25519Aes256Gcm.<get-MlKem768X25519Aes256Gcm>|<get-MlKem768X25519Aes256Gcm>(){}[0]
         final val P384Aes256Gcm // com.davils.krypt.primitive.exchange/HpkeSuite.Companion.P384Aes256Gcm|{}P384Aes256Gcm[0]
             final fun <get-P384Aes256Gcm>(): com.davils.krypt.primitive.exchange/HpkeSuite // com.davils.krypt.primitive.exchange/HpkeSuite.Companion.P384Aes256Gcm.<get-P384Aes256Gcm>|<get-P384Aes256Gcm>(){}[0]
         final val X25519Aes256Gcm // com.davils.krypt.primitive.exchange/HpkeSuite.Companion.X25519Aes256Gcm|{}X25519Aes256Gcm[0]
@@ -358,9 +364,12 @@ final class com.davils.krypt.primitive/PolicyViolationException : com.davils.kry
 
 final class com.davils.krypt.primitive/UnsupportedAlgorithmException : com.davils.krypt.primitive/CryptoException { // com.davils.krypt.primitive/UnsupportedAlgorithmException|null[0]
     constructor <init>(kotlin/String, kotlin/Throwable? = ...) // com.davils.krypt.primitive/UnsupportedAlgorithmException.<init>|<init>(kotlin.String;kotlin.Throwable?){}[0]
+    constructor <init>(kotlin/String, kotlin/Throwable?, kotlin/String?) // com.davils.krypt.primitive/UnsupportedAlgorithmException.<init>|<init>(kotlin.String;kotlin.Throwable?;kotlin.String?){}[0]
 
     final val algorithmName // com.davils.krypt.primitive/UnsupportedAlgorithmException.algorithmName|{}algorithmName[0]
         final fun <get-algorithmName>(): kotlin/String // com.davils.krypt.primitive/UnsupportedAlgorithmException.algorithmName.<get-algorithmName>|<get-algorithmName>(){}[0]
+    final val hint // com.davils.krypt.primitive/UnsupportedAlgorithmException.hint|{}hint[0]
+        final fun <get-hint>(): kotlin/String? // com.davils.krypt.primitive/UnsupportedAlgorithmException.hint.<get-hint>|<get-hint>(){}[0]
 }
 
 open class com.davils.krypt.primitive/CryptoException : kotlin/RuntimeException { // com.davils.krypt.primitive/CryptoException|null[0]

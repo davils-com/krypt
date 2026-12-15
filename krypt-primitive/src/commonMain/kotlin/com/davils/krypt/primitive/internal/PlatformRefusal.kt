@@ -24,5 +24,10 @@ import com.davils.krypt.primitive.UnsupportedAlgorithmException
 internal fun platformRefusal(): CryptoException = CryptoException("The platform refused the key or the input")
 
 internal suspend fun Crypto.requireSupported(algorithm: Algorithm) {
-    if (!capabilities.supports(algorithm)) throw UnsupportedAlgorithmException(algorithm.algorithmName)
+    if (capabilities.supports(algorithm)) return
+    throw UnsupportedAlgorithmException(
+        algorithmName = algorithm.algorithmName,
+        cause = null,
+        hint = capabilities.hintFor(algorithm),
+    )
 }

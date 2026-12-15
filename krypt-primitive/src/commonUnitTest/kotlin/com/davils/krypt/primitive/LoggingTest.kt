@@ -41,6 +41,7 @@ private const val CHOSEN: String = "krypt runs its primitives on a backend of th
 private const val UNAVAILABLE: String = "An algorithm is not available on this platform"
 private const val REFUSED: String = "The crypto policy refused an operation"
 private const val STRONG_RSA_BITS: Int = 3_072
+private const val ALGORITHM_KEY: String = "krypt.algorithm"
 
 class LoggingTest : FunSpec({
     test("a crypto object reports its backend once") {
@@ -56,7 +57,7 @@ class LoggingTest : FunSpec({
         val logger = RecordingLogger()
         val logged = Crypto(environment { this.logger = logger })
         val missing = SignatureAlgorithm.entries.filterNot { algorithm -> logged.capabilities.supports(algorithm) }
-        val reported = logger.of(UNAVAILABLE).map { record -> record.text("krypt.algorithm") }
+        val reported = logger.of(UNAVAILABLE).map { record -> record.text(ALGORITHM_KEY) }
         reported shouldBe missing.map { algorithm -> algorithm.algorithmName }
     }
 
@@ -65,13 +66,13 @@ class LoggingTest : FunSpec({
         val refusing = Crypto(
             environment {
                 this.logger = logger
-                policy = cryptoPolicy { forbid(DigestAlgorithm.Sha384) }
+                policy = cryptoPolicy { forbid(DigestAlgorithm.Sha512) }
             },
         )
-        shouldThrow<PolicyViolationException> { refusing.digests.digest(utf8(PLAINTEXT), DigestAlgorithm.Sha384) }
+        shouldThrow<PolicyViolationException> { refusing.digests.digest(utf8(PLAINTEXT), DigestAlgorithm.Sha512) }
         val record = logger.of(REFUSED).single()
         record.level shouldBe LogLevel.Warn
-        record.text("krypt.algorithm") shouldBe DigestAlgorithm.Sha384.algorithmName
+        record.text(ALGORITHM_KEY) shouldBe DigestAlgorithm.Sha512.algorithmName
         record.text("krypt.use") shouldBe "Protect"
     }
 
@@ -84,7 +85,8 @@ class LoggingTest : FunSpec({
             },
         )
         shouldThrow<PolicyViolationException> { refusing.keys.generate(KeyType.Rsa2048) }
-        logger.of(REFUSED).single().text("krypt.algorithm") shouldBe "a Rsa key of 2048 bits"
+        val record = logger.of(REFUSED).single()
+        record.text(ALGORITHM_KEY) shouldBe "a Rsa key of 2048 bits"
     }
 
     test("neither the key nor the plaintext reaches the log") {
@@ -101,7 +103,10 @@ class LoggingTest : FunSpec({
         val refusing = Crypto(
             environment {
                 this.logger = logger
-                policy = cryptoPolicy { forbid(AeadAlgorithm.Aes256Gcm) }
+                policy = cryptoPolicy {
+                    forbid(AeadAlgorithm.Aes256Gcm)
+                    defaults { aead = AeadAlgorithm.ChaCha20Poly1305 }
+                }
             },
         )
         shouldThrow<PolicyViolationException> {

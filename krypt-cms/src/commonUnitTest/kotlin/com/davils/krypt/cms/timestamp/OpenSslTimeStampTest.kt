@@ -54,7 +54,7 @@ class OpenSslTimeStampTest : FunSpec({
         val request = timeStamps.decodeRequest(TIME_STAMP_REQUEST).value()
         request.digest shouldBe DigestAlgorithm.Sha256
         request.isCertificateRequested shouldBe true
-        request.hashedMessage shouldBe crypto.digests.digest(CONTENT)
+        request.hashedMessage shouldBe crypto.digests.digest(CONTENT, DigestAlgorithm.Sha256)
         val response = timeStamps.decodeResponse(TIME_STAMP_RESPONSE).value()
         response.status shouldBe TimeStampStatus.Granted
         val token = timeStamps.verify(response, request, trusted).value()

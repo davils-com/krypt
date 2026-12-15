@@ -18,6 +18,7 @@ package com.davils.krypt.stream.internal
 
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.algorithm.DigestAlgorithm
+import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.primitive.key.SecretKey
 import com.davils.krypt.stream.StreamSuite
@@ -56,6 +57,7 @@ internal class KeySchedule(val payload: SecretKey, val commitment: ByteString, v
                 salt = salt,
                 info = Octets.concat(Octets.utf8(label), context),
                 length = length,
+                algorithm = KdfAlgorithm.HkdfSha256,
             )
             val commitment = expand(COMMITMENT_LABEL, HeaderCodec.COMMITMENT_BYTES).use { secret ->
                 secret.reveal { bytes -> ByteString(bytes) }

@@ -72,7 +72,7 @@ public class HpkeSuite(public val kem: KemAlgorithm, public val kdf: KdfAlgorith
      */
     public companion object {
         /**
-         * DHKEM over X25519, HKDF-SHA-256 and AES-256-GCM, the default.
+         * DHKEM over X25519, HKDF-SHA-256 and AES-256-GCM, the default of the profile `Compatible`.
          *
          * @since 1.0.0
          */
@@ -100,6 +100,42 @@ public class HpkeSuite(public val kem: KemAlgorithm, public val kdf: KdfAlgorith
          */
         public val MlKem768Aes256Gcm: HpkeSuite = HpkeSuite(
             KemAlgorithm.MlKem768,
+            KdfAlgorithm.HkdfSha256,
+            AeadAlgorithm.Aes256Gcm,
+        )
+
+        /**
+         * ML-KEM-1024, HKDF-SHA-384 and AES-256-GCM, purely post-quantum, the default of the profile `Cnsa2`.
+         *
+         * @since 2.0.0
+         */
+        public val MlKem1024Aes256Gcm: HpkeSuite = HpkeSuite(
+            KemAlgorithm.MlKem1024,
+            KdfAlgorithm.HkdfSha384,
+            AeadAlgorithm.Aes256Gcm,
+        )
+
+        /**
+         * The hybrid ML-KEM-1024 with ECDH over P-384 of draft-ietf-hpke-pq, HKDF-SHA-384 and AES-256-GCM, the default.
+         *
+         * It stays secure as long as either ML-KEM-1024 or ECDH over P-384 holds. It runs where the platform offers
+         * ML-KEM-1024, ECDH over P-384 and SHA3-256: on the JVM, on Kotlin/Native and under Node.js, not in a browser.
+         *
+         * @since 2.0.0
+         */
+        public val MlKem1024P384Aes256Gcm: HpkeSuite = HpkeSuite(
+            KemAlgorithm.MlKem1024P384,
+            KdfAlgorithm.HkdfSha384,
+            AeadAlgorithm.Aes256Gcm,
+        )
+
+        /**
+         * The hybrid ML-KEM-768 with X25519 of draft-ietf-hpke-pq, HKDF-SHA-256 and AES-256-GCM.
+         *
+         * @since 2.0.0
+         */
+        public val MlKem768X25519Aes256Gcm: HpkeSuite = HpkeSuite(
+            KemAlgorithm.MlKem768X25519,
             KdfAlgorithm.HkdfSha256,
             AeadAlgorithm.Aes256Gcm,
         )

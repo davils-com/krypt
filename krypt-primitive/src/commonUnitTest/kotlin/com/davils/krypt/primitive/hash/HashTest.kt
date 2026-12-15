@@ -40,6 +40,8 @@ import io.kotest.matchers.shouldBe
 import kotlinx.io.bytestring.ByteString
 
 private const val ABC: String = "abc"
+
+private val HMAC_SHA256: MacAlgorithm = MacAlgorithm.HmacSha256
 private const val HKDF_LENGTH: Int = 42
 private const val PBKDF2_LENGTH: Int = 64
 private const val SALT_LENGTH: Int = 16
@@ -81,10 +83,12 @@ class HashTest : FunSpec({
 
     test("HMAC-SHA-256 matches RFC 4231 test case 1 and verifies in constant time") {
         val key = SecretKey.adopt(secret("0b".repeat(20)))
-        val tag = crypto.macs.mac(key = key, data = utf8(HI_THERE))
+        val tag = crypto.macs.mac(key = key, data = utf8(HI_THERE), algorithm = MacAlgorithm.HmacSha256)
         hexOf(tag) shouldBe "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"
-        crypto.macs.verify(key = key, data = utf8(HI_THERE), tag = tag) shouldBe Verification.Valid
-        crypto.macs.verify(key = key, data = utf8("Hi there"), tag = tag) shouldBe Verification.Invalid
+        crypto.macs.verify(key = key, data = utf8(HI_THERE), tag = tag, algorithm = HMAC_SHA256) shouldBe
+            Verification.Valid
+        crypto.macs.verify(key = key, data = utf8("Hi there"), tag = tag, algorithm = HMAC_SHA256) shouldBe
+            Verification.Invalid
         crypto.macs.verify(key = key, data = utf8(HI_THERE), tag = ByteString()) shouldBe Verification.Invalid
         crypto.macs.mac(key = key, data = utf8(ABC), algorithm = MacAlgorithm.HmacSha512).size shouldBe PBKDF2_LENGTH
     }
@@ -95,6 +99,7 @@ class HashTest : FunSpec({
             salt = hex("000102030405060708090a0b0c"),
             info = hex("f0f1f2f3f4f5f6f7f8f9"),
             length = HKDF_LENGTH,
+            algorithm = KdfAlgorithm.HkdfSha256,
         )
         hexOf(okm.reveal { bytes -> ByteString(bytes) }) shouldBe
             "3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865"
@@ -103,6 +108,7 @@ class HashTest : FunSpec({
             salt = ByteString(),
             info = ByteString(),
             length = HKDF_LENGTH,
+            algorithm = KdfAlgorithm.HkdfSha256,
         )
         zeroSalt.reveal { bytes -> hexOf(ByteString(bytes)) } shouldBe
             "8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8"

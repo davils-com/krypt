@@ -28,5 +28,6 @@ internal object KeyTypes {
         KeyFamily.Ed448 -> setOf(EDDSA, "Ed448")
         KeyFamily.MlDsa -> setOf("ML-DSA")
         KeyFamily.X25519, KeyFamily.X448, KeyFamily.MlKem -> emptySet()
+        KeyFamily.CompositeMlDsa, KeyFamily.CompositeMlKem -> emptySet()
     }
 }

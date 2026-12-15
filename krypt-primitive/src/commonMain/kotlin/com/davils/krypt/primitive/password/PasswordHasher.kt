@@ -21,6 +21,7 @@ import com.davils.krypt.core.ConstantTime
 import com.davils.krypt.core.SecretText
 import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.core.encoding.Base64
+import com.davils.krypt.core.policy.AlgorithmDefaults
 import com.davils.krypt.core.policy.AlgorithmUse
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.primitive.internal.isWellFormed
@@ -49,17 +50,20 @@ private const val MAXIMUM_DIGITS: Int = 10
  * @since 1.0.0
  */
 public class PasswordHasher internal constructor(private val crypto: Crypto) {
+    private val defaults: AlgorithmDefaults
+        get() = crypto.defaults
+
     /**
      * Hashes [password].
      *
      * @param password the password, without an unpaired UTF-16 surrogate.
-     * @param algorithm the PBKDF2; [KdfAlgorithm.Pbkdf2Sha256] by default.
+     * @param algorithm the PBKDF2; [AlgorithmDefaults.passwordKdf] by default, from the defaults of the crypto policy.
      * @return the PHC string.
      * @throws IllegalArgumentException if [algorithm] is not a PBKDF2 or [password] holds an unpaired surrogate.
      * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids [algorithm].
      * @since 1.0.0
      */
-    public suspend fun hash(password: SecretText, algorithm: KdfAlgorithm = KdfAlgorithm.Pbkdf2Sha256): String {
+    public suspend fun hash(password: SecretText, algorithm: KdfAlgorithm = defaults.passwordKdf): String {
         val iterations = crypto.environment.policy.minimumIterations
         val salt = ByteString(crypto.environment.random.bytes(SALT_BYTES))
         val derived = crypto.derivations.pbkdf2(

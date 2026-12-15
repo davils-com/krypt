@@ -20,9 +20,35 @@ package com.davils.krypt.primitive
  * Thrown when the platform or the configured JCA provider does not offer an algorithm, such as Ed448 on WebAssembly
  * or ML-KEM on a JDK before 24. [Capabilities] answers ahead of time which algorithms are available.
  *
+ * When krypt knows why an algorithm is missing and what helps, [hint] says so, for example that composite ML-DSA
+ * needs a provider that takes an ML-DSA context. krypt never falls back to another algorithm on its own.
+ *
  * @property algorithmName the canonical name of the algorithm.
  * @param cause the failure of the platform, if any.
+ * @property hint what helps, since 2.0.0, or `null` when krypt knows nothing to add.
  * @since 1.0.0
  */
-public class UnsupportedAlgorithmException(public val algorithmName: String, cause: Throwable? = null) :
-    CryptoException("The algorithm $algorithmName is not available on this platform or provider", cause)
+public class UnsupportedAlgorithmException(
+    public val algorithmName: String,
+    cause: Throwable?,
+    public val hint: String?,
+) : CryptoException(
+    "The algorithm $algorithmName is not available on this platform or provider" +
+        hint
+            ?.let { found -> ": $found" }
+            .orEmpty(),
+    cause,
+) {
+    /**
+     * An exception without a hint.
+     *
+     * @param algorithmName the canonical name of the algorithm.
+     * @param cause the failure of the platform, if any.
+     * @since 1.0.0
+     */
+    public constructor(algorithmName: String, cause: Throwable? = null) : this(
+        algorithmName = algorithmName,
+        cause = cause,
+        hint = null,
+    )
+}

@@ -18,6 +18,7 @@ package com.davils.krypt.primitive.cipher
 
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.algorithm.KeyWrapAlgorithm
+import com.davils.krypt.core.policy.AlgorithmDefaults
 import com.davils.krypt.core.policy.AlgorithmUse
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.primitive.key.SecretKey
@@ -33,12 +34,15 @@ private const val MINIMUM_KEY: Int = 16
  * @since 1.0.0
  */
 public class KeyWraps internal constructor(private val crypto: Crypto) {
+    private val defaults: AlgorithmDefaults
+        get() = crypto.defaults
+
     /**
      * Wraps [key] under [kek].
      *
      * @param kek the key encryption key, of the length [algorithm] demands.
      * @param key the key to wrap, a multiple of 8 bytes and at least 16.
-     * @param algorithm the key wrap; [KeyWrapAlgorithm.Aes256Kw] by default.
+     * @param algorithm the key wrap; [AlgorithmDefaults.keyWrap] by default, from the defaults of the crypto policy.
      * @return the wrapped key, 8 bytes longer than [key].
      * @throws IllegalArgumentException if a key has the wrong length.
      * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids [algorithm].
@@ -47,7 +51,7 @@ public class KeyWraps internal constructor(private val crypto: Crypto) {
     public suspend fun wrap(
         kek: SecretKey,
         key: SecretBytes,
-        algorithm: KeyWrapAlgorithm = KeyWrapAlgorithm.Aes256Kw,
+        algorithm: KeyWrapAlgorithm = defaults.keyWrap,
     ): ByteString {
         require(
             kek.bits == algorithm.keyBytes * BYTE_BITS,
@@ -64,7 +68,7 @@ public class KeyWraps internal constructor(private val crypto: Crypto) {
      *
      * @param kek the key encryption key.
      * @param wrapped the wrapped key.
-     * @param algorithm the key wrap; [KeyWrapAlgorithm.Aes256Kw] by default.
+     * @param algorithm the key wrap; [AlgorithmDefaults.keyWrap] by default, from the defaults of the crypto policy.
      * @return the key, or null if [wrapped] is not authentic under [kek].
      * @throws IllegalArgumentException if [kek] has the wrong length.
      * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids [algorithm] for verification.
@@ -73,7 +77,7 @@ public class KeyWraps internal constructor(private val crypto: Crypto) {
     public suspend fun unwrap(
         kek: SecretKey,
         wrapped: ByteString,
-        algorithm: KeyWrapAlgorithm = KeyWrapAlgorithm.Aes256Kw,
+        algorithm: KeyWrapAlgorithm = defaults.keyWrap,
     ): SecretBytes? {
         require(
             kek.bits == algorithm.keyBytes * BYTE_BITS,

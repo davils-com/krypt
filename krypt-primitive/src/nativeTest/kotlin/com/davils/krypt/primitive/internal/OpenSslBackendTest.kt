@@ -62,6 +62,15 @@ private fun hexOf(bytes: ByteArray): String = bytes.joinToString(separator = "")
 private val hasPostQuantum: Boolean
     get() = OPENSSL_version_major() > 3u || OPENSSL_version_minor() >= MINIMUM_MINOR
 
+private val LAYERED_FAMILIES: Set<KeyFamily> = setOf(
+    KeyFamily.MlDsa,
+    KeyFamily.MlKem,
+    KeyFamily.CompositeMlDsa,
+    KeyFamily.CompositeMlKem,
+)
+
+private val BACKEND_FAMILIES: Set<KeyFamily> = KeyFamily.entries.toSet() - LAYERED_FAMILIES
+
 class OpenSslBackendTest : FunSpec({
     test("the runtime is libcrypto 3 or newer and names its version") {
         OpenSslRuntime.requireModern()
@@ -77,14 +86,14 @@ class OpenSslBackendTest : FunSpec({
             KeyAgreementAlgorithm.entries +
             AsymmetricEncryptionAlgorithm.entries
         classical.filterNot(OpenSslProbes::supports) shouldBe emptyList()
-        val signatures = SignatureAlgorithm.entries.filter { algorithm -> algorithm.family != KeyFamily.MlDsa }
+        val signatures = SignatureAlgorithm.entries.filter { algorithm -> algorithm.family in BACKEND_FAMILIES }
         signatures.filterNot(OpenSslProbes::supports) shouldBe emptyList()
-        val kems = KemAlgorithm.entries.filter { algorithm -> algorithm.family != KeyFamily.MlKem }
+        val kems = KemAlgorithm.entries.filter { algorithm -> algorithm.family in BACKEND_FAMILIES }
         kems.filterNot(OpenSslProbes::supports) shouldBe emptyList()
         val lattices = KemAlgorithm.entries.filter { algorithm -> algorithm.family == KeyFamily.MlKem } +
             SignatureAlgorithm.entries.filter { algorithm -> algorithm.family == KeyFamily.MlDsa }
         lattices.map(OpenSslProbes::supports).distinct() shouldBe listOf(hasPostQuantum)
-        val types = KeyType.entries.filter { type -> type.family != KeyFamily.MlDsa && type.family != KeyFamily.MlKem }
+        val types = KeyType.entries.filter { type -> type.family in BACKEND_FAMILIES }
         types.filterNot(OpenSslProbes::supports) shouldBe emptyList()
     }
 

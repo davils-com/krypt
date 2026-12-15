@@ -124,6 +124,13 @@ public class CryptoPolicy internal constructor(builder: CryptoPolicyBuilder) : V
      */
     public val isFipsProviderRequired: Boolean = builder.isFipsProviderRequired
 
+    /**
+     * The algorithms krypt takes when a caller names none; each of them is permitted for anything new.
+     *
+     * @since 2.0.0
+     */
+    public val defaults: AlgorithmDefaults = builder.defaults.build()
+
     init {
         validateOrThrow(SUBJECT)
     }
@@ -207,6 +214,11 @@ public class CryptoPolicy internal constructor(builder: CryptoPolicyBuilder) : V
             value = minimumVerifiedIterations,
             range = 1..minimumIterations,
         )
+        within(::defaults) {
+            defaults.all.filterNot { algorithm -> algorithm in protecting }.forEach { refused ->
+                fail("The default ${refused.algorithmName} is not permitted for anything new")
+            }
+        }
     }
 
     /**
@@ -219,7 +231,7 @@ public class CryptoPolicy internal constructor(builder: CryptoPolicyBuilder) : V
         "CryptoPolicy(profile=$profile, protecting=${protecting.size}, verifying=${verifying.size}, " +
             "curves=$curves, rsa=$minimumVerifiedRsaBits/$minimumRsaBits..$maximumRsaBits, " +
             "iterations=$minimumVerifiedIterations/$minimumIterations..$maximumIterations, " +
-            "fipsProvider=$isFipsProviderRequired)"
+            "fipsProvider=$isFipsProviderRequired, defaults=$defaults)"
 
     /**
      * The hard ceilings and the policies of the profiles.
@@ -261,6 +273,13 @@ public class CryptoPolicy internal constructor(builder: CryptoPolicyBuilder) : V
          * @since 1.0.0
          */
         public val Compatible: CryptoPolicy = cryptoPolicy(CryptoProfile.Compatible) {}
+
+        /**
+         * The policy of [CryptoProfile.PostQuantum].
+         *
+         * @since 2.0.0
+         */
+        public val PostQuantum: CryptoPolicy = cryptoPolicy(CryptoProfile.PostQuantum) {}
 
         /**
          * The policy of [CryptoProfile.Cnsa2].

@@ -70,7 +70,11 @@ internal object KeyCodec {
         Oids.ML_DSA_87 to KeyInfo(KeyFamily.MlDsa, curve = null, bits = ML_DSA_87_BITS),
         Oids.ML_KEM_768 to KeyInfo(KeyFamily.MlKem, curve = null, bits = ML_KEM_768_BITS),
         Oids.ML_KEM_1024 to KeyInfo(KeyFamily.MlKem, curve = null, bits = ML_KEM_1024_BITS),
-    )
+    ) +
+        Composite.entries.associate { composite ->
+            val type = composite.type
+            composite.objectIdentifier to KeyInfo(type.family, curve = type.curve, bits = type.bits)
+        }
 
     private val PUBLIC_SIZES: Map<Pair<KeyFamily, Int>, Int> = mapOf(
         (KeyFamily.Ed25519 to ED25519_BITS) to ED25519_PUBLIC,
@@ -119,8 +123,10 @@ internal object KeyCodec {
         val spki = claims.firstOrNull()?.let { bits -> spkiOf(algorithm = algorithmOf(parts), publicBits = bits) }
         val publicKey = spki?.let { encoded -> publicKeyOf(encoded) }
         val isPublicMalformed = claims.distinct().size > 1 || publicKey is Outcome.Failure
-        if (isRsaMalformed || isPublicMalformed) return Outcome.Failure(KeyFailure.Malformed)
         val info = infoOf(algorithm = parts.algorithm, modulus = rsa?.first)
+        val composite = info?.let { found -> Composite.of(found) }
+        val isCompositeMalformed = composite != null && !CompositeKeys.isWellFormed(composite, parts.privateKey)
+        if (isRsaMalformed || isPublicMalformed || isCompositeMalformed) return Outcome.Failure(KeyFailure.Malformed)
         return outcomeOf(info) { found -> PrivateKeyParts(info = found, publicKey = publicKey?.getOrNull()) }
     }
 
@@ -143,10 +149,19 @@ internal object KeyCodec {
         val size = publicKey.bytes.size
         val fixed = PUBLIC_SIZES[info.family to info.bits]
         val curve = info.curve
-        val isPoint = curve != null && size == 1 + 2 * curve.fieldBytes && publicKey.bytes[0].toInt() == UNCOMPRESSED
+        val isEcSized = info.family == KeyFamily.Ec && curve != null && size == 1 + 2 * curve.fieldBytes
+        val isPoint = isEcSized && publicKey.bytes[0].toInt() == UNCOMPRESSED
         val isFixed = fixed != null && size == fixed
         val isVariable = info.family == KeyFamily.Rsa
-        return publicKey.unusedBits == 0 && (isPoint || isFixed || isVariable)
+        val isComposite = Composite.of(info)?.let { composite -> isCompositeSized(composite, publicKey.bytes) } == true
+        return publicKey.unusedBits == 0 && (isComposite || isPoint || isFixed || isVariable)
+    }
+
+    private fun isCompositeSized(composite: Composite, raw: ByteString): Boolean {
+        val isSized = raw.size == composite.publicBytes
+        val hasCurve = composite.traditional.curve != null
+        val isPoint = !hasCurve || (isSized && raw[composite.postQuantumPublicBytes].toInt() == UNCOMPRESSED)
+        return isSized && isPoint
     }
 
     fun spkiOf(algorithm: ByteString, publicBits: BitString): ByteString = Der.encode {

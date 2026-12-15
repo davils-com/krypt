@@ -18,10 +18,12 @@ package com.davils.krypt.primitive.signature
 
 import com.davils.krypt.core.algorithm.EllipticCurve
 import com.davils.krypt.core.algorithm.KeyFamily
+import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.algorithm.SignatureAlgorithm
 import com.davils.krypt.core.policy.AlgorithmUse
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.primitive.Verification
+import com.davils.krypt.primitive.internal.Composite
 import com.davils.krypt.primitive.internal.EcdsaSignatures
 import com.davils.krypt.primitive.internal.requireSupported
 import com.davils.krypt.primitive.key.PrivateKey
@@ -167,6 +169,15 @@ public class Signatures internal constructor(private val crypto: Crypto) {
         KeyFamily.X25519 -> throw IllegalArgumentException("An X25519 key does not sign")
         KeyFamily.X448 -> throw IllegalArgumentException("An X448 key does not sign")
         KeyFamily.MlKem -> throw IllegalArgumentException("An ML-KEM key does not sign")
+        KeyFamily.CompositeMlDsa -> compositeFor(curve, bits)
+        KeyFamily.CompositeMlKem -> throw IllegalArgumentException("A composite ML-KEM key does not sign")
+    }
+
+    private fun compositeFor(curve: EllipticCurve?, bits: Int): SignatureAlgorithm {
+        val type = KeyType.entries.first { type ->
+            type.family == KeyFamily.CompositeMlDsa && type.curve == curve && type.bits == bits
+        }
+        return SignatureAlgorithm.entries.first { algorithm -> Composite.of(algorithm)?.type == type }
     }
 
     private fun ecdsaFor(curve: EllipticCurve?): SignatureAlgorithm = when (curve) {

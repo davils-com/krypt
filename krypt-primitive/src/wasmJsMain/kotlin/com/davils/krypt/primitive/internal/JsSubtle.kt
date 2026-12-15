@@ -52,3 +52,15 @@ internal external fun wrapKey(key: JsAny, wrappingKey: JsAny): Promise<JsAny>
 
 @JsFun("(w, k, t) => globalThis.crypto.subtle.unwrapKey('raw', w, k, 'AES-KW', t, true, ['sign'])")
 internal external fun unwrapKey(w: JsAny, k: JsAny, t: JsAny): Promise<JsAny>
+
+@JsFun(
+    "(a, k) => globalThis.crypto.subtle.encapsulateBits ? globalThis.crypto.subtle.encapsulateBits(a, k) : " +
+        "Promise.reject(new Error('NotSupportedError'))",
+)
+internal external fun encapsulateBits(a: JsAny, k: JsAny): Promise<JsAny>
+
+@JsFun(
+    "(a, k, c) => globalThis.crypto.subtle.decapsulateBits ? globalThis.crypto.subtle.decapsulateBits(a, k, c) : " +
+        "Promise.reject(new Error('NotSupportedError'))",
+)
+internal external fun decapsulateBits(a: JsAny, k: JsAny, c: JsAny): Promise<JsAny>

@@ -26,6 +26,7 @@ import com.davils.krypt.core.algorithm.KeyFamily
 import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.algorithm.MacAlgorithm
 import com.davils.krypt.core.algorithm.SignatureAlgorithm
+import com.davils.krypt.primitive.UnsupportedAlgorithmException
 import java.security.spec.AlgorithmParameterSpec
 import java.security.spec.MGF1ParameterSpec
 import java.security.spec.PSSParameterSpec
@@ -102,6 +103,8 @@ internal object JcaNames {
         KeyFamily.X448 -> "X448"
         KeyFamily.MlDsa -> "ML-DSA"
         KeyFamily.MlKem -> "ML-KEM"
+        KeyFamily.CompositeMlDsa -> throw UnsupportedAlgorithmException(family.name)
+        KeyFamily.CompositeMlKem -> throw UnsupportedAlgorithmException(family.name)
     }
 
     fun generator(type: KeyType): String = GENERATORS[type] ?: keyFactory(type.family)

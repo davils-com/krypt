@@ -18,6 +18,7 @@ package com.davils.krypt.stream.internal
 
 import com.davils.krypt.core.ConstantTime
 import com.davils.krypt.core.SecretBytes
+import com.davils.krypt.core.algorithm.MacAlgorithm
 import com.davils.krypt.core.policy.AlgorithmUse
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.stream.Credential
@@ -45,7 +46,12 @@ internal class Unlocking(private val crypto: Crypto, private val limits: StreamL
             suite = header.suite,
         )
         val isCommitted = ConstantTime.equals(first = schedule.commitment, second = header.commitment)
-        val mac = crypto.macs.verify(key = schedule.macKey, data = header.authenticated, tag = header.mac)
+        val mac = crypto.macs.verify(
+            key = schedule.macKey,
+            data = header.authenticated,
+            tag = header.mac,
+            algorithm = MacAlgorithm.HmacSha256,
+        )
         val isAuthentic = isCommitted && mac.isValid
         if (!isAuthentic) {
             schedule.destroy()

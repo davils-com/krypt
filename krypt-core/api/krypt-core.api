@@ -224,7 +224,9 @@ public final class com/davils/krypt/core/algorithm/KemAlgorithm : java/lang/Enum
 	public static final field DhkemP521 Lcom/davils/krypt/core/algorithm/KemAlgorithm;
 	public static final field DhkemX25519 Lcom/davils/krypt/core/algorithm/KemAlgorithm;
 	public static final field MlKem1024 Lcom/davils/krypt/core/algorithm/KemAlgorithm;
+	public static final field MlKem1024P384 Lcom/davils/krypt/core/algorithm/KemAlgorithm;
 	public static final field MlKem768 Lcom/davils/krypt/core/algorithm/KemAlgorithm;
+	public static final field MlKem768X25519 Lcom/davils/krypt/core/algorithm/KemAlgorithm;
 	public fun getAlgorithmName ()Ljava/lang/String;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public final fun getFamily ()Lcom/davils/krypt/core/algorithm/KeyFamily;
@@ -257,6 +259,8 @@ public final class com/davils/krypt/core/algorithm/KeyAgreementAlgorithm : java/
 }
 
 public final class com/davils/krypt/core/algorithm/KeyFamily : java/lang/Enum {
+	public static final field CompositeMlDsa Lcom/davils/krypt/core/algorithm/KeyFamily;
+	public static final field CompositeMlKem Lcom/davils/krypt/core/algorithm/KeyFamily;
 	public static final field Ec Lcom/davils/krypt/core/algorithm/KeyFamily;
 	public static final field Ed25519 Lcom/davils/krypt/core/algorithm/KeyFamily;
 	public static final field Ed448 Lcom/davils/krypt/core/algorithm/KeyFamily;
@@ -274,10 +278,18 @@ public final class com/davils/krypt/core/algorithm/KeyType : java/lang/Enum {
 	public static final field Ed25519 Lcom/davils/krypt/core/algorithm/KeyType;
 	public static final field Ed448 Lcom/davils/krypt/core/algorithm/KeyType;
 	public static final field MlDsa44 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field MlDsa44EcdsaP256 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field MlDsa44Ed25519 Lcom/davils/krypt/core/algorithm/KeyType;
 	public static final field MlDsa65 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field MlDsa65EcdsaP256 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field MlDsa65EcdsaP384 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field MlDsa65Ed25519 Lcom/davils/krypt/core/algorithm/KeyType;
 	public static final field MlDsa87 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field MlDsa87EcdsaP384 Lcom/davils/krypt/core/algorithm/KeyType;
 	public static final field MlKem1024 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field MlKem1024P384 Lcom/davils/krypt/core/algorithm/KeyType;
 	public static final field MlKem768 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field MlKem768X25519 Lcom/davils/krypt/core/algorithm/KeyType;
 	public static final field P256 Lcom/davils/krypt/core/algorithm/KeyType;
 	public static final field P384 Lcom/davils/krypt/core/algorithm/KeyType;
 	public static final field P521 Lcom/davils/krypt/core/algorithm/KeyType;
@@ -333,8 +345,14 @@ public final class com/davils/krypt/core/algorithm/SignatureAlgorithm : java/lan
 	public static final field Ed25519 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
 	public static final field Ed448 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
 	public static final field MlDsa44 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field MlDsa44EcdsaP256Sha256 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field MlDsa44Ed25519Sha512 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
 	public static final field MlDsa65 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field MlDsa65EcdsaP256Sha512 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field MlDsa65EcdsaP384Sha512 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field MlDsa65Ed25519Sha512 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
 	public static final field MlDsa87 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field MlDsa87EcdsaP384Sha512 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
 	public static final field RsaPkcs1Sha1 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
 	public static final field RsaPkcs1Sha256 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
 	public static final field RsaPkcs1Sha384 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
@@ -473,6 +491,38 @@ public final class com/davils/krypt/core/io/ByteSourcesKt {
 	public static synthetic fun readFully$default (Lcom/davils/krypt/core/io/ByteSource;[BIILkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
+public final class com/davils/krypt/core/policy/AlgorithmDefaults {
+	public final fun getAead ()Lcom/davils/krypt/core/algorithm/AeadAlgorithm;
+	public final fun getAll ()Ljava/util/List;
+	public final fun getDigest ()Lcom/davils/krypt/core/algorithm/DigestAlgorithm;
+	public final fun getKdf ()Lcom/davils/krypt/core/algorithm/KdfAlgorithm;
+	public final fun getKem ()Lcom/davils/krypt/core/algorithm/KemAlgorithm;
+	public final fun getKeyWrap ()Lcom/davils/krypt/core/algorithm/KeyWrapAlgorithm;
+	public final fun getMac ()Lcom/davils/krypt/core/algorithm/MacAlgorithm;
+	public final fun getPasswordKdf ()Lcom/davils/krypt/core/algorithm/KdfAlgorithm;
+	public final fun getSignature ()Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/krypt/core/policy/AlgorithmDefaultsBuilder {
+	public final fun getAead ()Lcom/davils/krypt/core/algorithm/AeadAlgorithm;
+	public final fun getDigest ()Lcom/davils/krypt/core/algorithm/DigestAlgorithm;
+	public final fun getKdf ()Lcom/davils/krypt/core/algorithm/KdfAlgorithm;
+	public final fun getKem ()Lcom/davils/krypt/core/algorithm/KemAlgorithm;
+	public final fun getKeyWrap ()Lcom/davils/krypt/core/algorithm/KeyWrapAlgorithm;
+	public final fun getMac ()Lcom/davils/krypt/core/algorithm/MacAlgorithm;
+	public final fun getPasswordKdf ()Lcom/davils/krypt/core/algorithm/KdfAlgorithm;
+	public final fun getSignature ()Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public final fun setAead (Lcom/davils/krypt/core/algorithm/AeadAlgorithm;)V
+	public final fun setDigest (Lcom/davils/krypt/core/algorithm/DigestAlgorithm;)V
+	public final fun setKdf (Lcom/davils/krypt/core/algorithm/KdfAlgorithm;)V
+	public final fun setKem (Lcom/davils/krypt/core/algorithm/KemAlgorithm;)V
+	public final fun setKeyWrap (Lcom/davils/krypt/core/algorithm/KeyWrapAlgorithm;)V
+	public final fun setMac (Lcom/davils/krypt/core/algorithm/MacAlgorithm;)V
+	public final fun setPasswordKdf (Lcom/davils/krypt/core/algorithm/KdfAlgorithm;)V
+	public final fun setSignature (Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;)V
+}
+
 public final class com/davils/krypt/core/policy/AlgorithmUse : java/lang/Enum {
 	public static final field Protect Lcom/davils/krypt/core/policy/AlgorithmUse;
 	public static final field Verify Lcom/davils/krypt/core/policy/AlgorithmUse;
@@ -487,6 +537,7 @@ public final class com/davils/krypt/core/policy/CryptoPolicy : com/davils/kore/c
 	public static final field HARD_MAXIMUM_RSA_BITS I
 	public static final field HARD_MINIMUM_RSA_BITS I
 	public final fun getCurves ()Ljava/util/Set;
+	public final fun getDefaults ()Lcom/davils/krypt/core/policy/AlgorithmDefaults;
 	public final fun getMaximumIterations ()I
 	public final fun getMaximumRsaBits ()I
 	public final fun getMinimumIterations ()I
@@ -510,6 +561,7 @@ public final class com/davils/krypt/core/policy/CryptoPolicy$Companion {
 	public final fun getCompatible ()Lcom/davils/krypt/core/policy/CryptoPolicy;
 	public final fun getFips ()Lcom/davils/krypt/core/policy/CryptoPolicy;
 	public final fun getModern ()Lcom/davils/krypt/core/policy/CryptoPolicy;
+	public final fun getPostQuantum ()Lcom/davils/krypt/core/policy/CryptoPolicy;
 }
 
 public final class com/davils/krypt/core/policy/CryptoPolicyBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
@@ -517,6 +569,7 @@ public final class com/davils/krypt/core/policy/CryptoPolicyBuilder : com/davils
 	public final fun acceptLegacy ([Lcom/davils/krypt/core/algorithm/Algorithm;)V
 	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
 	public final fun curves ([Lcom/davils/krypt/core/algorithm/EllipticCurve;)V
+	public final fun defaults (Lkotlin/jvm/functions/Function1;)V
 	public final fun forbid ([Lcom/davils/krypt/core/algorithm/Algorithm;)V
 	public final fun getMaximumIterations ()I
 	public final fun getMaximumRsaBits ()I
@@ -541,6 +594,7 @@ public final class com/davils/krypt/core/policy/CryptoProfile : java/lang/Enum {
 	public static final field Compatible Lcom/davils/krypt/core/policy/CryptoProfile;
 	public static final field Fips Lcom/davils/krypt/core/policy/CryptoProfile;
 	public static final field Modern Lcom/davils/krypt/core/policy/CryptoProfile;
+	public static final field PostQuantum Lcom/davils/krypt/core/policy/CryptoProfile;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
 	public static fun valueOf (Ljava/lang/String;)Lcom/davils/krypt/core/policy/CryptoProfile;
 	public static fun values ()[Lcom/davils/krypt/core/policy/CryptoProfile;

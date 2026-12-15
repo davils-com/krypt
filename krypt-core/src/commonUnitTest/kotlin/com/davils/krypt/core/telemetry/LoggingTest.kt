@@ -38,6 +38,9 @@ private const val CAUSE: String = "the audit store at db-7 is down"
 private const val ATTRIBUTE: String = "attribute-value-of-the-entry"
 private const val AUDIT_FAILED: String = "The audit sink could not record an entry"
 private const val EVENT_SENT: String = "A component of krypt sent an event"
+private const val COMPONENT: String = "probe"
+private const val WRITTEN: String = "written"
+private const val CATEGORY: String = "krypt.$COMPONENT"
 private val ACTION: AuditAction = AuditAction("probe.done")
 
 class LoggingTest : FunSpec({
@@ -64,20 +67,20 @@ class LoggingTest : FunSpec({
     context("a log writer") {
         test("writes to the child of its category") {
             val logger = RecordingLogger()
-            LogWriter(logger, "probe").write(LogLevel.Info) { "written" }
-            logger.records.single().logger shouldBe "krypt.probe"
+            LogWriter(logger, COMPONENT).write(LogLevel.Info) { WRITTEN }
+            logger.records.single().logger shouldBe CATEGORY
         }
 
         test("contains and counts a failing logger") {
-            val writer = LogWriter(BrokenLogger(), "probe")
-            writer.write(LogLevel.Info) { "written" }
+            val writer = LogWriter(BrokenLogger(), COMPONENT)
+            writer.write(LogLevel.Info) { WRITTEN }
             writer.isEnabled(LogLevel.Info).shouldBeTrue()
             writer.failures shouldBe 1L
         }
 
         test("falls back to no logger when the child cannot be made") {
-            val writer = LogWriter(BrokenLogger(isChildBroken = true), "probe")
-            writer.write(LogLevel.Info) { "written" }
+            val writer = LogWriter(BrokenLogger(isChildBroken = true), COMPONENT)
+            writer.write(LogLevel.Info) { WRITTEN }
             writer.isEnabled(LogLevel.Error).shouldBeFalse()
             writer.failures shouldBe 1L
         }
@@ -85,9 +88,9 @@ class LoggingTest : FunSpec({
         test("builds no record below the threshold") {
             val logger = RecordingLogger(threshold = LogLevel.Warn)
             val built = mutableListOf<LogLevel>()
-            LogWriter(logger, "probe").write(LogLevel.Debug) {
+            LogWriter(logger, COMPONENT).write(LogLevel.Debug) {
                 built += LogLevel.Debug
-                "written"
+                WRITTEN
             }
             built shouldBe emptyList()
             logger.records shouldBe emptyList()
@@ -104,7 +107,7 @@ class LoggingTest : FunSpec({
             val record = logger.of(EVENT_SENT).single()
             record.level shouldBe LogLevel.Info
             record.logger shouldBe "krypt.events"
-            record.text(COMPONENT_KEY) shouldBe "probe"
+            record.text(COMPONENT_KEY) shouldBe COMPONENT
             record.text(EVENT_KEY) shouldBe "ProbeEvent"
         }
 
@@ -152,7 +155,8 @@ class LoggingTest : FunSpec({
                 },
             )
             trail.record(action = ACTION, subject = SUBJECT, outcome = AuditOutcome.Succeeded)
-            logger.of(AUDIT_FAILED).single().text("error.type") shouldBe "<anonymous>"
+            val record = logger.of(AUDIT_FAILED).single()
+            record.text("error.type") shouldBe "<anonymous>"
         }
 
         test("writes a failed entry of a required audit as an error") {

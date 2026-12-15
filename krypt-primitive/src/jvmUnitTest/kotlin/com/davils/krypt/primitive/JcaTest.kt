@@ -52,9 +52,9 @@ private val MESSAGE: ByteString = "jca".encodeToByteString()
 
 class JcaTest : FunSpec({
     test("digests and symmetric engines run on the provider the environment names") {
-        on(SUN).digests.digest(MESSAGE).size shouldBe DigestAlgorithm.Sha256.outputBytes
+        on(SUN).digests.digest(MESSAGE).size shouldBe DigestAlgorithm.Sha384.outputBytes
         val digester = checkNotNull(on(SUN).digests.digester())
-        digester.finish().size shouldBe DigestAlgorithm.Sha256.outputBytes
+        digester.finish().size shouldBe DigestAlgorithm.Sha384.outputBytes
         val sunJce = on(SUN_JCE)
         val key = sunJce.keys.generateSecret()
         sunJce.macs.mac(key = key, data = MESSAGE, algorithm = MacAlgorithm.HmacSha256).size shouldBe SECRET_BYTES

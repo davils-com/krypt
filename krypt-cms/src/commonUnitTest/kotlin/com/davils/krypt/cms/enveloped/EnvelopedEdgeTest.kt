@@ -91,7 +91,11 @@ class EnvelopedEdgeTest : FunSpec({
         val unknownKey = checkNotNull(certificates.decode(changed).getOrNull())
         shouldThrow<IllegalArgumentException> { cms.envelop(CONTENT, listOf(Recipient.KeyAgreement(unknownKey))) }
         val enveloped = cms.envelop(CONTENT, listOf(Recipient.Kek(ByteString(1), kek())))
-        val strict = Cms(Crypto(environment { policy = cryptoPolicy { forbid(AeadAlgorithm.Aes256Gcm) } }))
+        val strictPolicy = cryptoPolicy {
+            forbid(AeadAlgorithm.Aes256Gcm)
+            defaults { aead = AeadAlgorithm.ChaCha20Poly1305 }
+        }
+        val strict = Cms(Crypto(environment { policy = strictPolicy }))
         strict.refusal(enveloped, Credential.Kek(ByteString(1), kek())) shouldBe CmsFailure.AlgorithmNotPermitted
     }
 

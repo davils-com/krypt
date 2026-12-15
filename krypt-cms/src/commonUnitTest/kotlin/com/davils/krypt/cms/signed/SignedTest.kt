@@ -174,8 +174,8 @@ class SignedTest : FunSpec({
         }
         val bound = replaced(
             encoded = misbound.encoded,
-            old = crypto.digests.digest(identity.certificate.encoded),
-            new = crypto.digests.digest(other.certificate.encoded),
+            old = crypto.digests.digest(identity.certificate.encoded, DigestAlgorithm.Sha256),
+            new = crypto.digests.digest(other.certificate.encoded, DigestAlgorithm.Sha256),
         )
         cms.verify(cms.decodeSigned(bound).value()).failureOrNull() shouldBe CmsFailure.AttributeMismatch
     }

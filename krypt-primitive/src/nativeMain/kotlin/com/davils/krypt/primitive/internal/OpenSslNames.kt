@@ -25,6 +25,7 @@ import com.davils.krypt.core.algorithm.KeyFamily
 import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.algorithm.KeyWrapAlgorithm
 import com.davils.krypt.core.algorithm.SignatureAlgorithm
+import com.davils.krypt.primitive.UnsupportedAlgorithmException
 
 @OptIn(LegacyCryptography::class)
 internal object OpenSslNames {
@@ -76,6 +77,8 @@ internal object OpenSslNames {
         KeyFamily.Ed448 -> ED448
         KeyFamily.X25519 -> X25519
         KeyFamily.X448 -> X448
+        KeyFamily.CompositeMlDsa -> throw UnsupportedAlgorithmException(type.name)
+        KeyFamily.CompositeMlKem -> throw UnsupportedAlgorithmException(type.name)
     }
 
     fun signature(algorithm: SignatureAlgorithm): String =
@@ -90,6 +93,8 @@ internal object OpenSslNames {
         KeyFamily.X25519 -> algorithm.algorithmName
         KeyFamily.X448 -> algorithm.algorithmName
         KeyFamily.MlKem -> algorithm.algorithmName
+        KeyFamily.CompositeMlDsa -> algorithm.algorithmName
+        KeyFamily.CompositeMlKem -> algorithm.algorithmName
     }
 
     fun isPss(algorithm: SignatureAlgorithm): Boolean = algorithm.algorithmName.startsWith("RSASSA-PSS")
@@ -109,5 +114,7 @@ internal object OpenSslNames {
         KemAlgorithm.DhkemP256 -> ECDH
         KemAlgorithm.DhkemP384 -> ECDH
         KemAlgorithm.DhkemP521 -> ECDH
+        KemAlgorithm.MlKem768X25519 -> throw UnsupportedAlgorithmException(algorithm.algorithmName)
+        KemAlgorithm.MlKem1024P384 -> throw UnsupportedAlgorithmException(algorithm.algorithmName)
     }
 }

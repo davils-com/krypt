@@ -59,7 +59,7 @@ class ManifestsTest : FunSpec({
         manifests.matches(manifest, bytes(SIZE - 1).asByteSource()) shouldBe false
         val empty = manifests.of(ByteString().asByteSource())
         empty.segments shouldBe 0L
-        empty.root shouldBe crypto.digests.digest(ByteString())
+        empty.root shouldBe crypto.digests.digest(ByteString(), DigestAlgorithm.Sha256)
         val sha512 = manifests.of(source = bytes(SIZE).asByteSource(), digest = DigestAlgorithm.Sha512)
         sha512.root.size shouldBe DigestAlgorithm.Sha512.outputBytes
         shouldThrow<IllegalArgumentException> { manifests.of(source = ByteString().asByteSource(), segmentSize = 1) }

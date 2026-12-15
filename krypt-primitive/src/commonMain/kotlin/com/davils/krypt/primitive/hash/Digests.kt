@@ -17,6 +17,7 @@
 package com.davils.krypt.primitive.hash
 
 import com.davils.krypt.core.algorithm.DigestAlgorithm
+import com.davils.krypt.core.policy.AlgorithmDefaults
 import com.davils.krypt.core.policy.AlgorithmUse
 import com.davils.krypt.primitive.Crypto
 import kotlinx.io.bytestring.ByteString
@@ -27,11 +28,14 @@ import kotlinx.io.bytestring.ByteString
  * @since 1.0.0
  */
 public class Digests internal constructor(private val crypto: Crypto) {
+    private val defaults: AlgorithmDefaults
+        get() = crypto.defaults
+
     /**
      * Hashes [data].
      *
      * @param data the input, which must fit in memory; see [digester] for input in pieces.
-     * @param algorithm the digest; [DigestAlgorithm.Sha256] by default.
+     * @param algorithm the digest; [AlgorithmDefaults.digest] by default, from the defaults of the crypto policy.
      * @param use what the digest is for; checking a stored digest may use what the policy only verifies.
      * @return the digest.
      * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids [algorithm] for [use].
@@ -40,7 +44,7 @@ public class Digests internal constructor(private val crypto: Crypto) {
      */
     public suspend fun digest(
         data: ByteString,
-        algorithm: DigestAlgorithm = DigestAlgorithm.Sha256,
+        algorithm: DigestAlgorithm = defaults.digest,
         use: AlgorithmUse = AlgorithmUse.Protect,
     ): ByteString {
         crypto.permit(algorithm, use)
@@ -50,7 +54,7 @@ public class Digests internal constructor(private val crypto: Crypto) {
     /**
      * Returns a digester for input in pieces, or null on a platform without incremental hashing, such as WebCrypto.
      *
-     * @param algorithm the digest; [DigestAlgorithm.Sha256] by default.
+     * @param algorithm the digest; [AlgorithmDefaults.digest] by default, from the defaults of the crypto policy.
      * @param use what the digest is for.
      * @return the digester, or null if the platform hashes only whole inputs.
      * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids [algorithm] for [use].
@@ -58,7 +62,7 @@ public class Digests internal constructor(private val crypto: Crypto) {
      * @since 1.0.0
      */
     public fun digester(
-        algorithm: DigestAlgorithm = DigestAlgorithm.Sha256,
+        algorithm: DigestAlgorithm = defaults.digest,
         use: AlgorithmUse = AlgorithmUse.Protect,
     ): Digester? {
         crypto.permit(algorithm, use)

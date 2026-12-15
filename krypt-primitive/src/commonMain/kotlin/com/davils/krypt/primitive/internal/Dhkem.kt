@@ -23,6 +23,7 @@ import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.algorithm.EllipticCurve
 import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.core.algorithm.KemAlgorithm
+import com.davils.krypt.core.algorithm.KeyFamily
 import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.primitive.exchange.Encapsulation
@@ -38,6 +39,8 @@ private const val P384_ID: Int = 0x0011
 private const val P521_ID: Int = 0x0012
 private const val ML_KEM_768_ID: Int = 0x0041
 private const val ML_KEM_1024_ID: Int = 0x0042
+private const val ML_KEM_768_X25519_ID: Int = 0x647A
+private const val ML_KEM_1024_P384_ID: Int = 0x0051
 
 internal class Dhkem(private val crypto: Crypto, private val algorithm: KemAlgorithm) {
     private val labels = Labels(crypto = crypto, suiteId = suiteId(algorithm), kdf = kdfOf(algorithm))
@@ -140,6 +143,8 @@ internal class Dhkem(private val crypto: Crypto, private val algorithm: KemAlgor
             KemAlgorithm.DhkemP521 -> P521_ID
             KemAlgorithm.MlKem768 -> ML_KEM_768_ID
             KemAlgorithm.MlKem1024 -> ML_KEM_1024_ID
+            KemAlgorithm.MlKem768X25519 -> ML_KEM_768_X25519_ID
+            KemAlgorithm.MlKem1024P384 -> ML_KEM_1024_P384_ID
         }
 
         fun suiteId(algorithm: KemAlgorithm): ByteString =
@@ -154,6 +159,19 @@ internal class Dhkem(private val crypto: Crypto, private val algorithm: KemAlgor
             KemAlgorithm.DhkemP521 -> KeyType.P521
             KemAlgorithm.MlKem768 -> KeyType.MlKem768
             KemAlgorithm.MlKem1024 -> KeyType.MlKem1024
+            KemAlgorithm.MlKem768X25519 -> KeyType.MlKem768X25519
+            KemAlgorithm.MlKem1024P384 -> KeyType.MlKem1024P384
+        }
+
+        fun isDhkem(algorithm: KemAlgorithm): Boolean =
+            algorithm.family == KeyFamily.Ec || algorithm.family == KeyFamily.X25519
+
+        fun kemFor(family: KeyFamily, curve: EllipticCurve?, bits: Int): KemAlgorithm {
+            val found = KemAlgorithm.entries.firstOrNull { algorithm ->
+                val type = keyTypeOf(algorithm)
+                type.family == family && type.curve == curve && type.bits == bits
+            }
+            return requireNotNull(found) { "A $family key does not receive an encapsulation" }
         }
 
         fun curveOf(algorithm: KemAlgorithm): EllipticCurve? = keyTypeOf(algorithm).curve

@@ -27,6 +27,7 @@ import com.davils.krypt.core.algorithm.AsymmetricEncryptionAlgorithm
 import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.core.algorithm.KemAlgorithm
 import com.davils.krypt.core.algorithm.KeyAgreementAlgorithm
+import com.davils.krypt.core.algorithm.KeyFamily
 import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.algorithm.KeyWrapAlgorithm
 import com.davils.krypt.core.algorithm.MacAlgorithm
@@ -44,12 +45,16 @@ private const val ENCRYPT_DECRYPT: String = "encrypt,decrypt"
 private const val WRAP_UNWRAP: String = "wrapKey,unwrapKey"
 private const val RAW: String = "raw"
 
-internal class WebCryptoBackend : Backend {
+internal class WebCryptoBackend private constructor(
+    private val signatures: WebCryptoSignatures,
+) : Backend, ContextEngine by signatures {
     override val name: String = "WebCrypto"
 
     override val platform: String = "WebAssembly"
 
     override val hasIncrementalDigest: Boolean = false
+
+    constructor() : this(WebCryptoSignatures())
 
     override suspend fun supports(algorithm: Algorithm): Boolean = WebCryptoProbes.supports(algorithm)
 
@@ -179,7 +184,7 @@ internal class WebCryptoBackend : Backend {
     }
 
     override suspend fun generate(type: KeyType): KeyPair {
-        val (name, keyUsages) = WebCryptoNames.generation(type.family) ?: throw UnsupportedAlgorithmException(type.name)
+        val (name, keyUsages) = WebCryptoNames.generation(type) ?: throw UnsupportedAlgorithmException(type.name)
         val pair = required(
             type,
         ) { generateKey(WebCryptoParameters.generation(type, name), usages(keyUsages)).settled() }
@@ -192,38 +197,26 @@ internal class WebCryptoBackend : Backend {
         return KeyPair(publicKey = publicKey, privateKey = privateKey)
     }
 
-    override suspend fun sign(algorithm: SignatureAlgorithm, key: PrivateKey, data: ByteArray): ByteArray {
-        val import = KeyImport(
-            name = "sign:${algorithm.name}",
-            algorithm = WebCryptoParameters.signatureImport(algorithm, key.curve),
-            usages = "sign",
+    override suspend fun sign(algorithm: SignatureAlgorithm, key: PrivateKey, data: ByteArray): ByteArray =
+        signatures.signWith(
+            algorithm = algorithm,
+            key = key,
+            data = data,
+            parameters = WebCryptoParameters.signature(algorithm),
         )
-        key.checkAlive()
-        val signed = attempt {
-            val cryptoKey = WebCryptoKeys.private(key, import)
-            JsBytes.withJs(data) { input -> sign(WebCryptoParameters.signature(algorithm), cryptoKey, input).settled() }
-        }
-        return JsBytes.fromJs(signed ?: throw platformRefusal())
-    }
 
     override suspend fun verify(
         algorithm: SignatureAlgorithm,
         key: PublicKey,
         data: ByteArray,
         signature: ByteArray,
-    ): Boolean {
-        val import = KeyImport(
-            name = "verify:${algorithm.name}",
-            algorithm = WebCryptoParameters.signatureImport(algorithm, key.curve),
-            usages = "verify",
-        )
-        val parameters = WebCryptoParameters.signature(algorithm)
-        val result = attempt {
-            val cryptoKey = WebCryptoKeys.public(key, import)
-            JsBytes.withJs(data) { input -> verify(parameters, cryptoKey, JsBytes.toJs(signature), input).settled() }
-        }
-        return result?.toBoolean() == true
-    }
+    ): Boolean = signatures.verifyWith(
+        algorithm = algorithm,
+        key = key,
+        data = data,
+        signature = signature,
+        parameters = WebCryptoParameters.signature(algorithm),
+    )
 
     override suspend fun agree(
         algorithm: KeyAgreementAlgorithm,
@@ -246,14 +239,43 @@ internal class WebCryptoBackend : Backend {
         return derived?.let { bits -> JsBytes.fromJs(bits) }
     }
 
-    override suspend fun encapsulate(algorithm: KemAlgorithm, publicKey: PublicKey): Pair<ByteArray, ByteArray> =
-        throw UnsupportedAlgorithmException(algorithm.algorithmName)
+    override suspend fun encapsulate(algorithm: KemAlgorithm, publicKey: PublicKey): Pair<ByteArray, ByteArray> {
+        val parameters = mlKemOf(algorithm)
+        val import = KeyImport(
+            name = "encapsulate:${algorithm.name}",
+            algorithm = parameters,
+            usages = WebCryptoNames.ENCAPSULATE,
+        )
+        val result = attempt {
+            val cryptoKey = WebCryptoKeys.public(publicKey, import)
+            encapsulateBits(parameters, cryptoKey).settled()
+        } ?: throw platformRefusal()
+        return JsBytes.fromJs(sharedKeyOf(result)) to JsBytes.fromJs(ciphertextOf(result))
+    }
 
     override suspend fun decapsulate(
         algorithm: KemAlgorithm,
         privateKey: PrivateKey,
         encapsulated: ByteArray,
-    ): ByteArray = throw UnsupportedAlgorithmException(algorithm.algorithmName)
+    ): ByteArray? {
+        val parameters = mlKemOf(algorithm)
+        val import = KeyImport(
+            name = "decapsulate:${algorithm.name}",
+            algorithm = parameters,
+            usages = WebCryptoNames.DECAPSULATE,
+        )
+        privateKey.checkAlive()
+        val opened = attempt {
+            val cryptoKey = WebCryptoKeys.private(privateKey, import)
+            decapsulateBits(parameters, cryptoKey, JsBytes.toJs(encapsulated)).settled()
+        }
+        return opened?.let { buffer -> JsBytes.fromJs(buffer) }
+    }
+
+    private fun mlKemOf(algorithm: KemAlgorithm): JsAny {
+        if (algorithm.family != KeyFamily.MlKem) throw UnsupportedAlgorithmException(algorithm.algorithmName)
+        return named(algorithm.algorithmName)
+    }
 
     override suspend fun encrypt(
         algorithm: AsymmetricEncryptionAlgorithm,
@@ -292,12 +314,6 @@ internal class WebCryptoBackend : Backend {
         block()
     } catch (unavailable: WebCryptoRejection) {
         throw UnsupportedAlgorithmException(what.toString(), unavailable)
-    }
-
-    private inline fun <R> attempt(block: () -> R): R? = try {
-        block()
-    } catch (_: WebCryptoRejection) {
-        null
     }
 
     private companion object {

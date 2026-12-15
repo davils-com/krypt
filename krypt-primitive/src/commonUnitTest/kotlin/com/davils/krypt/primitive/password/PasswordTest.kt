@@ -36,7 +36,7 @@ private const val FIELDS_HASH: String = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 class PasswordTest : FunSpec({
     test("a password hash verifies the right password only") {
         val hash = fastCrypto.passwords.hash(SecretText.of(PASSWORD))
-        hash shouldStartWith $$"$pbkdf2-sha256$i=1000,l=32$"
+        hash shouldStartWith $$"$pbkdf2-sha512$i=1000,l=32$"
         fastCrypto.passwords.verify(SecretText.of(PASSWORD), hash) shouldBe PasswordVerification.Valid
         fastCrypto.passwords.verify(SecretText.of("wrong"), hash) shouldBe PasswordVerification.Invalid
         PasswordVerification.Valid.isValid shouldBe true

@@ -18,6 +18,7 @@ package com.davils.krypt.ct.fixture
 
 import com.davils.krypt.asn1.Der
 import com.davils.krypt.asn1.DerWriter
+import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.core.environment
 import com.davils.krypt.core.policy.CryptoPolicy
 import com.davils.krypt.ct.Transparency
@@ -78,7 +79,7 @@ internal fun x509Entry(certificate: Certificate): ByteString = concat(
 
 internal suspend fun precertEntry(issuer: Certificate, tbs: ByteString): ByteString = concat(
     number(PRECERT_ENTRY, U16),
-    crypto.digests.digest(issuer.subjectPublicKeyInfo),
+    crypto.digests.digest(issuer.subjectPublicKeyInfo, DigestAlgorithm.Sha256),
     number(tbs.size.toLong(), U24),
     tbs,
 )

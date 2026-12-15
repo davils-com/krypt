@@ -40,7 +40,11 @@ class SuitePolicyTest : FunSpec({
     test("a container of a suite the policy forbids is refused before any key is unwrapped") {
         val keyset = aeadKeyset()
         val container = containerFor(keyset)
-        val strict = Containers(Crypto(environment { policy = cryptoPolicy { forbid(AeadAlgorithm.Aes256Gcm) } }))
+        val strictPolicy = cryptoPolicy {
+            forbid(AeadAlgorithm.Aes256Gcm)
+            defaults { aead = AeadAlgorithm.ChaCha20Poly1305 }
+        }
+        val strict = Containers(Crypto(environment { policy = strictPolicy }))
         val credentials = listOf(Credential.Key(keysets.aead(keyset)))
         strict.decrypt(container = container, credentials = credentials) shouldBe
             Outcome.Failure(StreamFailure.Refused)

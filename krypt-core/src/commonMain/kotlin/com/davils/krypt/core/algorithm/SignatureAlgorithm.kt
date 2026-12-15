@@ -212,6 +212,120 @@ public enum class SignatureAlgorithm(
     ),
 
     /**
+     * Composite MLDSA44-ECDSA-P256-SHA256 of RFC 10073: ML-DSA-44 with ECDSA on P-256 and SHA-256, both over the
+     * message pre-hashed with SHA-256.
+     *
+     * A signature is valid only when both components are valid. It runs on Kotlin/Native with OpenSSL 3.5 or newer and
+     * on
+     * Node.js, which take the ML-DSA context the construction needs. The JDK signs ML-DSA only with an empty context,
+     * so on the JVM it needs a provider that takes a context, and is refused without one.
+     *
+     * @since 2.0.0
+     */
+    MlDsa44EcdsaP256Sha256(
+        algorithmName = "MLDSA44-ECDSA-P256-SHA256",
+        securityBits = 128,
+        family = KeyFamily.CompositeMlDsa,
+        digest = DigestAlgorithm.Sha256,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * Composite MLDSA44-Ed25519-SHA512 of RFC 10073: ML-DSA-44 with Ed25519, both over the message pre-hashed with
+     * SHA-512.
+     *
+     * A signature is valid only when both components are valid. It runs on Kotlin/Native with OpenSSL 3.5 or newer and
+     * on
+     * Node.js, which take the ML-DSA context the construction needs. The JDK signs ML-DSA only with an empty context,
+     * so on the JVM it needs a provider that takes a context, and is refused without one.
+     *
+     * @since 2.0.0
+     */
+    MlDsa44Ed25519Sha512(
+        algorithmName = "MLDSA44-Ed25519-SHA512",
+        securityBits = 128,
+        family = KeyFamily.CompositeMlDsa,
+        digest = DigestAlgorithm.Sha512,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * Composite MLDSA65-ECDSA-P256-SHA512 of RFC 10073: ML-DSA-65 with ECDSA on P-256, both over the message pre-hashed
+     * with SHA-512.
+     *
+     * A signature is valid only when both components are valid. It runs on Kotlin/Native with OpenSSL 3.5 or newer and
+     * on
+     * Node.js, which take the ML-DSA context the construction needs. The JDK signs ML-DSA only with an empty context,
+     * so on the JVM it needs a provider that takes a context, and is refused without one.
+     *
+     * @since 2.0.0
+     */
+    MlDsa65EcdsaP256Sha512(
+        algorithmName = "MLDSA65-ECDSA-P256-SHA512",
+        securityBits = 192,
+        family = KeyFamily.CompositeMlDsa,
+        digest = DigestAlgorithm.Sha512,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * Composite MLDSA65-ECDSA-P384-SHA512 of RFC 10073: ML-DSA-65 with ECDSA on P-384, both over the message pre-hashed
+     * with SHA-512.
+     *
+     * A signature is valid only when both components are valid. It runs on Kotlin/Native with OpenSSL 3.5 or newer and
+     * on
+     * Node.js, which take the ML-DSA context the construction needs. The JDK signs ML-DSA only with an empty context,
+     * so on the JVM it needs a provider that takes a context, and is refused without one.
+     *
+     * @since 2.0.0
+     */
+    MlDsa65EcdsaP384Sha512(
+        algorithmName = "MLDSA65-ECDSA-P384-SHA512",
+        securityBits = 192,
+        family = KeyFamily.CompositeMlDsa,
+        digest = DigestAlgorithm.Sha512,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * Composite MLDSA65-Ed25519-SHA512 of RFC 10073: ML-DSA-65 with Ed25519, both over the message pre-hashed with
+     * SHA-512.
+     *
+     * A signature is valid only when both components are valid. It runs on Kotlin/Native with OpenSSL 3.5 or newer and
+     * on
+     * Node.js, which take the ML-DSA context the construction needs. The JDK signs ML-DSA only with an empty context,
+     * so on the JVM it needs a provider that takes a context, and is refused without one.
+     *
+     * @since 2.0.0
+     */
+    MlDsa65Ed25519Sha512(
+        algorithmName = "MLDSA65-Ed25519-SHA512",
+        securityBits = 192,
+        family = KeyFamily.CompositeMlDsa,
+        digest = DigestAlgorithm.Sha512,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * Composite MLDSA87-ECDSA-P384-SHA512 of RFC 10073: ML-DSA-87 with ECDSA on P-384, the default signature of krypt,
+     * both over the message pre-hashed with SHA-512.
+     *
+     * A signature is valid only when both components are valid. It runs on Kotlin/Native with OpenSSL 3.5 or newer and
+     * on
+     * Node.js, which take the ML-DSA context the construction needs. The JDK signs ML-DSA only with an empty context,
+     * so on the JVM it needs a provider that takes a context, and is refused without one.
+     *
+     * @since 2.0.0
+     */
+    MlDsa87EcdsaP384Sha512(
+        algorithmName = "MLDSA87-ECDSA-P384-SHA512",
+        securityBits = 256,
+        family = KeyFamily.CompositeMlDsa,
+        digest = DigestAlgorithm.Sha512,
+        isPostQuantum = true,
+    ),
+
+    /**
      * RSASSA-PKCS1-v1_5 with SHA-1, only to verify old signatures.
      *
      * @since 1.0.0

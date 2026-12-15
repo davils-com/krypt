@@ -22,8 +22,9 @@ import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
 import com.davils.krypt.core.SecretBytes
-import com.davils.krypt.core.telemetry.AuditTrail
+import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.core.telemetry.ACTION_KEY
+import com.davils.krypt.core.telemetry.AuditTrail
 import com.davils.krypt.core.telemetry.EventSink
 import com.davils.krypt.core.telemetry.KEY_ID_KEY
 import com.davils.krypt.keyset.internal.Bytes
@@ -322,7 +323,13 @@ public class Keysets(public val crypto: Crypto, public val limits: KeysetLimits 
         val secret = requireNotNull(usable) { "Only an enabled symmetric key derives keys" }
         val info = Bytes.concat(Bytes.utf8(DERIVE_LABEL), context)
         val derived = secret.export().use { material ->
-            crypto.derivations.hkdf(inputKey = material, salt = id.bytes, info = info, length = size)
+            crypto.derivations.hkdf(
+                inputKey = material,
+                salt = id.bytes,
+                info = info,
+                length = size,
+                algorithm = KdfAlgorithm.HkdfSha256,
+            )
         }
         return SecretKey.of(derived)
     }

@@ -18,7 +18,7 @@ package com.davils.krypt.primitive
 
 import com.davils.krypt.core.algorithm.Algorithm
 import com.davils.krypt.core.algorithm.KeyType
-import com.davils.krypt.primitive.internal.Backend
+import com.davils.krypt.primitive.internal.CompositeBackend
 import com.davils.krypt.primitive.internal.PrimitiveLog
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -33,7 +33,10 @@ import kotlinx.coroutines.sync.withLock
  *
  * @since 1.0.0
  */
-public class Capabilities internal constructor(private val backend: Backend, private val log: PrimitiveLog) {
+public class Capabilities internal constructor(
+    private val backend: CompositeBackend,
+    private val log: PrimitiveLog,
+) {
     private val lock = Mutex()
     private val algorithms = mutableMapOf<Algorithm, Boolean>()
     private val types = mutableMapOf<KeyType, Boolean>()
@@ -68,7 +71,9 @@ public class Capabilities internal constructor(private val backend: Backend, pri
         types.getOrPut(type) { probed(type.name) { backend.supports(type) } }
     }
 
-    private suspend inline fun probed(subject: String, probe: () -> Boolean): Boolean {
+    internal suspend fun hintFor(algorithm: Algorithm): String? = backend.hintFor(algorithm)
+
+    private inline fun probed(subject: String, probe: () -> Boolean): Boolean {
         val isSupported = probe()
         if (!isSupported) log.unavailable(subject)
         return isSupported

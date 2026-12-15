@@ -19,6 +19,7 @@ package com.davils.krypt.primitive.internal
 import com.davils.krypt.core.LegacyCryptography
 import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.core.algorithm.KeyFamily
+import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.algorithm.SignatureAlgorithm
 
 @OptIn(LegacyCryptography::class)
@@ -35,6 +36,8 @@ internal object WebCryptoNames {
     const val AES_KW: String = "AES-KW"
     const val CHACHA: String = "ChaCha20-Poly1305"
     const val SHA_256: String = "SHA-256"
+    const val ENCAPSULATE: String = "encapsulateBits"
+    const val DECAPSULATE: String = "decapsulateBits"
 
     private val DIGESTS: Map<DigestAlgorithm, String> = mapOf(
         DigestAlgorithm.Sha256 to SHA_256,
@@ -60,6 +63,9 @@ internal object WebCryptoNames {
         SignatureAlgorithm.RsaPkcs1Sha384 to RSA_PKCS1,
         SignatureAlgorithm.RsaPkcs1Sha512 to RSA_PKCS1,
         SignatureAlgorithm.RsaPkcs1Sha1 to RSA_PKCS1,
+        SignatureAlgorithm.MlDsa44 to "ML-DSA-44",
+        SignatureAlgorithm.MlDsa65 to "ML-DSA-65",
+        SignatureAlgorithm.MlDsa87 to "ML-DSA-87",
     )
 
     private val GENERATION: Map<KeyFamily, Pair<String, String>> = mapOf(
@@ -75,5 +81,9 @@ internal object WebCryptoNames {
 
     fun signatureKey(algorithm: SignatureAlgorithm): String? = SIGNATURE_KEYS[algorithm]
 
-    fun generation(family: KeyFamily): Pair<String, String>? = GENERATION[family]
+    fun generation(type: KeyType): Pair<String, String>? {
+        val mlDsa = ("ML-DSA-${type.bits}" to SIGN_VERIFY).takeIf { type.family == KeyFamily.MlDsa }
+        val mlKem = ("ML-KEM-${type.bits}" to "$ENCAPSULATE,$DECAPSULATE").takeIf { type.family == KeyFamily.MlKem }
+        return mlDsa ?: mlKem ?: GENERATION[type.family]
+    }
 }

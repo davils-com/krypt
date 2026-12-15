@@ -60,6 +60,8 @@ public class CryptoPolicyBuilder internal constructor(
 
     internal val curves: MutableSet<EllipticCurve> = curvesOf(profile).toMutableSet()
 
+    internal val defaults: AlgorithmDefaultsBuilder = AlgorithmDefaultsBuilder(profile)
+
     /**
      * See [CryptoPolicy.minimumRsaBits].
      *
@@ -207,6 +209,17 @@ public class CryptoPolicyBuilder internal constructor(
         curves += permitted
     }
 
+    /**
+     * Changes the algorithms krypt takes when a caller names none. The policy must permit each of them for anything
+     * new, or [build] fails.
+     *
+     * @since 2.0.0
+     */
+    public fun defaults(configure: AlgorithmDefaultsBuilder.() -> Unit) {
+        checkOpen()
+        defaults.configure()
+    }
+
     override fun assemble(): CryptoPolicy = CryptoPolicy(this)
 
     private companion object {
@@ -254,10 +267,28 @@ public class CryptoPolicyBuilder internal constructor(
             SignatureAlgorithm.RsaPkcs1Sha512,
         )
 
-        val CNSA_VERIFYING: Set<Algorithm> = CNSA_PROTECTING + CNSA_RSA_SIGNATURES
+        val CNSA_COMPOSITES: Set<Algorithm> = setOf(
+            SignatureAlgorithm.MlDsa87EcdsaP384Sha512,
+            KemAlgorithm.MlKem1024P384,
+        )
+
+        val CNSA_VERIFYING: Set<Algorithm> = CNSA_PROTECTING + CNSA_RSA_SIGNATURES + CNSA_COMPOSITES
+
+        fun isTraditionalAsymmetric(algorithm: Algorithm): Boolean = when (algorithm) {
+            is SignatureAlgorithm -> !algorithm.isPostQuantum
+            is KemAlgorithm -> !algorithm.isPostQuantum
+            is KeyAgreementAlgorithm -> !algorithm.isPostQuantum
+            is AsymmetricEncryptionAlgorithm -> !algorithm.isPostQuantum
+            is DigestAlgorithm -> false
+            is MacAlgorithm -> false
+            is AeadAlgorithm -> false
+            is KeyWrapAlgorithm -> false
+            is KdfAlgorithm -> false
+        }
 
         fun protectingOf(profile: CryptoProfile): Set<Algorithm> = when (profile) {
             CryptoProfile.Modern -> CURRENT.toSet() - PKCS1_SIGNATURES
+            CryptoProfile.PostQuantum -> CURRENT.filterNot(::isTraditionalAsymmetric).toSet() - PKCS1_SIGNATURES
             CryptoProfile.Compatible -> CURRENT.toSet()
             CryptoProfile.Cnsa2 -> CNSA_PROTECTING
             CryptoProfile.Fips -> CURRENT.filter { algorithm -> algorithm.isFipsApproved }.toSet()
@@ -265,6 +296,7 @@ public class CryptoPolicyBuilder internal constructor(
 
         fun verifyingOf(profile: CryptoProfile): Set<Algorithm> = when (profile) {
             CryptoProfile.Modern -> CURRENT.toSet()
+            CryptoProfile.PostQuantum -> CURRENT.toSet()
             CryptoProfile.Compatible -> CURRENT.toSet()
             CryptoProfile.Cnsa2 -> CNSA_VERIFYING
             CryptoProfile.Fips -> protectingOf(profile)
@@ -273,6 +305,7 @@ public class CryptoPolicyBuilder internal constructor(
         fun curvesOf(profile: CryptoProfile): Set<EllipticCurve> = when (profile) {
             CryptoProfile.Cnsa2 -> setOf(EllipticCurve.P384)
             CryptoProfile.Modern -> EllipticCurve.entries.toSet()
+            CryptoProfile.PostQuantum -> EllipticCurve.entries.toSet()
             CryptoProfile.Compatible -> EllipticCurve.entries.toSet()
             CryptoProfile.Fips -> EllipticCurve.entries.toSet()
         }
@@ -280,6 +313,7 @@ public class CryptoPolicyBuilder internal constructor(
         fun rsaBitsOf(profile: CryptoProfile): Int = when (profile) {
             CryptoProfile.Compatible -> COMPATIBLE_RSA_BITS
             CryptoProfile.Modern -> MODERN_RSA_BITS
+            CryptoProfile.PostQuantum -> MODERN_RSA_BITS
             CryptoProfile.Cnsa2 -> MODERN_RSA_BITS
             CryptoProfile.Fips -> MODERN_RSA_BITS
         }
@@ -287,6 +321,7 @@ public class CryptoPolicyBuilder internal constructor(
         fun verifiedRsaBitsOf(profile: CryptoProfile): Int = when (profile) {
             CryptoProfile.Cnsa2 -> MODERN_RSA_BITS
             CryptoProfile.Modern -> COMPATIBLE_RSA_BITS
+            CryptoProfile.PostQuantum -> COMPATIBLE_RSA_BITS
             CryptoProfile.Compatible -> COMPATIBLE_RSA_BITS
             CryptoProfile.Fips -> COMPATIBLE_RSA_BITS
         }

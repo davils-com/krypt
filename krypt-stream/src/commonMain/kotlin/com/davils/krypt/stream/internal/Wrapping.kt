@@ -19,6 +19,7 @@ package com.davils.krypt.stream.internal
 import com.davils.kore.core.failure.attempted
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.algorithm.AeadAlgorithm
+import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.core.policy.AlgorithmUse
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.primitive.cipher.SealedBox
@@ -114,9 +115,15 @@ internal class Wrapping(private val crypto: Crypto, private val limits: StreamLi
             salt = salt,
             iterations = recipient.iterations,
             length = KEK_BYTES,
+            algorithm = KdfAlgorithm.Pbkdf2Sha256,
         )
         val key = SecretKey.of(kek)
-        val box = crypto.aead.seal(key = key, plaintext = plaintext, associatedData = context)
+        val box = crypto.aead.seal(
+            key = key,
+            plaintext = plaintext,
+            associatedData = context,
+            algorithm = AeadAlgorithm.Aes256Gcm,
+        )
         key.destroy()
         return RecipientEntry(
             kind = PASSWORD,
@@ -141,11 +148,14 @@ internal class Wrapping(private val crypto: Crypto, private val limits: StreamLi
             salt = ByteString(data = label, startIndex = 0, endIndex = SALT_BYTES),
             iterations = iterations.toInt(),
             length = KEK_BYTES,
+            algorithm = KdfAlgorithm.Pbkdf2Sha256,
             use = AlgorithmUse.Verify,
         )
         val key = SecretKey.of(kek)
         val box = SealedBox.decodeOrNull(entry.wrapped, AeadAlgorithm.Aes256Gcm)
-        val opened = box?.let { found -> crypto.aead.open(key = key, box = found, associatedData = context) }
+        val opened = box?.let { found ->
+            crypto.aead.open(key = key, box = found, associatedData = context, algorithm = AeadAlgorithm.Aes256Gcm)
+        }
         key.destroy()
         return opened
     }

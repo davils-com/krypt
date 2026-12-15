@@ -37,7 +37,23 @@ internal object KeyProbes {
             KeyFamily.X25519 -> agrees(crypto, privateKey, publicKey)
             KeyFamily.X448 -> agrees(crypto, privateKey, publicKey)
             KeyFamily.MlKem -> encapsulates(crypto, privateKey, publicKey)
+            KeyFamily.CompositeMlDsa -> composed(crypto, privateKey, publicKey)
+            KeyFamily.CompositeMlKem -> composed(crypto, privateKey, publicKey)
         }
+
+    private suspend fun composed(crypto: Crypto, privateKey: PrivateKey, publicKey: PublicKey): Boolean {
+        val composite = Composite.entries.first { candidate ->
+            val type = candidate.type
+            type.family == publicKey.family && type.curve == publicKey.curve && type.bits == publicKey.bits
+        }
+        val publics = CompositeKeys.publicComponentsOf(composite = composite, key = publicKey) ?: return false
+        val (postQuantum, traditional) = CompositeKeys.privateComponentsOf(composite = composite, key = privateKey)
+        val isPostQuantumMatch = matches(crypto = crypto, privateKey = postQuantum, publicKey = publics.first)
+        val isTraditionalMatch = matches(crypto = crypto, privateKey = traditional, publicKey = publics.second)
+        postQuantum.destroy()
+        traditional.destroy()
+        return isPostQuantumMatch && isTraditionalMatch
+    }
 
     private suspend fun signs(crypto: Crypto, privateKey: PrivateKey, publicKey: PublicKey): Boolean {
         val signature = crypto.signatures.sign(key = privateKey, data = PROBE)

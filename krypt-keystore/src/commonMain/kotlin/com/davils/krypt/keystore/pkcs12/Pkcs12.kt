@@ -24,6 +24,9 @@ import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.asn1.DerLimits
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.SecretText
+import com.davils.krypt.core.algorithm.DigestAlgorithm
+import com.davils.krypt.core.algorithm.KdfAlgorithm
+import com.davils.krypt.core.algorithm.MacAlgorithm
 import com.davils.krypt.keystore.Identities
 import com.davils.krypt.keystore.KeystoreFailure
 import com.davils.krypt.keystore.KeystoreLimits
@@ -251,7 +254,8 @@ public class Pkcs12(public val crypto: Crypto, public val limits: KeystoreLimits
         return SecretBytes.copyOf(value.encoded).use { encoded -> crypto.keys.decodePrivate(encoded).orRefuse() }
     }
 
-    private suspend fun localKeyId(certificate: Certificate): ByteString = crypto.digests.digest(certificate.encoded)
+    private suspend fun localKeyId(certificate: Certificate): ByteString =
+        crypto.digests.digest(certificate.encoded, DigestAlgorithm.Sha256)
 
     private suspend fun contentsOf(
         keyBags: List<ByteString>,
@@ -283,10 +287,11 @@ public class Pkcs12(public val crypto: Crypto, public val limits: KeystoreLimits
             salt = salt,
             iterations = iterations,
             length = MAC_KEY_BYTES,
+            algorithm = KdfAlgorithm.Pbkdf2Sha256,
         )
         val key = derived.use { bytes -> SecretKey.of(bytes) }
         val tag = try {
-            crypto.macs.mac(key = key, data = authenticated)
+            crypto.macs.mac(key = key, data = authenticated, algorithm = MacAlgorithm.HmacSha256)
         } finally {
             key.destroy()
         }

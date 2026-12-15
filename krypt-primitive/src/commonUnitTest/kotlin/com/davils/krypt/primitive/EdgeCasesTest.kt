@@ -282,7 +282,7 @@ class EdgeCasesTest : FunSpec({
         digester?.finish()
         digester?.let { finished -> shouldThrow<IllegalStateException> { finished.finish() } }
         digester?.let { finished -> shouldThrow<IllegalStateException> { finished.update(utf8(MESSAGE)) } }
-        digester?.let { finished -> finished.toString() shouldBe "Digester(SHA-256, finished=true)" }
+        digester?.let { finished -> finished.toString() shouldBe "Digester(SHA-384, finished=true)" }
     }
 
     test("keys of different curves do not pair and a public PEM of another label is skipped") {

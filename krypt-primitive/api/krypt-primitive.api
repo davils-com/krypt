@@ -42,7 +42,9 @@ public final class com/davils/krypt/primitive/PolicyViolationException : com/dav
 public final class com/davils/krypt/primitive/UnsupportedAlgorithmException : com/davils/krypt/primitive/CryptoException {
 	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;Ljava/lang/String;)V
 	public final fun getAlgorithmName ()Ljava/lang/String;
+	public final fun getHint ()Ljava/lang/String;
 }
 
 public final class com/davils/krypt/primitive/Verification : java/lang/Enum {
@@ -157,7 +159,10 @@ public final class com/davils/krypt/primitive/exchange/HpkeSuite {
 }
 
 public final class com/davils/krypt/primitive/exchange/HpkeSuite$Companion {
+	public final fun getMlKem1024Aes256Gcm ()Lcom/davils/krypt/primitive/exchange/HpkeSuite;
+	public final fun getMlKem1024P384Aes256Gcm ()Lcom/davils/krypt/primitive/exchange/HpkeSuite;
 	public final fun getMlKem768Aes256Gcm ()Lcom/davils/krypt/primitive/exchange/HpkeSuite;
+	public final fun getMlKem768X25519Aes256Gcm ()Lcom/davils/krypt/primitive/exchange/HpkeSuite;
 	public final fun getP384Aes256Gcm ()Lcom/davils/krypt/primitive/exchange/HpkeSuite;
 	public final fun getX25519Aes256Gcm ()Lcom/davils/krypt/primitive/exchange/HpkeSuite;
 }

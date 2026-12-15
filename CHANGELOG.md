@@ -27,6 +27,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   an audit entry or the message of a failure, and a failing logger is contained and counted.
 - **`RecordingLogger`** in `krypt-testing` keeps the records of krypt in memory, and `reveals` proves in a test that
   a secret never reached the log.
+- **Post-quantum by default, hybrid at level 5.** Every new asymmetric operation defaults to an algorithm that stays
+  secure against a quantum computer, combined with a traditional one so it holds as long as either does:
+  `MLDSA87-ECDSA-P384-SHA512` of RFC 10073 signs and `MLKEM1024-P384` of draft-ietf-lamps-pq-composite-kem
+  encapsulates. RSA, ECDSA, EdDSA, ECDH and X25519 are not broken, but harvested ciphertext and long-lived signatures
+  must not depend on that.
+- **Composite ML-DSA** by RFC 10073: `MlDsa44EcdsaP256Sha256`, `MlDsa44Ed25519Sha512`, `MlDsa65EcdsaP256Sha512`,
+  `MlDsa65EcdsaP384Sha512`, `MlDsa65Ed25519Sha512` and `MlDsa87EcdsaP384Sha512`, with their key types, their raw
+  public keys and seed-based private keys in SPKI and PKCS #8. A composite signature is valid only when both of its
+  components are; both are always verified, neither passes as a signature of its own and a truncated, extended or
+  split signature is invalid. ML-DSA signs with the label of the composite as its context string of FIPS 204, which
+  OpenSSL and Node.js take; the providers of the JDK sign ML-DSA only with an empty context, so on the JVM a
+  composite signature needs a provider that takes one, named with `provider(...)`, and is otherwise refused.
+- **Composite ML-KEM**: `MlKem1024P384` and `MlKem768X25519`, with the SHA3-256 combiner of
+  draft-ietf-lamps-pq-composite-kem and draft-ietf-hpke-pq, and the HPKE suites `MlKem1024P384Aes256Gcm` (KEM
+  `0x0051`), `MlKem768X25519Aes256Gcm` (`0x647A`) and the pure `MlKem1024Aes256Gcm`. A composite private key
+  decapsulates only together with its public key, which the combiner binds.
+- **`CryptoProfile.PostQuantum`** refuses every traditional asymmetric algorithm for anything new and still verifies
+  what exists.
+- **`CryptoPolicy.defaults`**, configured in `defaults { }` of the policy DSL: the signature, the KEM, the AEAD, the
+  key wrap, the digest, the MAC, the KDF and the password KDF that krypt picks when the caller names none. The
+  policy refuses to build when a default is not permitted for anything new.
+- **`UnsupportedAlgorithmException.hint`** says why an algorithm is missing and what helps, such as a provider that
+  takes an ML-DSA context. krypt never falls back to another algorithm on its own.
 
 ### Changed
 
@@ -39,6 +62,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The Wasm tests run on Node.js 24.22.1**, the default of Kotlin 2.5.0.
 - **The SHA-3 digests, ChaCha20-Poly1305, Ed448 and X448** run on the JVM and on Kotlin/Native, not on WebAssembly;
   ML-DSA and ML-KEM on the JVM and on Kotlin/Native with OpenSSL 3.5 or newer.
+- **Breaking: the defaults follow the policy.** `Modern`, `PostQuantum` and `Fips` default to SHA-384, HMAC-SHA-384,
+  HKDF-SHA-384 and PBKDF2-SHA-512 instead of the SHA-256 family, to AES-256-GCM and AES-256-KW, to composite
+  ML-DSA-87 with ECDSA over P-384 and to composite ML-KEM-1024 with ECDH over P-384; `Cnsa2` to pure ML-DSA-87 and
+  ML-KEM-1024, and accepts the composites only for verification; `Compatible` keeps the SHA-256 family, Ed25519 and
+  DHKEM over X25519. A call that names no algorithm, such as `digests.digest(data)` or `passwords.hash(password)`,
+  therefore produces another result than in 1.x; every format of krypt names its algorithms and reads what 1.x
+  wrote. A policy that forbids one of its defaults must name another in `defaults { }`.
+- **Under Node.js ML-DSA, ML-KEM, the composites and SHA3-256 run** on the experimental WebCrypto of Node.js after a
+  probe at runtime. A browser offers none of them, so there krypt refuses them with `UnsupportedAlgorithmException`
+  and never falls back to a traditional algorithm; `Compatible` keeps traditional defaults for browsers.
+- **A composite private key is checked component by component** when it is decoded or paired, so the JVM checks a
+  composite ML-DSA key even where it cannot sign with it.
 
 ## 1.2.1 - 2026-12-03
 

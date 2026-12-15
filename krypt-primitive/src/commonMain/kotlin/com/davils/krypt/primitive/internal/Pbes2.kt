@@ -85,6 +85,7 @@ internal object Pbes2 {
             salt = salt,
             iterations = iterations,
             length = AES_256_BYTES,
+            algorithm = KdfAlgorithm.Pbkdf2Sha256,
         )
         val encrypted = key.use { secret ->
             plaintext.reveal { bytes ->

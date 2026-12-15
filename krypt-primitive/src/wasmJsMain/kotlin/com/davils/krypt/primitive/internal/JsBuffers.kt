@@ -47,3 +47,9 @@ internal external fun publicOf(pair: JsAny): JsAny
 
 @JsFun("(pair) => pair.privateKey")
 internal external fun privateOf(pair: JsAny): JsAny
+
+@JsFun("(result) => result.sharedKey")
+internal external fun sharedKeyOf(result: JsAny): JsAny
+
+@JsFun("(result) => result.ciphertext")
+internal external fun ciphertextOf(result: JsAny): JsAny

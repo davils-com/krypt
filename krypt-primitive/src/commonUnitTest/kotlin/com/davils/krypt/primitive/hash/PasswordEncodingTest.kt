@@ -24,6 +24,7 @@ import com.davils.krypt.core.LegacyCryptography
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.SecretText
 import com.davils.krypt.core.algorithm.DigestAlgorithm
+import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.environment
 import com.davils.krypt.core.policy.cryptoPolicy
@@ -58,6 +59,7 @@ private suspend fun derived(text: String): SecretBytes = fastCrypto.derivations.
     salt = hex(SALT),
     iterations = ITERATIONS,
     length = LENGTH,
+    algorithm = KdfAlgorithm.Pbkdf2Sha256,
 )
 
 class PasswordEncodingTest : FunSpec({

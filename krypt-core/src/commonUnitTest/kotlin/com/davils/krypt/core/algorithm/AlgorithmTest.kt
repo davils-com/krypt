@@ -58,7 +58,8 @@ class AlgorithmTest : FunSpec({
 
     test("every key type names its family, size and curve") {
         KeyType.entries.forEach { type ->
-            (type.curve != null) shouldBe (type.family == KeyFamily.Ec)
+            val isComposite = type.family == KeyFamily.CompositeMlDsa || type.family == KeyFamily.CompositeMlKem
+            (type.family == KeyFamily.Ec).takeIf { !isComposite }?.let { isEc -> (type.curve != null) shouldBe isEc }
             (type.bits > 0) shouldBe true
         }
         KeyType.Rsa2048.bits shouldBe RSA_BITS

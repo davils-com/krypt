@@ -36,8 +36,6 @@ import com.davils.krypt.primitive.key.KeyPair
 import com.davils.krypt.primitive.key.PrivateKey
 import com.davils.krypt.primitive.key.PublicKey
 import com.davils.krypt.primitive.key.SecretKey
-import java.security.GeneralSecurityException
-import java.security.ProviderException
 import java.security.SecureRandom
 import java.security.spec.AlgorithmParameterSpec
 import java.security.spec.ECGenParameterSpec
@@ -51,15 +49,22 @@ import javax.crypto.spec.SecretKeySpec
 private const val BYTE_BITS: Int = 8
 private const val AES: String = "AES"
 
-internal class JcaBackend(environment: Environment) : Backend {
-    private val jca = JcaInstances(environment.provider)
-    private val random: SecureRandom = randomOf(environment)
-
+internal class JcaBackend private constructor(
+    environment: Environment,
+    private val jca: JcaInstances,
+    private val random: SecureRandom,
+) : Backend, ContextEngine by JcaContextEngine(jca = jca, random = random) {
     override val name: String = "JCA"
 
     override val platform: String = platformOf(environment)
 
     override val hasIncrementalDigest: Boolean = true
+
+    constructor(environment: Environment) : this(
+        environment = environment,
+        jca = JcaInstances(environment.provider),
+        random = randomOf(environment),
+    )
 
     override suspend fun supports(algorithm: Algorithm): Boolean = jca.probe(algorithm)
 
@@ -275,23 +280,9 @@ internal class JcaBackend(environment: Environment) : Backend {
         val provider = environment.provider ?: return "Java ${Runtime.version()}"
         return "${provider.name} ${provider.versionStr}"
     }
+}
 
-    private fun randomOf(environment: Environment): SecureRandom {
-        val isPlatform = environment.random === RandomSource.Secure
-        return SecureRandom().takeIf { isPlatform } ?: RandomSourceAdapter(environment.random)
-    }
-
-    private inline fun <R> refusing(block: () -> R): R? = try {
-        block()
-    } catch (_: GeneralSecurityException) {
-        null
-    } catch (_: IllegalArgumentException) {
-        null
-    } catch (_: IllegalStateException) {
-        null
-    } catch (_: ProviderException) {
-        null
-    } catch (_: ArithmeticException) {
-        null
-    }
+private fun randomOf(environment: Environment): SecureRandom {
+    val isPlatform = environment.random === RandomSource.Secure
+    return SecureRandom().takeIf { isPlatform } ?: RandomSourceAdapter(environment.random)
 }

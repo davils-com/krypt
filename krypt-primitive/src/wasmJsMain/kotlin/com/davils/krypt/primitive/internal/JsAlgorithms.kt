@@ -50,3 +50,6 @@ internal external fun hmacImport(hash: String, bits: Int): JsAny
 
 @JsFun("(name, bits, hash) => ({ name, modulusLength: bits, publicExponent: new Uint8Array([1, 0, 1]), hash })")
 internal external fun rsaGeneration(name: String, bits: Int, hash: String): JsAny
+
+@JsFun("(name, context) => ({ name: name, context: context })")
+internal external fun contextParameters(name: String, context: JsAny): JsAny

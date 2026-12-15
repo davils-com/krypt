@@ -51,14 +51,17 @@ internal object WebCryptoProbes {
         is KemAlgorithm -> kem(algorithm)
     }
 
-    private suspend fun kem(algorithm: KemAlgorithm): Boolean = algorithm.family != KeyFamily.MlKem &&
-        agreement(
-            algorithm.family,
-            needsProbe = algorithm.family == KeyFamily.X25519,
-        )
+    private suspend fun kem(algorithm: KemAlgorithm): Boolean {
+        val mlKem = KeyType.entries.firstOrNull { type ->
+            type.family == KeyFamily.MlKem && type.name == algorithm.name
+        }
+        if (mlKem != null) return supports(mlKem)
+        val isDhkem = algorithm.family == KeyFamily.Ec || algorithm.family == KeyFamily.X25519
+        return isDhkem && agreement(algorithm.family, needsProbe = algorithm.family == KeyFamily.X25519)
+    }
 
     suspend fun supports(type: KeyType): Boolean {
-        val (name, keyUsages) = WebCryptoNames.generation(type.family) ?: return false
+        val (name, keyUsages) = WebCryptoNames.generation(type) ?: return false
         val algorithm = WebCryptoParameters.generation(type, name)
         return attempt { generateKey(algorithm, usages(keyUsages)).settled() } != null
     }
@@ -97,18 +100,18 @@ internal object WebCryptoProbes {
     private suspend fun signature(algorithm: SignatureAlgorithm): Boolean {
         val hasDigest = algorithm.digest?.let { digest -> WebCryptoNames.digest(digest) != null } ?: true
         val isNamed = WebCryptoNames.signatureKey(algorithm) != null
-        val type = KeyType.entries.first { candidate -> candidate.family == algorithm.family }
-        return isNamed && hasDigest && (type.family != KeyFamily.Ed448 || supports(type))
+        val type = KeyType.entries.first { candidate -> isKeyOf(candidate, algorithm) }
+        val needsProbe = type.family == KeyFamily.Ed448 || type.family == KeyFamily.MlDsa
+        return isNamed && hasDigest && (!needsProbe || supports(type))
+    }
+
+    private fun isKeyOf(type: KeyType, algorithm: SignatureAlgorithm): Boolean {
+        val isLevel = type.family != KeyFamily.MlDsa || "ML-DSA-${type.bits}" == algorithm.algorithmName
+        return type.family == algorithm.family && isLevel
     }
 
     private suspend fun agreement(family: KeyFamily, needsProbe: Boolean): Boolean {
         val type = KeyType.entries.first { candidate -> candidate.family == family }
         return !needsProbe || supports(type)
-    }
-
-    private inline fun <R> attempt(block: () -> R): R? = try {
-        block()
-    } catch (_: WebCryptoRejection) {
-        null
     }
 }

@@ -38,6 +38,7 @@ import com.davils.krypt.cms.fixture.value
 import com.davils.krypt.cms.fixture.verified
 import com.davils.krypt.cms.fixture.with
 import com.davils.krypt.cms.internal.CmsOids
+import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.core.algorithm.EllipticCurve
 import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.environment
@@ -157,7 +158,7 @@ class SignedEdgeTest : FunSpec({
         val base = SignedBase.create()
         val identity = base.identity
         val certificate = identity.certificate
-        val hash = crypto.digests.digest(certificate.encoded)
+        val hash = crypto.digests.digest(certificate.encoded, DigestAlgorithm.Sha256)
 
         fun ess(vararg names: ByteString, withSerial: Boolean = true) = Attribute(
             CmsOids.SIGNING_CERTIFICATE_V2,

@@ -23,6 +23,8 @@ import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.asn1.ObjectIdentifier
 import com.davils.krypt.core.SecretBytes
+import com.davils.krypt.core.algorithm.KdfAlgorithm
+import com.davils.krypt.core.algorithm.MacAlgorithm
 import com.davils.krypt.keystore.KeystoreFailure
 import com.davils.krypt.keystore.KeystoreLimits
 import com.davils.krypt.keystore.fixture.ITERATIONS
@@ -76,9 +78,10 @@ private suspend fun protected(contents: List<ByteString>): ByteString {
         salt = salt,
         iterations = ITERATIONS,
         length = KEY_BYTES,
+        algorithm = KdfAlgorithm.Pbkdf2Sha256,
     )
     val key = derived.use { bytes -> SecretKey.of(bytes) }
-    val tag = crypto.macs.mac(key = key, data = authenticated)
+    val tag = crypto.macs.mac(key = key, data = authenticated, algorithm = MacAlgorithm.HmacSha256)
     return Pkcs12Writer.pfx(authenticated = authenticated, salt = salt, iterations = ITERATIONS, tag = tag)
 }
 

@@ -18,7 +18,6 @@ package com.davils.krypt.primitive.exchange
 
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.algorithm.KemAlgorithm
-import com.davils.krypt.core.algorithm.KeyFamily
 import com.davils.krypt.core.policy.AlgorithmUse
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.primitive.internal.Dhkem
@@ -26,8 +25,6 @@ import com.davils.krypt.primitive.internal.requireSupported
 import com.davils.krypt.primitive.key.PrivateKey
 import com.davils.krypt.primitive.key.PublicKey
 import kotlinx.io.bytestring.ByteString
-
-private const val ML_KEM_1024_BITS: Int = 1_024
 
 /**
  * Key encapsulation: the DHKEMs of RFC 9180 over X25519 and the NIST curves, and ML-KEM of FIPS 203 on the JVM.
@@ -63,9 +60,9 @@ public class Kems internal constructor(private val crypto: Crypto) {
         ) { "${algorithm.algorithmName} does not encapsulate to a ${recipient.family} key" }
         crypto.permit(algorithm, AlgorithmUse.Protect)
         crypto.requireSupported(algorithm)
-        return when (algorithm.family == KeyFamily.MlKem) {
-            true -> mlKemEncapsulate(algorithm, recipient)
-            false -> Dhkem(crypto, algorithm).encapsulate(recipient = recipient, sender = null)
+        return when (Dhkem.isDhkem(algorithm)) {
+            true -> Dhkem(crypto, algorithm).encapsulate(recipient = recipient, sender = null)
+            false -> mlKemEncapsulate(algorithm, recipient)
         }
     }
 
@@ -92,13 +89,13 @@ public class Kems internal constructor(private val crypto: Crypto) {
         ) { "${algorithm.algorithmName} does not decapsulate with a ${recipient.family} key" }
         crypto.permit(algorithm, AlgorithmUse.Verify)
         crypto.requireSupported(algorithm)
-        return when (algorithm.family == KeyFamily.MlKem) {
-            true -> mlKemDecapsulate(algorithm = algorithm, recipient = recipient, encapsulated = encapsulated)
-
-            false -> Dhkem(
+        return when (Dhkem.isDhkem(algorithm)) {
+            true -> Dhkem(
                 crypto,
                 algorithm,
             ).decapsulate(recipient = recipient, encapsulated = encapsulated, sender = null)
+
+            false -> mlKemDecapsulate(algorithm = algorithm, recipient = recipient, encapsulated = encapsulated)
         }
     }
 
@@ -110,19 +107,8 @@ public class Kems internal constructor(private val crypto: Crypto) {
      * @throws IllegalArgumentException if keys of its family do not encapsulate.
      * @since 1.0.0
      */
-    public fun defaultFor(recipient: PublicKey): KemAlgorithm {
-        val isLarge = recipient.bits == ML_KEM_1024_BITS
-        val candidates = KemAlgorithm.entries.filter { kem -> kem.family == recipient.family }
-        val chosen = candidates.firstOrNull { kem -> isDhkemFor(kem, recipient) }
-            ?: candidates.firstOrNull { kem ->
-                kem.family == KeyFamily.MlKem &&
-                    kem == KemAlgorithm.MlKem1024 == isLarge
-            }
-        return requireNotNull(chosen) { "A ${recipient.family} key does not receive an encapsulation" }
-    }
-
-    private fun isDhkemFor(kem: KemAlgorithm, recipient: PublicKey): Boolean =
-        kem.family != KeyFamily.MlKem && Dhkem.curveOf(kem) == recipient.curve
+    public fun defaultFor(recipient: PublicKey): KemAlgorithm =
+        Dhkem.kemFor(family = recipient.family, curve = recipient.curve, bits = recipient.bits)
 
     private suspend fun mlKemDecapsulate(
         algorithm: KemAlgorithm,

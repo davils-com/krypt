@@ -22,7 +22,6 @@ import com.davils.krypt.asn1.BitString
 import com.davils.krypt.asn1.Der
 import com.davils.krypt.core.ConstantTime
 import com.davils.krypt.core.algorithm.Algorithm
-import com.davils.krypt.core.algorithm.KemAlgorithm
 import com.davils.krypt.core.algorithm.KeyAgreementAlgorithm
 import com.davils.krypt.core.algorithm.KeyFamily
 import com.davils.krypt.primitive.Crypto
@@ -37,7 +36,6 @@ private const val X25519_BASE: Int = 9
 private const val X448_BASE: Int = 5
 private const val X25519_BYTES: Int = 32
 private const val X448_BYTES: Int = 56
-private const val ML_KEM_1024_BITS: Int = 1_024
 
 internal object KeyConsistency {
     private val PROBE: ByteString = "krypt key consistency probe".encodeToByteString()
@@ -51,6 +49,44 @@ internal object KeyConsistency {
         KeyFamily.Ec -> signing(crypto = crypto, key = key)
         KeyFamily.MlDsa -> signing(crypto = crypto, key = key)
         KeyFamily.MlKem -> encapsulating(crypto = crypto, key = key)
+        KeyFamily.CompositeMlDsa -> composite(crypto = crypto, key = key)
+        KeyFamily.CompositeMlKem -> composite(crypto = crypto, key = key)
+    }
+
+    private suspend fun composite(crypto: Crypto, key: PrivateKey): Outcome<PrivateKey, KeyFailure> {
+        val claim = key.publicKey ?: return Outcome.Success(key)
+        val composite = Composite.entries.first { candidate ->
+            val type = candidate.type
+            type.family == key.family && type.curve == key.curve && type.bits == key.bits
+        }
+        val claims = CompositeKeys.publicComponentsOf(composite = composite, key = claim)
+        val components = claims?.let { found ->
+            componentsChecked(crypto = crypto, composite = composite, key = key, claims = found)
+        }
+        return compositeVerdict(key = key, components = components)
+    }
+
+    private suspend fun componentsChecked(
+        crypto: Crypto,
+        composite: Composite,
+        key: PrivateKey,
+        claims: Pair<PublicKey, PublicKey>,
+    ): List<PrivateKey?> {
+        val (postQuantum, traditional) = CompositeKeys.privateComponentsOf(composite = composite, key = key)
+        val claimed = listOf(
+            replaced(key = postQuantum, publicKey = claims.first),
+            replaced(key = traditional, publicKey = claims.second),
+        )
+        val checkedKeys = claimed.map { component -> checked(crypto = crypto, key = component).getOrNull() }
+        (claimed + checkedKeys).forEach { component -> component?.destroy() }
+        return checkedKeys
+    }
+
+    private fun compositeVerdict(key: PrivateKey, components: List<PrivateKey?>?): Outcome<PrivateKey, KeyFailure> {
+        val isBroken = components == null || components.any { component -> component == null }
+        val isChecked = components.orEmpty().all { component -> component?.publicKey != null }
+        if (isBroken) return Outcome.Failure(KeyFailure.Malformed)
+        return Outcome.Success(key).takeIf { isChecked } ?: unchecked(key)
     }
 
     private suspend fun derived(
@@ -83,7 +119,7 @@ internal object KeyConsistency {
 
     private suspend fun encapsulating(crypto: Crypto, key: PrivateKey): Outcome<PrivateKey, KeyFailure> {
         val claim = key.publicKey ?: return Outcome.Success(key)
-        val algorithm = KemAlgorithm.MlKem1024.takeIf { key.bits == ML_KEM_1024_BITS } ?: KemAlgorithm.MlKem768
+        val algorithm = Dhkem.kemFor(family = key.family, curve = key.curve, bits = key.bits)
         val isConsistent = probed(crypto = crypto, algorithm = algorithm) {
             val (secret, encapsulated) = crypto.backend.encapsulate(algorithm = algorithm, publicKey = claim)
             val opened = crypto.backend.decapsulate(

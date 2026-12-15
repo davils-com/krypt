@@ -20,6 +20,7 @@ import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.SecretText
 import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.core.algorithm.MacAlgorithm
+import com.davils.krypt.core.policy.AlgorithmDefaults
 import com.davils.krypt.core.policy.AlgorithmUse
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.primitive.PolicyViolationException
@@ -39,6 +40,9 @@ private const val MINIMUM_SALT: Int = 16
  * @since 1.0.0
  */
 public class KeyDerivations internal constructor(private val crypto: Crypto) {
+    private val defaults: AlgorithmDefaults
+        get() = crypto.defaults
+
     /**
      * Derives [length] bytes from [inputKey] with HKDF: extract with [salt], then expand with [info].
      *
@@ -46,7 +50,7 @@ public class KeyDerivations internal constructor(private val crypto: Crypto) {
      * @param salt the salt; empty means a string of zeros, as RFC 5869 defines.
      * @param info the context that separates derived keys.
      * @param length the number of bytes, from 1 to 255 times the digest length.
-     * @param algorithm the HKDF; [KdfAlgorithm.HkdfSha256] by default.
+     * @param algorithm the HKDF; [AlgorithmDefaults.kdf] by default, from the defaults of the crypto policy.
      * @return the derived key.
      * @throws IllegalArgumentException if [algorithm] is not an HKDF or [length] is out of range.
      * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids [algorithm].
@@ -57,7 +61,7 @@ public class KeyDerivations internal constructor(private val crypto: Crypto) {
         salt: ByteString,
         info: ByteString,
         length: Int,
-        algorithm: KdfAlgorithm = KdfAlgorithm.HkdfSha256,
+        algorithm: KdfAlgorithm = defaults.kdf,
     ): SecretBytes = extract(salt = salt, inputKey = inputKey, algorithm = algorithm).use { prk ->
         expand(pseudorandomKey = prk, info = info, length = length, algorithm = algorithm)
     }
@@ -68,7 +72,7 @@ public class KeyDerivations internal constructor(private val crypto: Crypto) {
      * @param salt the salt; empty means a string of zeros as long as the digest. A salt shorter than the digest is
      *   padded with zeros to its length, which leaves HMAC unchanged.
      * @param inputKey the input keying material.
-     * @param algorithm the HKDF; [KdfAlgorithm.HkdfSha256] by default.
+     * @param algorithm the HKDF; [AlgorithmDefaults.kdf] by default, from the defaults of the crypto policy.
      * @return the pseudorandom key.
      * @throws IllegalArgumentException if [algorithm] is not an HKDF.
      * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids [algorithm].
@@ -77,7 +81,7 @@ public class KeyDerivations internal constructor(private val crypto: Crypto) {
     public suspend fun extract(
         salt: ByteString,
         inputKey: SecretBytes,
-        algorithm: KdfAlgorithm = KdfAlgorithm.HkdfSha256,
+        algorithm: KdfAlgorithm = defaults.kdf,
     ): SecretBytes {
         val mac = hkdfMac(algorithm)
         val saltBytes = salt.toByteArray().copyOf(maxOf(a = salt.size, b = algorithm.digest.outputBytes))
@@ -93,7 +97,7 @@ public class KeyDerivations internal constructor(private val crypto: Crypto) {
      * @param pseudorandomKey the pseudorandom key from [extract], at least as long as the digest.
      * @param info the context that separates derived keys.
      * @param length the number of bytes, from 1 to 255 times the digest length.
-     * @param algorithm the HKDF; [KdfAlgorithm.HkdfSha256] by default.
+     * @param algorithm the HKDF; [AlgorithmDefaults.kdf] by default, from the defaults of the crypto policy.
      * @return the derived key.
      * @throws IllegalArgumentException if [algorithm] is not an HKDF, [length] is out of range or the key is too short.
      * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids [algorithm].
@@ -103,7 +107,7 @@ public class KeyDerivations internal constructor(private val crypto: Crypto) {
         pseudorandomKey: SecretBytes,
         info: ByteString,
         length: Int,
-        algorithm: KdfAlgorithm = KdfAlgorithm.HkdfSha256,
+        algorithm: KdfAlgorithm = defaults.kdf,
     ): SecretBytes {
         val mac = hkdfMac(algorithm)
         val hashLength = algorithm.digest.outputBytes
@@ -138,7 +142,7 @@ public class KeyDerivations internal constructor(private val crypto: Crypto) {
      * @param salt the salt, at least 16 random bytes.
      * @param iterations the iteration count, within the bounds of the policy for [use].
      * @param length the number of bytes, from 16 to 1,024.
-     * @param algorithm the PBKDF2; [KdfAlgorithm.Pbkdf2Sha256] by default.
+     * @param algorithm the PBKDF2; [AlgorithmDefaults.passwordKdf] by default, from the defaults of the crypto policy.
      * @param use [AlgorithmUse.Protect] for a new derivation, [AlgorithmUse.Verify] to repeat a stored one.
      * @return the derived key.
      * @throws IllegalArgumentException if [algorithm] is not a PBKDF2, the salt is too short, [length] is out of
@@ -151,7 +155,7 @@ public class KeyDerivations internal constructor(private val crypto: Crypto) {
         salt: ByteString,
         iterations: Int,
         length: Int,
-        algorithm: KdfAlgorithm = KdfAlgorithm.Pbkdf2Sha256,
+        algorithm: KdfAlgorithm = defaults.passwordKdf,
         use: AlgorithmUse = AlgorithmUse.Protect,
     ): SecretBytes {
         require(algorithm.isPasswordBased) { "${algorithm.algorithmName} is not a password derivation" }
