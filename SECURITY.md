@@ -17,14 +17,16 @@ Report it privately through GitHub's
 [private vulnerability reporting](https://github.com/davils-com/krypt/security/advisories/new),
 or by email to development@davils.com.
 
-Please include the affected krypt version, module and target (JVM or Wasm), the provider on the JVM, a description of
+Please include the affected krypt version, module and target (JVM, Wasm or Kotlin/Native), the provider on the JVM, the version of
+`libcrypto` on Kotlin/Native, a description of
 the impact, the steps to reproduce it, ideally as a Kotlin test, and any mitigation you are aware of. We acknowledge a
 report within three working days and agree on a disclosure date with you.
 
 ## Threat Model
 
 krypt is a library: it runs in the process and with the privileges of the application that uses it, and it trusts the
-platform below it, the JDK with its providers on the JVM and the WebCrypto of the JavaScript host on Wasm. It assumes
+platform below it, the JDK with its providers on the JVM, the WebCrypto of the JavaScript host on Wasm and the
+`libcrypto` of OpenSSL 3 the process loads on Kotlin/Native. It assumes
 that an attacker controls:
 
 - every **encoded value** krypt reads: public and private keys in DER, PEM, JWK and COSE_Key form, encrypted private
@@ -55,7 +57,12 @@ code of the application that runs contained, and text from callers that is escap
 - **The policy.** `Modern` is the default. A weaker policy, an opt-in to `@LegacyCryptography`, an opt-in such as
   `isUnauthenticatedCbcAllowed` of CMS or `isPasswordAllowed` of JOSE, or a raised limit is the application's choice.
 - **The provider.** On the JVM, the provider decides how constant-time and how certified the primitives are. A FIPS
-  deployment hands in a validated provider and uses the `Fips` policy, which refuses to run without one.
+  deployment hands in a validated provider and uses the `Fips` policy, which refuses to run without one. On
+  Kotlin/Native, the `libcrypto` the process loads decides it; krypt refuses one older than 3.0, keeps the OpenSSL
+  DRBG for the randomness of key generation and signing, and refuses the `Fips` policy there.
+- **The logger.** krypt writes algorithm names, key ids, actions and the types of failures to the logger of its
+  environment, never key material, plaintext, passwords or the message of a failure. Who may read the log is the
+  application's choice.
 - **Where secrets go.** krypt hands out key material only through `SecretBytes`, which the application should `use`
   and `destroy`. A secret the application copies into a `String` or an array of its own is outside krypt's control.
 - **The interfaces it implements.** krypt opens no file and no socket: the audit sink, the material sources and
@@ -73,8 +80,11 @@ code of the application that runs contained, and text from callers that is escap
 
 ## Guarantees
 
-- No krypt module opens a file, a socket or a process, starts a thread or a timer, or writes a log.
-- Every computation on a secret runs in JCA or WebCrypto; krypt implements only encodings and protocols on top.
+- No krypt module opens a file, a socket or a process, or starts a thread or a timer; it writes a log only to the
+  logger of its environment.
+- Every computation on a secret runs in JCA, WebCrypto or OpenSSL; krypt implements only encodings and protocols on
+  top. On Kotlin/Native it wipes every buffer of a secret with `OPENSSL_cleanse` and never passes the message of an
+  OpenSSL error on.
 - Every decoder refuses non-canonical DER, PEM, hex, Base64, JSON and CBOR and enforces its limits before it
   allocates or derives. The documented exceptions read some SET OF elements in any order: the bag attributes of
   PKCS #12 and the certificate, revocation list, signer, recipient and unsigned attribute sets of CMS, as the JDK and
@@ -88,7 +98,8 @@ code of the application that runs contained, and text from callers that is escap
 - The work a single input can cause is bounded: one password derivation per password and container or message, a
   budget of iterations per PKCS #12 file, a budget of attempts and intermediates for path building, a node limit for
   the policy tree and a bound on calls to a key management service.
-- Every message, event, meter and `toString` shows algorithm names, sizes and escaped names, never key material.
+- Every message, event, meter, log record and `toString` shows algorithm names, sizes and escaped names, never key
+  material.
 - Under the Java module system, the values krypt validates cannot be constructed around their validation: their
   constructors take types of packages that no `module-info.java` of krypt exports.
 

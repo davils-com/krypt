@@ -1,10 +1,11 @@
 # krypt
 
-krypt is the cryptography and security library of Davils for Kotlin on the JVM and on WebAssembly (`wasmJs`): secrets
-that wipe themselves, a crypto policy with profiles for modern, compatible, CNSA 2.0 and FIPS use, and every modern
-primitive over JCA on the JVM and WebCrypto in the browser and in Node.js. It never touches the file system or the
-network, reports through events on [konfetti](https://github.com/davils-com/konfetti) topics, meters in
-[kollect](https://github.com/davils-com/kollect) and an audit sink of the application, and is built on
+krypt is the cryptography and security library of Davils for Kotlin on the JVM, on WebAssembly (`wasmJs`) and on
+Kotlin/Native: secrets that wipe themselves, a crypto policy with profiles for modern, compatible, CNSA 2.0 and FIPS
+use, and every modern primitive over JCA on the JVM, WebCrypto in the browser and in Node.js, and OpenSSL 3 on
+Kotlin/Native. It never touches the file system or the network, reports through events on
+[konfetti](https://github.com/davils-com/konfetti) topics, meters in [kollect](https://github.com/davils-com/kollect),
+a logger of [kore-kheck](https://github.com/davils-com/kore) and an audit sink of the application, and is built on
 [Kore](https://github.com/davils-com/kore) for use in enterprise and critical infrastructure. It is published under the
 [Apache License 2.0](LICENSE).
 
@@ -30,10 +31,16 @@ network, reports through events on [konfetti](https://github.com/davils-com/konf
 | `krypt-testing` | `com.davils:krypt-testing` | Deterministic and replayed randomness, audit logs, test environments and an in-memory ACME server |
 | `krypt-bom` | `com.davils:krypt-bom` | The bill of materials of every module |
 
-krypt is a Kotlin Multiplatform library for `jvm` and `wasmJs`, written for Kotlin 2.4 or newer. On the JVM it
-requires JDK 25 and uses its providers, or one the application chooses, such as a FIPS provider or PKCS #11 for an
-HSM; krypt itself depends on no cryptography library. Every module is a named Java module, such as
-`com.davils.krypt.primitive`. On Wasm it is tested under Node.js.
+krypt is a Kotlin Multiplatform library for `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`, written for
+Kotlin 2.5 or newer; `krypt-tls` is for the JVM only. On the JVM it requires JDK 25 and uses its providers, or one the
+application chooses, such as a FIPS provider or PKCS #11 for an HSM; krypt itself depends on no cryptography library.
+Every module is a named Java module, such as `com.davils.krypt.primitive`. On Wasm it is tested under Node.js.
+
+On Kotlin/Native, `krypt-primitive` runs on `libcrypto` of OpenSSL 3, linked dynamically: the system's on Linux,
+that of Homebrew (`openssl@3`) on macOS and that of MSYS2 (`mingw-w64-x86_64-openssl`) on Windows. It refuses a
+`libcrypto` older than 3.0, and ML-DSA and ML-KEM need OpenSSL 3.5 or newer; an algorithm the library cannot run is
+refused with `UnsupportedAlgorithmException`, never replaced by a weaker one. The headers it binds are those of OpenSSL
+3.5, vendored and pinned by their digests.
 
 ## Installation
 
@@ -55,7 +62,7 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:krypt-bom:1.2.1"))
+    implementation(platform("com.davils:krypt-bom:2.0.0"))
     implementation("com.davils:krypt-primitive")
     testImplementation("com.davils:krypt-testing")
 }
@@ -134,6 +141,11 @@ Every operation asks the policy first and throws `PolicyViolationException` for 
 depends on the data, such as a wrong tag, a wrong password or a malformed key, is a value: `null`, a `Verification` or
 an `Outcome` with a sealed failure, never an exception with details an attacker could use.
 
+`environment { logger = engine.logger("krypt") }` hands krypt a logger of kore-kheck; it writes the backend it runs
+on, the algorithms the platform lacks, refusals of the policy, the rotation of key sets, the reload of TLS material
+and the failures and retries of the transports of the application, never a key, a plaintext, a password or the
+message of a failure. Without it krypt writes nothing.
+
 ## Security
 
 krypt assumes that every key, ciphertext, signature, PEM text and password it reads may come from an attacker. Every
@@ -148,7 +160,7 @@ vulnerability.
 ./gradlew check
 ```
 
-It needs JDK 25 and network access. [AGENTS.md](AGENTS.md) holds the rules every change follows and
+It needs JDK 25, network access and, for the native tests of the host, the `libcrypto` of OpenSSL 3. [AGENTS.md](AGENTS.md) holds the rules every change follows and
 [CONTRIBUTING.md](CONTRIBUTING.md) how a change gets in.
 
 ## License

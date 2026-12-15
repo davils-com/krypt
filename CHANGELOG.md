@@ -5,6 +5,41 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.0 - 2026-12-15
+
+### Added
+
+- **Kotlin/Native.** Every multiplatform module is published for `linuxX64`, `macosArm64` and `mingwX64` besides
+  `jvm` and `wasmJs`; `krypt-tls` stays on the JVM. On native, `krypt-primitive` runs on the EVP API of OpenSSL 3:
+  `libcrypto` is linked dynamically and the headers of OpenSSL 3.5.10 (LTS) are vendored, pinned by their digests and
+  checked before every build. A `libcrypto` older than 3.0 is refused with a `CryptoException`. Every algorithm is
+  probed by fetching it, so `Capabilities` reports what the loaded library runs; ML-DSA and ML-KEM need OpenSSL 3.5,
+  and an algorithm the library lacks is refused with `UnsupportedAlgorithmException`, never replaced by a weaker
+  one. Buffers of secrets are wiped with `OPENSSL_cleanse`; an OpenSSL error becomes a `CryptoException` that names
+  the operation, never the input, and leaves the error queue empty. Known-answer tests, a cross-backend test that
+  verifies signatures made by OpenSSL on every platform and tests of the error and free paths cover it.
+- **Logging through kore-kheck.** `environment { logger = ... }` takes a `Logger`, `Logger.None` by default, and every
+  component writes to a child of it: `primitive` reports the backend and the version of its platform, every
+  algorithm the platform lacks and every refusal of the policy; `events` writes every event, such as the rotation of
+  a key set and the reload of TLS material; `audit` writes the entries the sink could not record; `acme` writes the
+  repeated attempts and failures of the transport, `ocsp` failing or unusable response sources and `resilience` the
+  instances of kontinuity. A record never holds key material, plaintext, a password, the subject or attributes of
+  an audit entry or the message of a failure, and a failing logger is contained and counted.
+- **`RecordingLogger`** in `krypt-testing` keeps the records of krypt in memory, and `reveals` proves in a test that
+  a secret never reached the log.
+
+### Changed
+
+- **Breaking: built with Kotlin 2.5.0 on Kore 3.4.1, konfetti 2.1.1, kollect 3.0.0, kontinuity 3.0.0 and Konnect
+  2.0.0**, the new majors of the Davils libraries, with Kreate 5.10.1 and Gradle 9.9.4. An application moves to these
+  majors together with krypt.
+- **Breaking: `EventSink` takes a third parameter**, `describe`, which writes the fields of an event to its log
+  record. It is `@DavilsInternal`, so only the modules of krypt use it.
+- **Sealed results are read with an exhaustive `when`** instead of a cast throughout; the behaviour is unchanged.
+- **The Wasm tests run on Node.js 24.22.1**, the default of Kotlin 2.5.0.
+- **The SHA-3 digests, ChaCha20-Poly1305, Ed448 and X448** run on the JVM and on Kotlin/Native, not on WebAssembly;
+  ML-DSA and ML-KEM on the JVM and on Kotlin/Native with OpenSSL 3.5 or newer.
+
 ## 1.2.1 - 2026-12-03
 
 ### Changed
