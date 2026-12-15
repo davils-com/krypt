@@ -32,7 +32,9 @@ private const val ROOT: String = "krypt"
  * `krypt.primitive`. The logger is safe to share between coroutines and threads.
  *
  * @constructor Starts an empty logger with the root name `krypt` that records [threshold] and above.
+ * @property name the name of this logger: `krypt`, or the name of a child below it.
  * @param threshold the lowest level recorded; [LogLevel.Trace] by default.
+ * @param journal the records, shared by this logger and every child it creates.
  * @since 2.0.0
  */
 public class RecordingLogger private constructor(
@@ -40,18 +42,18 @@ public class RecordingLogger private constructor(
     private val threshold: LogLevel,
     private val journal: MutableStateFlow<List<LoggedRecord>>,
 ) : Logger {
-    public constructor(threshold: LogLevel = LogLevel.Trace) : this(
-        name = LoggerName(ROOT),
-        threshold = threshold,
-        journal = MutableStateFlow(emptyList()),
-    )
-
     /**
      * Every record of this logger and of its children so far, oldest first.
      *
      * @since 2.0.0
      */
     public val records: List<LoggedRecord> get() = journal.value
+
+    public constructor(threshold: LogLevel = LogLevel.Trace) : this(
+        name = LoggerName(ROOT),
+        threshold = threshold,
+        journal = MutableStateFlow(emptyList()),
+    )
 
     /**
      * Tells whether [level] is at or above the threshold.

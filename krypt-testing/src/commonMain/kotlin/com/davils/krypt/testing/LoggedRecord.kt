@@ -58,9 +58,9 @@ public class LoggedRecord internal constructor(
      */
     public val text: String
         get() {
-            val values = fields.entries.joinToString(separator = " ") { [key, value] -> "$key=${rendered(value)}" }
+            val values = fields.entries.joinToString(separator = " ") { (key, value) -> "$key=${rendered(value)}" }
             val cause = event.cause
-            val causeText = cause?.let { found -> "${found::class.simpleName} ${found.message}" }.orEmpty()
+            val causeText = cause?.let { found -> described(found) }.orEmpty()
             return "$level $logger $message $values $causeText"
         }
 
@@ -73,6 +73,7 @@ public class LoggedRecord internal constructor(
      */
     public fun text(key: String): String? = when (val value = fields[key]) {
         is LogValue.Text -> value.value
+
         is LogValue.Integer, is LogValue.Decimal, is LogValue.Bool, is LogValue.Timestamp, is LogValue.Elapsed,
         LogValue.Secret, is LogValue.Items, is LogValue.Entries, LogValue.Null, null,
         -> null
@@ -96,6 +97,14 @@ private fun rendered(value: LogValue): String = when (value) {
     is LogValue.Elapsed -> value.duration.toString()
     LogValue.Secret -> SECRET
     is LogValue.Items -> value.values.joinToString(separator = " ") { item -> rendered(item) }
-    is LogValue.Entries -> value.values.entries.joinToString(separator = " ") { [key, item] -> "$key=${rendered(item)}" }
+    is LogValue.Entries -> entries(value)
     LogValue.Null -> NULL
+}
+
+private fun entries(value: LogValue.Entries): String =
+    value.values.entries.joinToString(separator = " ") { (key, item) -> "$key=${rendered(item)}" }
+
+private fun described(cause: Throwable): String {
+    val type = cause::class.simpleName.orEmpty()
+    return "$type ${cause.message.orEmpty()}"
 }
