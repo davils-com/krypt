@@ -206,7 +206,7 @@ public final class com/davils/krypt/tls/peer/Authorization : java/lang/Enum {
 	public static fun values ()[Lcom/davils/krypt/tls/peer/Authorization;
 }
 
-public abstract interface com/davils/krypt/tls/peer/PeerAuthorizer {
+public abstract interface class com/davils/krypt/tls/peer/PeerAuthorizer {
 	public abstract fun authorize (Lcom/davils/krypt/tls/peer/PeerIdentity;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 

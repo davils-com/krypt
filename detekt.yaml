@@ -106,17 +106,29 @@ ktlint:
   MultilineExpressionWrapping:
     active: false
 
+coroutines:
+  # The rule asks exceptions with fields to implement CopyableThrowable, an experimental API of kotlinx-coroutines,
+  # and AGENTS.md keeps experimental API out of every public signature. The fields carry the typed failure.
+  MissingStackTraceRecoverable:
+    active: false
+
 potential-bugs:
-  # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
-  DontDowncastCollectionTypes:
-    active: true
-    excludes: *testSources
+  # A value hashes a field that equals compares, such as a serial number, and a secret hashes only its length, never
+  # its content, as AGENTS.md demands. Both keep the contract of equals and hashCode, which this rule cannot tell.
+  EqualsWithHashCodeUseSameFields:
+    active: false
   # Tests included: a test never needs lateinit either.
   LateinitUsage:
     active: true
     excludes: []
   UnnamedParameterUse:
     active: true
+
+standard-library:
+  # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
+  DontDowncastCollectionTypes:
+    active: true
+    excludes: *testSources
 
 style:
   ForbiddenComment:

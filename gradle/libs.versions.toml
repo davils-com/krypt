@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.5.0"
-kreate = "5.11.0"
+kreate = "5.12.0"
 kore = "3.4.1"
 konfetti = "2.1.1"
 kollect = "3.0.0"
@@ -25,6 +25,10 @@ tooling-jackson = "2.23.1"
 tooling-bouncycastle = "1.87"
 #noinspection UnusedVersionCatalogEntry
 tooling-opentelemetry = "1.69.0"
+#noinspection UnusedVersionCatalogEntry
+tooling-guava = "33.8.0-jre"
+#noinspection UnusedVersionCatalogEntry
+tooling-lz4 = "1.16.0"
 
 [libraries]
 # kore

@@ -27,9 +27,3 @@ kreate {
         }
     }
 }
-
-afterEvaluate {
-    configurations.matching { configuration -> configuration.name == "nativeMainCInterop" }.configureEach {
-        resolutionStrategy.deactivateDependencyLocking()
-    }
-}
