@@ -106,6 +106,7 @@ tools:
   packages:
     apt: [libssl-dev]
     brew: [openssl@3]
+    msys2: [mingw-w64-x86_64-openssl]
 
 security:
   gradle:
