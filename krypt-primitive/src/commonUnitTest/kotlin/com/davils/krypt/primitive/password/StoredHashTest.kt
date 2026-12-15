@@ -17,6 +17,7 @@
 package com.davils.krypt.primitive.password
 
 import com.davils.krypt.core.SecretText
+import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.primitive.fixture.fastCrypto
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -25,6 +26,10 @@ import io.kotest.matchers.shouldBe
 
 private const val PASSWORD: String = "correct horse"
 private const val CANONICAL: String = "i=1000,l=32"
+private const val SALT: String = "AAAAAAAAAAAAAAAAAAAAAA"
+private const val SHORT_HASH: String = "AAAAAAAAAAA"
+private const val LONG_HASH: String =
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 
 class StoredHashTest : FunSpec({
     context("a stored hash whose parameters are not canonical decimals in the canonical order is malformed") {
@@ -63,5 +68,20 @@ class StoredHashTest : FunSpec({
         val stored = fastCrypto.passwords.hash(SecretText.of("pass?word"))
         shouldThrow<IllegalArgumentException> { fastCrypto.passwords.hash(SecretText.of("pass\uD800word")) }
         fastCrypto.passwords.verify(SecretText.of("pass\uD800word"), stored) shouldBe PasswordVerification.Invalid
+    }
+
+    test("a stored hash whose length does not match its hash or lies outside the bounds is malformed") {
+        val password = SecretText.of(PASSWORD)
+        listOf(
+            "\$pbkdf2-sha256\$i=1000,l=32\$$SALT\$$SALT",
+            "\$pbkdf2-sha256\$i=1000,l=8\$$SALT\$$SHORT_HASH",
+            "\$pbkdf2-sha256\$i=1000,l=72\$$SALT\$$LONG_HASH",
+        ).forEach { stored -> fastCrypto.passwords.verify(password, stored) shouldBe PasswordVerification.Malformed }
+    }
+
+    test("only a password-based KDF hashes passwords") {
+        shouldThrow<IllegalArgumentException> {
+            fastCrypto.passwords.hash(SecretText.of(PASSWORD), KdfAlgorithm.HkdfSha256)
+        }
     }
 })
