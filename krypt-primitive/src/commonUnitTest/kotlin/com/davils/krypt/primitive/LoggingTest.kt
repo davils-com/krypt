@@ -19,9 +19,11 @@ package com.davils.krypt.primitive
 import com.davils.kore.kheck.LogLevel
 import com.davils.krypt.core.algorithm.AeadAlgorithm
 import com.davils.krypt.core.algorithm.DigestAlgorithm
+import com.davils.krypt.core.algorithm.KemAlgorithm
 import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.algorithm.SignatureAlgorithm
 import com.davils.krypt.core.environment
+import com.davils.krypt.core.policy.CryptoPolicy
 import com.davils.krypt.core.policy.cryptoPolicy
 import com.davils.krypt.primitive.fixture.hex
 import com.davils.krypt.primitive.fixture.secret
@@ -32,7 +34,9 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.collections.shouldBeOneOf
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 
 private const val KEY: String = "5ec2e75ec2e75ec2e75ec2e75ec2e75ec2e75ec2e75ec2e75ec2e75ec2e75ec2"
 private const val NONCE: String = "cafebabefacedbaddecaf888"
@@ -59,6 +63,47 @@ class LoggingTest : FunSpec({
         val missing = SignatureAlgorithm.entries.filterNot { algorithm -> logged.capabilities.supports(algorithm) }
         val reported = logger.of(UNAVAILABLE).map { record -> record.text(ALGORITHM_KEY) }
         reported shouldBe missing.map { algorithm -> algorithm.algorithmName }
+    }
+
+    test("a missing post-quantum algorithm is a warning with its hint, and the readiness names what runs") {
+        val logger = RecordingLogger()
+        val logged = Crypto(environment { this.logger = logger })
+        val readiness = logged.capabilities.postQuantum()
+        val defaults = logged.environment.policy.defaults
+        readiness.isDefaultSignatureAvailable shouldBe logged.capabilities.supports(defaults.signature)
+        readiness.isDefaultKemAvailable shouldBe logged.capabilities.supports(defaults.kem)
+        readiness.signatures.forEach { algorithm -> algorithm.isPostQuantum shouldBe true }
+        readiness.kems shouldContain KemAlgorithm.MlKem1024
+        val warnings = logger.of(UNAVAILABLE).filter { record -> record.level == LogLevel.Warn }
+        val missing = SignatureAlgorithm.entries.filter { algorithm ->
+            algorithm.isPostQuantum && algorithm !in readiness.signatures
+        }
+        val warned = warnings.map { record -> record.text(ALGORITHM_KEY) }
+        warned.containsAll(missing.map { algorithm -> algorithm.algorithmName }) shouldBe true
+        warnings.forEach { record -> record.text("krypt.post_quantum") shouldBe "true" }
+        readiness shouldBe logged.capabilities.postQuantum()
+        readiness.toString() shouldContain "isReady=${readiness.isReady}"
+    }
+
+    test("a refused classical algorithm is reported with a hint") {
+        val logger = RecordingLogger()
+        val refusing = Crypto(
+            environment {
+                this.logger = logger
+                policy = CryptoPolicy.Cnsa2
+            },
+        )
+        val pair = Crypto().keys.generate(KeyType.Ed25519)
+        shouldThrow<PolicyViolationException> {
+            refusing.signatures.sign(
+                key = pair.privateKey,
+                data = utf8(PLAINTEXT),
+                algorithm = SignatureAlgorithm.Ed25519,
+            )
+        }
+        val record = logger.of(REFUSED).first()
+        record.text(ALGORITHM_KEY) shouldBe SignatureAlgorithm.Ed25519.algorithmName
+        record.text("krypt.hint") shouldContain "Compatible"
     }
 
     test("a refused algorithm is reported with its use") {

@@ -1,5 +1,6 @@
 public final class com/davils/krypt/primitive/Capabilities {
 	public final fun getHasIncrementalDigest ()Z
+	public final fun postQuantum (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun supports (Lcom/davils/krypt/core/algorithm/Algorithm;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun supports (Lcom/davils/krypt/core/algorithm/KeyType;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
@@ -37,6 +38,17 @@ public final class com/davils/krypt/primitive/JcaInterop {
 
 public final class com/davils/krypt/primitive/PolicyViolationException : com/davils/krypt/primitive/CryptoException {
 	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class com/davils/krypt/primitive/PostQuantumReadiness {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKems ()Ljava/util/List;
+	public final fun getSignatures ()Ljava/util/List;
+	public fun hashCode ()I
+	public final fun isDefaultKemAvailable ()Z
+	public final fun isDefaultSignatureAvailable ()Z
+	public final fun isReady ()Z
+	public fun toString ()Ljava/lang/String;
 }
 
 public final class com/davils/krypt/primitive/UnsupportedAlgorithmException : com/davils/krypt/primitive/CryptoException {

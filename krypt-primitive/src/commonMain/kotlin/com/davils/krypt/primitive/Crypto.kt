@@ -21,8 +21,12 @@ package com.davils.krypt.primitive
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.krypt.core.Environment
 import com.davils.krypt.core.algorithm.Algorithm
+import com.davils.krypt.core.algorithm.AsymmetricEncryptionAlgorithm
+import com.davils.krypt.core.algorithm.KemAlgorithm
+import com.davils.krypt.core.algorithm.KeyAgreementAlgorithm
 import com.davils.krypt.core.algorithm.KeyFamily
 import com.davils.krypt.core.algorithm.KeyType
+import com.davils.krypt.core.algorithm.SignatureAlgorithm
 import com.davils.krypt.core.policy.AlgorithmDefaults
 import com.davils.krypt.core.policy.AlgorithmUse
 import com.davils.krypt.primitive.cipher.Aeads
@@ -94,7 +98,7 @@ public class Crypto(public val environment: Environment = Environment.Default) {
      *
      * @since 1.0.0
      */
-    public val capabilities: Capabilities = Capabilities(backend = platform, log = log)
+    public val capabilities: Capabilities = Capabilities(backend = platform, log = log, policy = environment.policy)
 
     /**
      * Generating, reading and writing keys.
@@ -186,7 +190,7 @@ public class Crypto(public val environment: Environment = Environment.Default) {
                 use,
             )
         ) {
-            log.refused(subject = algorithm.algorithmName, use = use)
+            log.refused(subject = algorithm.algorithmName, use = use, isClassical = isClassical(algorithm))
             throw PolicyViolationException("${algorithm.algorithmName} ($use)")
         }
     }
@@ -209,6 +213,12 @@ public class Crypto(public val environment: Environment = Environment.Default) {
         val curve = shape.curve
         val isCurvePermitted = curve == null || policy.permitsCurve(curve)
         return isRsaPermitted && isCurvePermitted
+    }
+
+    private fun isClassical(algorithm: Algorithm): Boolean {
+        val isSigning = algorithm is SignatureAlgorithm || algorithm is KemAlgorithm
+        val isExchange = algorithm is KeyAgreementAlgorithm || algorithm is AsymmetricEncryptionAlgorithm
+        return (isSigning || isExchange) && !algorithm.isPostQuantum
     }
 
     private fun checkProvider() {

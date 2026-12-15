@@ -32,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `MLDSA87-ECDSA-P384-SHA512` of RFC 10073 signs and `MLKEM1024-P384` of draft-ietf-lamps-pq-composite-kem
   encapsulates. RSA, ECDSA, EdDSA, ECDH and X25519 are not broken, but harvested ciphertext and long-lived signatures
   must not depend on that.
+- **`Capabilities.postQuantum()`** reports the post-quantum and composite signatures and KEMs the platform runs and
+  whether it runs the defaults of the policy, as a `PostQuantumReadiness`. A missing post-quantum algorithm is logged
+  once as a warning with the hint of the backend, such as a JVM provider without a context for ML-DSA, and a policy
+  that refuses a classical asymmetric algorithm logs a hint to `Compatible`.
 - **Composite ML-DSA** by RFC 10073: `MlDsa44EcdsaP256Sha256`, `MlDsa44Ed25519Sha512`, `MlDsa65EcdsaP256Sha512`,
   `MlDsa65EcdsaP384Sha512`, `MlDsa65Ed25519Sha512` and `MlDsa87EcdsaP384Sha512`, with their key types, their raw
   public keys and seed-based private keys in SPKI and PKCS #8. A composite signature is valid only when both of its

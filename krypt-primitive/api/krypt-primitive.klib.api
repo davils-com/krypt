@@ -319,6 +319,7 @@ final class com.davils.krypt.primitive/Capabilities { // com.davils.krypt.primit
     final val hasIncrementalDigest // com.davils.krypt.primitive/Capabilities.hasIncrementalDigest|{}hasIncrementalDigest[0]
         final fun <get-hasIncrementalDigest>(): kotlin/Boolean // com.davils.krypt.primitive/Capabilities.hasIncrementalDigest.<get-hasIncrementalDigest>|<get-hasIncrementalDigest>(){}[0]
 
+    final suspend fun postQuantum(): com.davils.krypt.primitive/PostQuantumReadiness // com.davils.krypt.primitive/Capabilities.postQuantum|postQuantum(){}[0]
     final suspend fun supports(com.davils.krypt.core.algorithm/Algorithm): kotlin/Boolean // com.davils.krypt.primitive/Capabilities.supports|supports(com.davils.krypt.core.algorithm.Algorithm){}[0]
     final suspend fun supports(com.davils.krypt.core.algorithm/KeyType): kotlin/Boolean // com.davils.krypt.primitive/Capabilities.supports|supports(com.davils.krypt.core.algorithm.KeyType){}[0]
 }
@@ -360,6 +361,23 @@ final class com.davils.krypt.primitive/Crypto { // com.davils.krypt.primitive/Cr
 
 final class com.davils.krypt.primitive/PolicyViolationException : com.davils.krypt.primitive/CryptoException { // com.davils.krypt.primitive/PolicyViolationException|null[0]
     constructor <init>(kotlin/String) // com.davils.krypt.primitive/PolicyViolationException.<init>|<init>(kotlin.String){}[0]
+}
+
+final class com.davils.krypt.primitive/PostQuantumReadiness { // com.davils.krypt.primitive/PostQuantumReadiness|null[0]
+    final val isDefaultKemAvailable // com.davils.krypt.primitive/PostQuantumReadiness.isDefaultKemAvailable|{}isDefaultKemAvailable[0]
+        final fun <get-isDefaultKemAvailable>(): kotlin/Boolean // com.davils.krypt.primitive/PostQuantumReadiness.isDefaultKemAvailable.<get-isDefaultKemAvailable>|<get-isDefaultKemAvailable>(){}[0]
+    final val isDefaultSignatureAvailable // com.davils.krypt.primitive/PostQuantumReadiness.isDefaultSignatureAvailable|{}isDefaultSignatureAvailable[0]
+        final fun <get-isDefaultSignatureAvailable>(): kotlin/Boolean // com.davils.krypt.primitive/PostQuantumReadiness.isDefaultSignatureAvailable.<get-isDefaultSignatureAvailable>|<get-isDefaultSignatureAvailable>(){}[0]
+    final val isReady // com.davils.krypt.primitive/PostQuantumReadiness.isReady|{}isReady[0]
+        final fun <get-isReady>(): kotlin/Boolean // com.davils.krypt.primitive/PostQuantumReadiness.isReady.<get-isReady>|<get-isReady>(){}[0]
+    final val kems // com.davils.krypt.primitive/PostQuantumReadiness.kems|{}kems[0]
+        final fun <get-kems>(): kotlin.collections/List<com.davils.krypt.core.algorithm/KemAlgorithm> // com.davils.krypt.primitive/PostQuantumReadiness.kems.<get-kems>|<get-kems>(){}[0]
+    final val signatures // com.davils.krypt.primitive/PostQuantumReadiness.signatures|{}signatures[0]
+        final fun <get-signatures>(): kotlin.collections/List<com.davils.krypt.core.algorithm/SignatureAlgorithm> // com.davils.krypt.primitive/PostQuantumReadiness.signatures.<get-signatures>|<get-signatures>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.krypt.primitive/PostQuantumReadiness.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.krypt.primitive/PostQuantumReadiness.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.krypt.primitive/PostQuantumReadiness.toString|toString(){}[0]
 }
 
 final class com.davils.krypt.primitive/UnsupportedAlgorithmException : com.davils.krypt.primitive/CryptoException { // com.davils.krypt.primitive/UnsupportedAlgorithmException|null[0]

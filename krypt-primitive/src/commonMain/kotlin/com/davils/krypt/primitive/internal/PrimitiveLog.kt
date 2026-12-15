@@ -32,6 +32,12 @@ private const val PLATFORM_KEY: String = "krypt.platform"
 private const val CHOSEN: String = "krypt runs its primitives on a backend of the platform"
 private const val UNAVAILABLE: String = "An algorithm is not available on this platform"
 private const val REFUSED: String = "The crypto policy refused an operation"
+private const val POST_QUANTUM_KEY: String = "krypt.post_quantum"
+private const val HINT_KEY: String = "krypt.hint"
+private const val CLASSICAL_HINT: String = "A classical asymmetric algorithm, which a quantum computer would break; " +
+    "only a policy of the profile Compatible permits it for every use, for peers without post-quantum support"
+
+private val LEVELS: Map<Boolean, LogLevel> = mapOf(false to LogLevel.Info, true to LogLevel.Warn)
 
 internal class PrimitiveLog(environment: Environment) {
     private val writer = LogWriter(environment.logger, CATEGORY)
@@ -44,17 +50,21 @@ internal class PrimitiveLog(environment: Environment) {
         }
     }
 
-    fun unavailable(subject: String) {
-        writer.write(LogLevel.Info) {
+    fun unavailable(subject: String, isPostQuantum: Boolean, hint: String?) {
+        val level = LEVELS.getValue(isPostQuantum)
+        writer.write(level) {
             field(name = ALGORITHM_KEY, value = subject)
+            field(name = POST_QUANTUM_KEY, value = isPostQuantum.toString())
+            hint?.let { text -> field(name = HINT_KEY, value = text) }
             UNAVAILABLE
         }
     }
 
-    fun refused(subject: String, use: AlgorithmUse) {
+    fun refused(subject: String, use: AlgorithmUse, isClassical: Boolean = false) {
         writer.write(LogLevel.Warn) {
             field(name = ALGORITHM_KEY, value = subject)
             field(name = USE_KEY, value = use.name)
+            if (isClassical) field(name = HINT_KEY, value = CLASSICAL_HINT)
             REFUSED
         }
     }

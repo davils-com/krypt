@@ -17,7 +17,10 @@
 package com.davils.krypt.primitive
 
 import com.davils.krypt.core.algorithm.Algorithm
+import com.davils.krypt.core.algorithm.KemAlgorithm
 import com.davils.krypt.core.algorithm.KeyType
+import com.davils.krypt.core.algorithm.SignatureAlgorithm
+import com.davils.krypt.core.policy.CryptoPolicy
 import com.davils.krypt.primitive.internal.CompositeBackend
 import com.davils.krypt.primitive.internal.PrimitiveLog
 import kotlinx.coroutines.sync.Mutex
@@ -36,6 +39,7 @@ import kotlinx.coroutines.sync.withLock
 public class Capabilities internal constructor(
     private val backend: CompositeBackend,
     private val log: PrimitiveLog,
+    private val policy: CryptoPolicy,
 ) {
     private val lock = Mutex()
     private val algorithms = mutableMapOf<Algorithm, Boolean>()
@@ -57,7 +61,7 @@ public class Capabilities internal constructor(
      * @since 1.0.0
      */
     public suspend fun supports(algorithm: Algorithm): Boolean = lock.withLock {
-        algorithms.getOrPut(algorithm) { probed(algorithm.algorithmName) { backend.supports(algorithm) } }
+        algorithms.getOrPut(algorithm) { probed(algorithm) }
     }
 
     /**
@@ -68,14 +72,47 @@ public class Capabilities internal constructor(
      * @since 1.0.0
      */
     public suspend fun supports(type: KeyType): Boolean = lock.withLock {
-        types.getOrPut(type) { probed(type.name) { backend.supports(type) } }
+        types.getOrPut(type) { probed(type) }
+    }
+
+    /**
+     * Reports which post-quantum and composite signatures and KEMs the platform runs, and whether it runs the defaults
+     * of the crypto policy. Every missing post-quantum algorithm is logged once as a warning, with a hint where the
+     * backend knows one, such as a JVM provider without a context for ML-DSA.
+     *
+     * @return the readiness.
+     * @since 2.0.0
+     */
+    public suspend fun postQuantum(): PostQuantumReadiness {
+        val signatures = SignatureAlgorithm.entries.filter { algorithm ->
+            algorithm.isPostQuantum && supports(algorithm)
+        }
+        val kems = KemAlgorithm.entries.filter { algorithm -> algorithm.isPostQuantum && supports(algorithm) }
+        val defaults = policy.defaults
+        return PostQuantumReadiness(
+            signatures = signatures,
+            kems = kems,
+            isDefaultSignatureAvailable = supports(defaults.signature),
+            isDefaultKemAvailable = supports(defaults.kem),
+        )
     }
 
     internal suspend fun hintFor(algorithm: Algorithm): String? = backend.hintFor(algorithm)
 
-    private inline fun probed(subject: String, probe: () -> Boolean): Boolean {
-        val isSupported = probe()
-        if (!isSupported) log.unavailable(subject)
+    private suspend fun probed(algorithm: Algorithm): Boolean {
+        val isSupported = backend.supports(algorithm)
+        if (!isSupported) report(algorithm)
         return isSupported
+    }
+
+    private suspend fun probed(type: KeyType): Boolean {
+        val isSupported = backend.supports(type)
+        if (!isSupported) log.unavailable(subject = type.name, isPostQuantum = false, hint = null)
+        return isSupported
+    }
+
+    private suspend fun report(algorithm: Algorithm) {
+        val hint = backend.hintFor(algorithm)
+        log.unavailable(subject = algorithm.algorithmName, isPostQuantum = algorithm.isPostQuantum, hint = hint)
     }
 }
