@@ -29,6 +29,7 @@ import com.davils.krypt.tls.fixture.SERVER_NAME
 import com.davils.krypt.tls.fixture.crypto
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.nulls.shouldBeNull
@@ -53,6 +54,12 @@ private fun client(configure: TlsConfigurationBuilder.() -> Unit): TlsConfigurat
 private fun refuses(configure: TlsConfigurationBuilder.() -> Unit): String =
     shouldThrow<ValidationException> { client(configure) }.message
 
+private val HYBRID_GROUPS: List<NamedGroup> = listOf(
+    NamedGroup.SecP384r1MlKem1024,
+    NamedGroup.X25519MlKem768,
+    NamedGroup.SecP256r1MlKem768,
+)
+
 class TlsConfigurationTest : FunSpec({
     test("a client offers TLS 1.3 with every suite, group and scheme the policy permits") {
         val configuration = client {
@@ -62,7 +69,7 @@ class TlsConfigurationTest : FunSpec({
         configuration.role shouldBe TlsRole.Client
         configuration.versions shouldContainExactly listOf(TlsVersion.Tls13)
         configuration.cipherSuites.map { suite -> suite.version }.toSet() shouldBe setOf(TlsVersion.Tls13)
-        configuration.namedGroups.first() shouldBe NamedGroup.X25519MlKem768
+        configuration.namedGroups shouldContainExactly HYBRID_GROUPS
         configuration.signatureSchemes shouldContainExactly SignatureScheme.entries
         configuration.isHostnameVerified shouldBe true
         configuration.provider.shouldBeNull()
@@ -86,6 +93,18 @@ class TlsConfigurationTest : FunSpec({
             }
         }
         refused.message shouldContain "cipherSuites"
+    }
+
+    test("only the hybrid groups are offered by default, the classical ones only under Compatible or when named") {
+        val compatible = Crypto(environment { policy = CryptoPolicy.Compatible })
+        val open = tls(TlsRole.Client, compatible) { trust { isSystemIncluded = true } }
+        open.namedGroups.take(HYBRID_GROUPS.size) shouldContainExactly HYBRID_GROUPS
+        open.namedGroups shouldContain NamedGroup.X25519
+        val named = client { namedGroups = listOf(NamedGroup.X25519, NamedGroup.X25519MlKem768, NamedGroup.X25519) }
+        named.namedGroups shouldContainExactly listOf(NamedGroup.X25519, NamedGroup.X25519MlKem768)
+        val strict = Crypto(environment { policy = CryptoPolicy.Cnsa2 })
+        val cnsa = tls(TlsRole.Client, strict) { trust { isSystemIncluded = true } }
+        cnsa.namedGroups shouldContainExactly listOf(NamedGroup.SecP384r1MlKem1024)
     }
 
     test("the JSSE provider of the environment is taken only if it offers TLS 1.3") {

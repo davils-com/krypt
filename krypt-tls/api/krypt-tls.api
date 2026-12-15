@@ -30,6 +30,8 @@ public final class com/davils/krypt/tls/ConfigurationsKt {
 }
 
 public final class com/davils/krypt/tls/NamedGroup : java/lang/Enum {
+	public static final field SecP256r1MlKem768 Lcom/davils/krypt/tls/NamedGroup;
+	public static final field SecP384r1MlKem1024 Lcom/davils/krypt/tls/NamedGroup;
 	public static final field Secp256r1 Lcom/davils/krypt/tls/NamedGroup;
 	public static final field Secp384r1 Lcom/davils/krypt/tls/NamedGroup;
 	public static final field Secp521r1 Lcom/davils/krypt/tls/NamedGroup;

@@ -52,6 +52,9 @@ public class TlsConfigurationBuilder internal constructor(public val role: TlsRo
     /**
      * Whether TLS 1.2 is offered next to TLS 1.3, with the forward secret AEAD suites of [CipherSuite] only.
      *
+     * TLS 1.2 has no hybrid post-quantum group, so since 2.0.0 it also needs the classical groups named in
+     * [namedGroups], unless the policy offers them by default.
+     *
      * @since 1.0.0
      */
     public var isTls12Enabled: Boolean = false
@@ -74,9 +77,14 @@ public class TlsConfigurationBuilder internal constructor(public val role: TlsRo
     /**
      * The groups the application allows, in its order of preference; see [TlsConfiguration.namedGroups].
      *
+     * Null, the default since 2.0.0, lets the crypto policy decide: only the hybrid post-quantum groups, so a recorded
+     * handshake cannot be decrypted by a quantum computer later, and the classical groups after them only under a
+     * policy whose default KEM is classical, such as `Compatible`. A peer without a hybrid group then fails the
+     * handshake; name the classical groups here to talk to it.
+     *
      * @since 1.0.0
      */
-    public var namedGroups: List<NamedGroup> = NamedGroup.entries
+    public var namedGroups: List<NamedGroup>? = null
         set(value) {
             checkOpen()
             field = value

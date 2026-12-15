@@ -58,11 +58,12 @@ public class TlsCapabilities internal constructor(
     public val namedGroups: List<NamedGroup> = namedGroups.toList()
 
     /**
-     * Whether the provider offers the hybrid post-quantum key exchange [NamedGroup.X25519MlKem768].
+     * Whether the provider offers a hybrid post-quantum key exchange, such as [NamedGroup.X25519MlKem768] or, since
+     * 2.0.0, [NamedGroup.SecP384r1MlKem1024].
      *
      * @since 1.0.0
      */
-    public val isHybridKeyExchangeAvailable: Boolean get() = NamedGroup.X25519MlKem768 in namedGroups
+    public val isHybridKeyExchangeAvailable: Boolean get() = namedGroups.any { group -> group.isPostQuantum }
 
     private val values: List<Any?> get() = listOf(versions, cipherSuites, namedGroups)
 

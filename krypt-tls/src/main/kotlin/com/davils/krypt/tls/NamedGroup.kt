@@ -24,8 +24,10 @@ import com.davils.krypt.core.algorithm.KeyAgreementAlgorithm
  * A group of the key exchange that krypt allows, in the order of preference.
  *
  * A group is offered only if the crypto policy of the environment permits its [algorithm] for protection and the JSSE
- * provider offers it. The hybrid group [X25519MlKem768] comes first: its secret stays safe while either of its
- * components holds, so the policy decides it by ML-KEM-768, the component that resists a quantum computer.
+ * provider offers it. The hybrid groups come first, [SecP384r1MlKem1024] at the level of CNSA 2.0 before
+ * [X25519MlKem768]: the secret of a hybrid group stays safe while either of its components holds, so the policy decides
+ * it by its ML-KEM component, the one that resists a quantum computer. Unless the application names its groups, krypt
+ * offers only the hybrid groups, see [TlsConfigurationBuilder.namedGroups].
  *
  * @property groupName the name of the group in JSSE and in the IANA registry.
  * @property algorithm the algorithm the crypto policy decides the group by.
@@ -38,12 +40,28 @@ public enum class NamedGroup(
     public val isPostQuantum: Boolean = false,
 ) {
     /**
+     * SecP384r1MLKEM1024: ECDH on P-384 combined with ML-KEM-1024, of draft-ietf-tls-ecdhe-mlkem-04, where the JSSE
+     * provider offers it; JDK 25 does not.
+     *
+     * @since 2.0.0
+     */
+    SecP384r1MlKem1024("SecP384r1MLKEM1024", KemAlgorithm.MlKem1024, isPostQuantum = true),
+
+    /**
      * X25519MLKEM768: X25519 combined with ML-KEM-768, of the hybrid key exchange of TLS 1.3 by
      * RFC 10024.
      *
      * @since 1.0.0
      */
     X25519MlKem768("X25519MLKEM768", KemAlgorithm.MlKem768, isPostQuantum = true),
+
+    /**
+     * SecP256r1MLKEM768: ECDH on P-256 combined with ML-KEM-768, of draft-ietf-tls-ecdhe-mlkem-04, where the JSSE
+     * provider offers it; JDK 25 does not.
+     *
+     * @since 2.0.0
+     */
+    SecP256r1MlKem768("SecP256r1MLKEM768", KemAlgorithm.MlKem768, isPostQuantum = true),
 
     /**
      * x25519.

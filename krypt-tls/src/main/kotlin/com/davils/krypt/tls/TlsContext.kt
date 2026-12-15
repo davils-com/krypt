@@ -20,6 +20,7 @@ package com.davils.krypt.tls
 
 import com.davils.kore.core.annotation.DavilsInternal
 import com.davils.krypt.keystore.Identity
+import com.davils.krypt.primitive.UnsupportedAlgorithmException
 import com.davils.krypt.primitive.secureRandom
 import com.davils.krypt.tls.internal.ConfiguredServerSocketFactory
 import com.davils.krypt.tls.internal.ConfiguredSocketFactory
@@ -52,8 +53,10 @@ import javax.net.ssl.SSLSocketFactory
  * @property configuration the configuration.
  * @constructor Creates the context.
  * @throws java.security.NoSuchAlgorithmException if the JSSE provider offers no TLS.
- * @throws IllegalStateException if the provider offers none of the configured versions, cipher suites or groups, or
- *   the key of an identity was destroyed.
+ * @throws UnsupportedAlgorithmException if the provider offers none of the configured groups, such as a provider
+ *   without a hybrid post-quantum group under the default groups; krypt never falls back to a classical key exchange.
+ * @throws IllegalStateException if the provider offers none of the configured versions or cipher suites, or the key of
+ *   an identity was destroyed.
  * @since 1.0.0
  */
 public class TlsContext(public val configuration: TlsConfiguration) {
@@ -111,6 +114,7 @@ public class TlsContext(public val configuration: TlsConfiguration) {
         versions = configuration.versions.filter { version -> version in capabilities.versions }
         cipherSuites = configuration.cipherSuites.filter { suite -> suite in capabilities.cipherSuites }
         namedGroups = configuration.namedGroups.filter { group -> group in capabilities.namedGroups }
+        if (namedGroups.isEmpty()) throw groupsMissing(configuration.namedGroups)
         val missing = listOf(versions, cipherSuites, namedGroups).count { offered -> offered.isEmpty() }
         check(missing == 0) { "The JSSE provider offers none of the configured versions, cipher suites or groups" }
         val timeout = configuration.sessionTimeout.inWholeSeconds.toInt()
@@ -265,4 +269,13 @@ public class TlsContext(public val configuration: TlsConfiguration) {
         socket.sslParameters = parameters(host)
         return socket
     }
+
+    private fun groupsMissing(configured: List<NamedGroup>): UnsupportedAlgorithmException =
+        UnsupportedAlgorithmException(
+            algorithmName = configured.joinToString(separator = ", ") { group -> group.groupName },
+            cause = null,
+            hint = "The JSSE provider offers none of these groups. krypt never falls back to a classical key " +
+                "exchange by itself: use a provider with X25519MLKEM768, as JDK 24 and later, or name the " +
+                "classical groups in namedGroups for a peer without a hybrid group",
+        )
 }

@@ -83,11 +83,12 @@ public class TlsConfiguration internal constructor(builder: TlsConfigurationBuil
     }
 
     /**
-     * The groups of the key exchange offered, in the order of preference.
+     * The groups of the key exchange offered, in the order of preference: those the builder names, or else the hybrid
+     * post-quantum groups and, under a policy whose default KEM is classical, the classical groups after them.
      *
      * @since 1.0.0
      */
-    public val namedGroups: List<NamedGroup> = builder.namedGroups.distinct().filter { group ->
+    public val namedGroups: List<NamedGroup> = groupsOf(builder.namedGroups).filter { group ->
         crypto.environment.policy.permits(group.algorithm, AlgorithmUse.Protect)
     }
 
@@ -213,6 +214,14 @@ public class TlsConfiguration internal constructor(builder: TlsConfigurationBuil
         val isChecking = !isServer || clientAuthentication != ClientAuthentication.None
         val hasAnchors = trust.anchors.isNotEmpty() || trust.isSystemIncluded
         if (isChecking && !hasAnchors) fail(::trust, "A side that checks its peer trusts at least one anchor")
+    }
+
+    private fun groupsOf(configured: List<NamedGroup>?): List<NamedGroup> {
+        val defaults = crypto.environment.policy.defaults
+        val isClassicalAllowed = !defaults.kem.isPostQuantum
+        val chosen = NamedGroup.entries.filter { group -> group.isPostQuantum || isClassicalAllowed }
+        val groups = configured ?: chosen
+        return groups.distinct()
     }
 
     /**

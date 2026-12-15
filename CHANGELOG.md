@@ -105,6 +105,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   draft-ietf-lamps-pq-composite-kem-24, ML-KEM-768 with X25519 and ML-KEM-1024 with ECDH on P-384, beside pure ML-KEM,
   and derives with HKDF-SHA-384 by default; ML-KEM recipients now work on native targets and Node.js too.
   `Recipient.KeyTransport` has no default algorithm any more, so RSA key transport is always an explicit choice.
+- **Breaking: TLS offers only hybrid post-quantum groups by default.** `namedGroups` is null by default and then
+  means `SecP384r1MLKEM1024`, `X25519MLKEM768` and `SecP256r1MLKEM768`, as far as the JSSE provider offers them, and
+  the classical groups after them only under a policy whose default KEM is classical, such as `Compatible`. A provider
+  with none of them makes `TlsContext` throw `UnsupportedAlgorithmException` instead of falling back to a classical key
+  exchange, and TLS 1.2, which has no hybrid group, needs its classical groups named.
+  `TlsCapabilities.isHybridKeyExchangeAvailable` counts every hybrid group.
 - **Breaking: a time-stamp request hashes with SHA-384 by default.** A time-stamping authority that accepts only
   SHA-256 needs `digest = DigestAlgorithm.Sha256`.
 

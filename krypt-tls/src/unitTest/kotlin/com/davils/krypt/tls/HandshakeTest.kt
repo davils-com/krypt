@@ -56,8 +56,18 @@ class HandshakeTest : FunSpec({
     test("TLS 1.2 is negotiated only by opt-in") {
         val pki = Pki.create()
         val identity = pki.identity(CertificateProfile.TlsServer, SERVER_NAME)
-        val server = TlsContext(serverConfiguration(pki, listOf(identity)) { isTls12Enabled = true })
-        val legacy = TlsContext(clientConfiguration(pki) { isTls12Enabled = true })
+        val server = TlsContext(
+            serverConfiguration(pki, listOf(identity)) {
+                isTls12Enabled = true
+                namedGroups = NamedGroup.entries
+            },
+        )
+        val legacy = TlsContext(
+            clientConfiguration(pki) {
+                isTls12Enabled = true
+                namedGroups = NamedGroup.entries
+            },
+        )
         val engine = server.createEngine()
         engine.enabledProtocols = arrayOf(TlsVersion.Tls12.protocolName)
         val opted = Connection(client = legacy.createEngine(HOST), server = engine)

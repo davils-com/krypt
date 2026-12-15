@@ -17,7 +17,11 @@
 package com.davils.krypt.tls
 
 import com.davils.krypt.authority.profile.CertificateProfile
+import com.davils.krypt.core.environment
+import com.davils.krypt.core.policy.CryptoPolicy
 import com.davils.krypt.keystore.Identity
+import com.davils.krypt.primitive.Crypto
+import com.davils.krypt.primitive.UnsupportedAlgorithmException
 import com.davils.krypt.tls.fixture.HOST
 import com.davils.krypt.tls.fixture.MESSAGE
 import com.davils.krypt.tls.fixture.PORT
@@ -149,5 +153,15 @@ class TlsContextTest : FunSpec({
         (reduced == capabilities) shouldBe false
         capabilities.equals(MESSAGE) shouldBe false
         capabilities.toString() shouldContain NamedGroup.X25519MlKem768.name
+    }
+
+    test("a context without a hybrid group in the provider is refused, never downgraded to a classical group") {
+        val strict = Crypto(environment { policy = CryptoPolicy.Cnsa2 })
+        val configuration = tls(TlsRole.Client, strict) { trust { isSystemIncluded = true } }
+        if (NamedGroup.SecP384r1MlKem1024 !in TlsCapabilities.of().namedGroups) {
+            val refused = shouldThrow<UnsupportedAlgorithmException> { TlsContext(configuration) }
+            refused.algorithmName shouldBe NamedGroup.SecP384r1MlKem1024.groupName
+            refused.hint.shouldNotBeNull() shouldContain "namedGroups"
+        }
     }
 })
