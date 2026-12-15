@@ -28,6 +28,7 @@ kreate {
 
             inventory {
                 includes.set(setOf("*.md", "krypt-*/src/**"))
+                excludes.set(setOf("krypt-primitive/src/nativeInterop/**"))
             }
 
             rfc(822) {

@@ -1409,8 +1409,8 @@
         },
         {
             "id": "rfc:8949",
-            "reviewedOn": "2026-11-22",
-            "note": "Reviewed for krypt-cose.",
+            "reviewedOn": "2026-12-15",
+            "note": "Errata 9408 and 9409 (reported, technical) clarify the extended generic data model and the equivalence of bignums with integers; neither changes the deterministic encoding or the validity rules, and krypt-cose interprets no bignum tags, so the codec is unaffected.",
             "snapshot": {
                 "title": "Concise Binary Object Representation (CBOR)",
                 "status": "INTERNET STANDARD",
@@ -1419,7 +1419,9 @@
                 "replacedBy": [],
                 "updatedBy": [],
                 "errata": {
-                    "8589": "VERIFIED"
+                    "8589": "VERIFIED",
+                    "9408": "REPORTED",
+                    "9409": "REPORTED"
                 }
             }
         },
