@@ -73,7 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Breaking: built with Kotlin 2.5.0 on Kore 3.4.1, konfetti 2.1.1, kollect 3.0.0, kontinuity 3.0.0 and Konnect
-  2.0.0**, the new majors of the Davils libraries, with Kreate 5.10.1 and Gradle 9.9.4. An application moves to these
+  2.0.0**, the new majors of the Davils libraries, with Kreate 5.11.0 and Gradle 9.9.4. An application moves to these
   majors together with krypt.
 - **Breaking: `EventSink` takes a third parameter**, `describe`, which writes the fields of an event to its log
   record. It is `@DavilsInternal`, so only the modules of krypt use it.
