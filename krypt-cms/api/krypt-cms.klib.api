@@ -171,7 +171,7 @@ sealed interface com.davils.krypt.cms.enveloped/Recipient { // com.davils.krypt.
     }
 
     final class KeyTransport : com.davils.krypt.cms.enveloped/Recipient { // com.davils.krypt.cms.enveloped/Recipient.KeyTransport|null[0]
-        constructor <init>(com.davils.krypt.x509/Certificate, com.davils.krypt.core.algorithm/AsymmetricEncryptionAlgorithm = ..., kotlin/Boolean = ...) // com.davils.krypt.cms.enveloped/Recipient.KeyTransport.<init>|<init>(com.davils.krypt.x509.Certificate;com.davils.krypt.core.algorithm.AsymmetricEncryptionAlgorithm;kotlin.Boolean){}[0]
+        constructor <init>(com.davils.krypt.x509/Certificate, com.davils.krypt.core.algorithm/AsymmetricEncryptionAlgorithm, kotlin/Boolean = ...) // com.davils.krypt.cms.enveloped/Recipient.KeyTransport.<init>|<init>(com.davils.krypt.x509.Certificate;com.davils.krypt.core.algorithm.AsymmetricEncryptionAlgorithm;kotlin.Boolean){}[0]
 
         final val algorithm // com.davils.krypt.cms.enveloped/Recipient.KeyTransport.algorithm|{}algorithm[0]
             final fun <get-algorithm>(): com.davils.krypt.core.algorithm/AsymmetricEncryptionAlgorithm // com.davils.krypt.cms.enveloped/Recipient.KeyTransport.algorithm.<get-algorithm>|<get-algorithm>(){}[0]

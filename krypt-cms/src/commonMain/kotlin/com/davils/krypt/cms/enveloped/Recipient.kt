@@ -30,11 +30,19 @@ import kotlinx.io.bytestring.ByteString
 /**
  * A recipient of enveloped data: who can recover the content-encryption key, and how it is protected for them.
  *
+ * Since 2.0.0 [Kem] is the recipient for a certificate of today: with a composite ML-KEM key, ML-KEM-1024 and ECDH on
+ * P-384 together, the content stays secret as long as either holds, also against a quantum computer that records the
+ * message today and breaks ECDH later. [KeyTransport] and [KeyAgreement] protect the key with RSA or ECDH alone, which
+ * such a computer would break; they serve peers without ML-KEM, and [KeyTransport] names its algorithm explicitly.
+ *
  * @since 1.0.0
  */
 public sealed interface Recipient {
     /**
      * Key transport with RSA-OAEP by RFC 3560 to the RSA key of [certificate], a KeyTransRecipientInfo.
+     *
+     * RSA does not resist a quantum computer, so since 2.0.0 the algorithm has no default: name it for a peer that
+     * has no ML-KEM key, and prefer [Kem] for every other.
      *
      * @property certificate the recipient's certificate with an RSA key.
      * @property algorithm RSA-OAEP with SHA-256, SHA-384 or SHA-512 and MGF1 of the same digest.
@@ -45,7 +53,7 @@ public sealed interface Recipient {
      */
     public class KeyTransport(
         public val certificate: Certificate,
-        public val algorithm: AsymmetricEncryptionAlgorithm = AsymmetricEncryptionAlgorithm.RsaOaepSha256,
+        public val algorithm: AsymmetricEncryptionAlgorithm,
         public val isKeyIdentifierUsed: Boolean = false,
     ) : Recipient {
         internal val digest: DigestAlgorithm = requireNotNull(algorithm.digest) {
@@ -232,10 +240,16 @@ public sealed interface Recipient {
     }
 
     /**
-     * A key encapsulation to the ML-KEM key of [certificate], a KEMRecipientInfo of RFC 9629 with ML-KEM by RFC 9936,
-     * on the JVM only.
+     * A key encapsulation to the ML-KEM key of [certificate], a KEMRecipientInfo of RFC 9629 with ML-KEM by RFC 9936
+     * or, since 2.0.0, with composite ML-KEM by draft-ietf-lamps-pq-composite-kem-24: ML-KEM-768 with X25519 or
+     * ML-KEM-1024 with ECDH on P-384.
      *
-     * @property certificate the recipient's certificate with an ML-KEM-768 or ML-KEM-1024 key.
+     * It works where the platform offers ML-KEM: on the JVM, on native targets with OpenSSL 3.5 or later and on
+     * Node.js; browsers have no ML-KEM, and encryption there fails with an `UnsupportedAlgorithmException` instead of
+     * falling back to a classical recipient. The key derivation is HKDF with SHA-384 by default since 2.0.0, as CNSA
+     * 2.0 asks; pass [KdfAlgorithm.HkdfSha256] for a peer that only has the HKDF every receiver of RFC 9936 supports.
+     *
+     * @property certificate the recipient's certificate with an ML-KEM-768, ML-KEM-1024 or composite ML-KEM key.
      * @property kdf HKDF with SHA-256, SHA-384 or SHA-512.
      * @property wrap the AES key wrap of the content-encryption key.
      * @property isKeyIdentifierUsed true to name the certificate by its subject key identifier.
@@ -246,7 +260,7 @@ public sealed interface Recipient {
      */
     public class Kem(
         public val certificate: Certificate,
-        public val kdf: KdfAlgorithm = KdfAlgorithm.HkdfSha256,
+        public val kdf: KdfAlgorithm = KdfAlgorithm.HkdfSha384,
         public val wrap: KeyWrapAlgorithm = KeyWrapAlgorithm.Aes256Kw,
         public val isKeyIdentifierUsed: Boolean = false,
         public val userKeyingMaterial: ByteString? = null,

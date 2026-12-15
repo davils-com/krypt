@@ -91,6 +91,8 @@ internal object Algorithms {
     private val KEMS: Map<ObjectIdentifier, KemAlgorithm> = mapOf(
         CmsOids.ML_KEM_768 to KemAlgorithm.MlKem768,
         CmsOids.ML_KEM_1024 to KemAlgorithm.MlKem1024,
+        CmsOids.ML_KEM_768_X25519 to KemAlgorithm.MlKem768X25519,
+        CmsOids.ML_KEM_1024_P384 to KemAlgorithm.MlKem1024P384,
     )
 
     private val KEM_OIDS: Map<KemAlgorithm, ObjectIdentifier> = inverted(KEMS)

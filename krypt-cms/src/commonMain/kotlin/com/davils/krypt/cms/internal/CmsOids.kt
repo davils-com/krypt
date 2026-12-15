@@ -63,6 +63,8 @@ internal object CmsOids {
     val HKDF_SHA512: ObjectIdentifier = ObjectIdentifier.of("1.2.840.113549.1.9.16.3.30")
     val ML_KEM_768: ObjectIdentifier = ObjectIdentifier.of("2.16.840.1.101.3.4.4.2")
     val ML_KEM_1024: ObjectIdentifier = ObjectIdentifier.of("2.16.840.1.101.3.4.4.3")
+    val ML_KEM_768_X25519: ObjectIdentifier = ObjectIdentifier.of("1.3.6.1.5.5.7.6.58")
+    val ML_KEM_1024_P384: ObjectIdentifier = ObjectIdentifier.of("1.3.6.1.5.5.7.6.63")
     val ORI_KEM: ObjectIdentifier = ObjectIdentifier.of("1.2.840.113549.1.9.16.13.3")
 
     val PBKDF2: ObjectIdentifier = ObjectIdentifier.of("1.2.840.113549.1.5.12")

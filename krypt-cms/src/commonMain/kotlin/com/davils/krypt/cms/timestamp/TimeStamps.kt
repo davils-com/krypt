@@ -54,7 +54,7 @@ public class TimeStamps(public val crypto: Crypto, public val limits: CmsLimits 
      * Builds a request for a time stamp of [data].
      *
      * @param data the message whose digest is time-stamped.
-     * @param digest SHA-256, SHA-384 or SHA-512.
+     * @param digest SHA-256, SHA-384 or SHA-512; SHA-384 by default since 2.0.0.
      * @param policy the policy to ask for, or null for the authority's default.
      * @param isCertificateRequested true to ask for the authority's certificate in the token.
      * @param nonceBytes the size of a random nonce, [MINIMUM_NONCE_SIZE] to [MAXIMUM_NONCE_SIZE] bytes, or null.
@@ -64,7 +64,7 @@ public class TimeStamps(public val crypto: Crypto, public val limits: CmsLimits 
      */
     public suspend fun request(
         data: ByteString,
-        digest: DigestAlgorithm = DigestAlgorithm.Sha256,
+        digest: DigestAlgorithm = DigestAlgorithm.Sha384,
         policy: ObjectIdentifier? = null,
         isCertificateRequested: Boolean = true,
         nonceBytes: Int? = DEFAULT_NONCE_SIZE,

@@ -312,7 +312,7 @@ public class Cms(public val crypto: Crypto, public val limits: CmsLimits = CmsLi
      * password is tried with the first password recipient of the message only, so one decryption costs at most one
      * derivation of the most iterations the policy accepts, whatever the number of recipients; a message with more than
      * [CmsLimits.MAXIMUM_PASSWORD_RECIPIENTS] password recipients is refused as [CmsFailure.Malformed].
-     * ML-KEM recipients work on the JVM only.
+     * ML-KEM and composite ML-KEM recipients work where the platform offers ML-KEM, as [Recipient.Kem] describes.
      *
      * @param envelopedData the enveloped data.
      * @param credential the key, the key-encryption key or the password of a recipient.

@@ -25,6 +25,7 @@ import com.davils.krypt.cms.fixture.ENVELOPED_EC
 import com.davils.krypt.cms.fixture.ENVELOPED_KEK
 import com.davils.krypt.cms.fixture.ENVELOPED_RSA
 import com.davils.krypt.cms.fixture.KEM_RECIPIENT_CERTIFICATE
+import com.davils.krypt.cms.fixture.OAEP
 import com.davils.krypt.cms.fixture.RSA_RECIPIENT_CERTIFICATE
 import com.davils.krypt.cms.fixture.certificate
 import com.davils.krypt.cms.fixture.checkValue
@@ -61,12 +62,12 @@ class EnvelopedValuesTest : FunSpec({
         val ec = certificate(EC_RECIPIENT_CERTIFICATE)
         val kem = certificate(KEM_RECIPIENT_CERTIFICATE)
         checkValue(
-            value = Recipient.KeyTransport(rsa),
-            same = Recipient.KeyTransport(rsa),
+            value = Recipient.KeyTransport(rsa, OAEP),
+            same = Recipient.KeyTransport(rsa, OAEP),
             different = listOf(
-                Recipient.KeyTransport(ec),
+                Recipient.KeyTransport(ec, OAEP),
                 Recipient.KeyTransport(rsa, AsymmetricEncryptionAlgorithm.RsaOaepSha512),
-                Recipient.KeyTransport(rsa, isKeyIdentifierUsed = true),
+                Recipient.KeyTransport(rsa, OAEP, isKeyIdentifierUsed = true),
             ),
         ) shouldContain "RSAES-OAEP-SHA-256"
         shouldThrow<IllegalArgumentException> { Recipient.KeyTransport(rsa, AsymmetricEncryptionAlgorithm.RsaPkcs1) }
@@ -105,7 +106,7 @@ class EnvelopedValuesTest : FunSpec({
                 Recipient.Kem(kem, isKeyIdentifierUsed = true),
                 Recipient.Kem(kem, userKeyingMaterial = ByteString(1)),
             ),
-        ) shouldContain "HKDF-SHA-256"
+        ) shouldContain "HKDF-SHA-384"
     }
 
     test("credentials compare every property and show no secret") {

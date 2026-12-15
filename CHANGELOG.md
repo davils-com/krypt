@@ -101,6 +101,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   post-quantum keys.
 - **Breaking: a manifest hashes with the digest of the policy**, SHA-384 under `Modern`, unless the caller names
   one. A manifest names its digest, so existing manifests verify as before.
+- **Breaking: CMS protects keys post-quantum first.** `Recipient.Kem` takes composite ML-KEM keys of
+  draft-ietf-lamps-pq-composite-kem-24, ML-KEM-768 with X25519 and ML-KEM-1024 with ECDH on P-384, beside pure ML-KEM,
+  and derives with HKDF-SHA-384 by default; ML-KEM recipients now work on native targets and Node.js too.
+  `Recipient.KeyTransport` has no default algorithm any more, so RSA key transport is always an explicit choice.
+- **Breaking: a time-stamp request hashes with SHA-384 by default.** A time-stamping authority that accepts only
+  SHA-256 needs `digest = DigestAlgorithm.Sha256`.
 
 ## 1.2.1 - 2026-12-03
 

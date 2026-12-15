@@ -22,6 +22,7 @@ import com.davils.krypt.cms.CmsFailure
 import com.davils.krypt.cms.CmsLimits
 import com.davils.krypt.cms.ContentTypes
 import com.davils.krypt.cms.fixture.CONTENT
+import com.davils.krypt.cms.fixture.OAEP
 import com.davils.krypt.cms.fixture.Pki
 import com.davils.krypt.cms.fixture.cms
 import com.davils.krypt.cms.fixture.crypto
@@ -83,7 +84,7 @@ class EnvelopedTest : FunSpec({
         val kem = pki.takeIf { crypto.capabilities.supports(KemAlgorithm.MlKem768) }?.issue(KeyType.MlKem768, NAME)
         val ukm = "ukm".encodeToByteString()
         val recipients = listOfNotNull(
-            Recipient.KeyTransport(rsa.certificate),
+            Recipient.KeyTransport(rsa.certificate, OAEP),
             Recipient.KeyAgreement(p256.certificate, isKeyIdentifierUsed = true, userKeyingMaterial = ukm),
             Recipient.KeyAgreement(p384.certificate, digest = DigestAlgorithm.Sha384, wrap = KeyWrapAlgorithm.Aes128Kw),
             Recipient.Kek(ByteString(1), kek(KEK_BYTES)),
@@ -121,11 +122,11 @@ class EnvelopedTest : FunSpec({
         val rsa = pki.issue(KeyType.Rsa3072, NAME)
         val transport = cms.envelopCbc(
             CONTENT,
-            listOf(Recipient.KeyTransport(rsa.certificate)),
+            listOf(Recipient.KeyTransport(rsa.certificate, OAEP)),
             ContentEncryption.Aes128Cbc,
         )
         transport.version shouldBe 0
-        val keyed = Recipient.KeyTransport(rsa.certificate, isKeyIdentifierUsed = true)
+        val keyed = Recipient.KeyTransport(rsa.certificate, OAEP, isKeyIdentifierUsed = true)
         cms.envelopCbc(CONTENT, listOf(keyed), ContentEncryption.Aes128Cbc).version shouldBe 2
         val password = Recipient.Password(SecretText.of(SECRET), ITERATIONS)
         quick.envelopCbc(CONTENT, listOf(password), ContentEncryption.Aes128Cbc).version shouldBe PASSWORD_VERSION
@@ -141,7 +142,7 @@ class EnvelopedTest : FunSpec({
         val rsa = pki.issue(KeyType.Rsa3072, NAME)
         val ec = pki.issue(KeyType.P256, NAME)
         val recipients = listOf(
-            Recipient.KeyTransport(rsa.certificate),
+            Recipient.KeyTransport(rsa.certificate, OAEP),
             Recipient.KeyAgreement(ec.certificate),
             Recipient.Kek(ByteString(1), kek(KEK_BYTES)),
             Recipient.Password(SecretText.of(SECRET), ITERATIONS),
@@ -198,7 +199,8 @@ class EnvelopedTest : FunSpec({
         val pki = Pki.create()
         val ec = pki.issue(KeyType.P256, NAME)
         val ed = pki.issue(KeyType.Ed25519, NAME)
-        shouldThrow<IllegalArgumentException> { cms.envelop(CONTENT, listOf(Recipient.KeyTransport(ec.certificate))) }
+        val transport = Recipient.KeyTransport(ec.certificate, OAEP)
+        shouldThrow<IllegalArgumentException> { cms.envelop(CONTENT, listOf(transport)) }
         shouldThrow<IllegalArgumentException> { cms.envelop(CONTENT, listOf(Recipient.KeyAgreement(ed.certificate))) }
         shouldThrow<IllegalArgumentException> { cms.envelop(CONTENT, listOf(Recipient.Kem(ec.certificate))) }
         shouldThrow<IllegalArgumentException> {

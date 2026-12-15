@@ -65,7 +65,7 @@ private fun authority(pki: Pki, tsa: Identity): TimeStampAuthority = TimeStampAu
     policies = setOf(OTHER_POLICY),
     accuracy = Accuracy(seconds = 1),
     chain = listOf(pki.certificate),
-    digests = setOf(DigestAlgorithm.Sha256, DigestAlgorithm.Sha512),
+    digests = setOf(DigestAlgorithm.Sha384, DigestAlgorithm.Sha512),
 )
 
 private suspend fun manualToken(identity: Identity, isBound: Boolean): SignedData {
@@ -128,13 +128,13 @@ class TimeStampTest : FunSpec({
         rejected.failures shouldBe setOf(UNACCEPTED_POLICY)
         rejected.token shouldBe null
         timeStamps.verify(rejected, unknown).failureOrNull() shouldBe CmsFailure.TimeStampRejected
-        val sha384 = timeStamps.request(CONTENT, digest = DigestAlgorithm.Sha384)
-        timeStamps.decodeResponse(authority.respond(sha384)).value().failures shouldBe setOf(BAD_ALGORITHM)
+        val sha256 = timeStamps.request(CONTENT, digest = DigestAlgorithm.Sha256)
+        timeStamps.decodeResponse(authority.respond(sha256)).value().failures shouldBe setOf(BAD_ALGORITHM)
         timeStamps.decodeResponse(authority.respond(ByteString(1))).value().failures shouldBe setOf(BAD_DATA_FORMAT)
-        val hashed = crypto.digests.digest(CONTENT, DigestAlgorithm.Sha256)
+        val hashed = crypto.digests.digest(CONTENT, DigestAlgorithm.Sha384)
         val imprint = der {
             sequence {
-                sequence { objectIdentifier(CmsOids.SHA256) }
+                sequence { objectIdentifier(CmsOids.SHA384) }
                 octetString(hashed)
             }
         }

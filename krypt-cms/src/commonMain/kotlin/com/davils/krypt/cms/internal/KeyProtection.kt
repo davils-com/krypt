@@ -48,6 +48,8 @@ private const val ORIGINATOR_KEY: Int = 1
 private const val UKM: Int = 1
 private const val KEM_UKM: Int = 0
 
+private val KEM_FAMILIES: Set<KeyFamily> = setOf(KeyFamily.MlKem, KeyFamily.CompositeMlKem)
+
 internal class KeyProtection(private val crypto: Crypto) {
     suspend fun protect(recipient: Recipient, key: SecretBytes): ByteString = when (recipient) {
         is Recipient.KeyTransport -> transport(recipient, key)
@@ -181,7 +183,7 @@ internal class KeyProtection(private val crypto: Crypto) {
 
     private suspend fun kem(recipient: Recipient.Kem, key: SecretBytes): ByteString {
         val publicKey = keyOf(recipient.certificate)
-        require(publicKey.family == KeyFamily.MlKem) { "A KEM recipient has an ML-KEM key" }
+        require(publicKey.family in KEM_FAMILIES) { "A KEM recipient has an ML-KEM or a composite ML-KEM key" }
         val algorithm = crypto.kems.defaultFor(publicKey)
         val encapsulation = crypto.kems.encapsulate(publicKey, algorithm)
         val wrap = recipient.wrap

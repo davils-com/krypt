@@ -29,6 +29,7 @@ import com.davils.krypt.cms.signed.SignatureParameters
 import com.davils.krypt.cms.signed.SignedData
 import com.davils.krypt.cms.signed.VerifiedSigner
 import com.davils.krypt.core.SecretText
+import com.davils.krypt.core.algorithm.AsymmetricEncryptionAlgorithm
 import com.davils.krypt.core.encoding.Hex
 import com.davils.krypt.core.environment
 import com.davils.krypt.primitive.Crypto
@@ -46,6 +47,8 @@ internal val NOW: Instant = Instant.fromEpochSeconds(1_798_761_600L)
 internal val CONTENT: ByteString = CONTENT_TEXT.encodeToByteString()
 
 internal val crypto: Crypto = Crypto(environment { clock = FixedClock })
+
+internal val OAEP: AsymmetricEncryptionAlgorithm = AsymmetricEncryptionAlgorithm.RsaOaepSha256
 
 internal val cms: Cms = Cms(crypto)
 

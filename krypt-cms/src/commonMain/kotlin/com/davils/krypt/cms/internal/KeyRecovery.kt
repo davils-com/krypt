@@ -25,6 +25,7 @@ import com.davils.krypt.cms.enveloped.RecipientType
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.algorithm.KemAlgorithm
 import com.davils.krypt.core.algorithm.KeyFamily
+import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.algorithm.KeyWrapAlgorithm
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.primitive.key.PrivateKey
@@ -32,12 +33,11 @@ import com.davils.krypt.primitive.key.PublicKey
 import com.davils.krypt.primitive.key.SecretKey
 import kotlinx.io.bytestring.ByteString
 
-private const val ML_KEM_768_BITS: Int = 768
-private const val ML_KEM_1024_BITS: Int = 1_024
-
-private val KEM_BITS: Map<KemAlgorithm, Int> = mapOf(
-    KemAlgorithm.MlKem768 to ML_KEM_768_BITS,
-    KemAlgorithm.MlKem1024 to ML_KEM_1024_BITS,
+private val KEM_TYPES: Map<KemAlgorithm, KeyType> = mapOf(
+    KemAlgorithm.MlKem768 to KeyType.MlKem768,
+    KemAlgorithm.MlKem1024 to KeyType.MlKem1024,
+    KemAlgorithm.MlKem768X25519 to KeyType.MlKem768X25519,
+    KemAlgorithm.MlKem1024P384 to KeyType.MlKem1024P384,
 )
 
 private val ORIGINATORS: Map<KeyFamily, ObjectIdentifier> = mapOf(
@@ -181,7 +181,8 @@ internal class KeyRecovery(private val crypto: Crypto) {
     private suspend fun kem(candidate: Candidate.Kem): SecretBytes? {
         val recipient = candidate.recipient
         val privateKey = candidate.credential.privateKey
-        val isKem = privateKey.family == KeyFamily.MlKem && privateKey.bits == KEM_BITS.getValue(recipient.kem)
+        val type = KEM_TYPES[recipient.kem]
+        val isKem = type?.family == privateKey.family && type.bits == privateKey.bits && type.curve == privateKey.curve
         val shared = privateKey.takeIf { isKem }?.let { key ->
             crypto.kems.decapsulate(recipient = key, encapsulated = recipient.ciphertext, algorithm = recipient.kem)
         } ?: return null
