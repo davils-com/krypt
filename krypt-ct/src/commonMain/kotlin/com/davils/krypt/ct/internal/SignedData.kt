@@ -44,11 +44,15 @@ internal object SignedData {
         issuer: Certificate,
     ): ByteString {
         val entry = when (origin) {
-            SctOrigin.Embedded -> precertEntry(crypto = crypto, certificate = certificate, issuer = issuer)
+            SctOrigin.Embedded -> {
+                precertEntry(crypto = crypto, certificate = certificate, issuer = issuer)
+            }
 
-            SctOrigin.Tls, SctOrigin.Ocsp -> tls {
-                u16(X509_ENTRY)
-                vector24(certificate.encoded)
+            SctOrigin.Tls, SctOrigin.Ocsp -> {
+                tls {
+                    u16(X509_ENTRY)
+                    vector24(certificate.encoded)
+                }
             }
         }
         return tls {

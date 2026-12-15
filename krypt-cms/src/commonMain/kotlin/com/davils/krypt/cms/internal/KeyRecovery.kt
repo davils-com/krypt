@@ -54,19 +54,29 @@ internal class KeyRecovery(private val crypto: Crypto) {
     }
 
     suspend fun recover(candidate: Candidate.Usable): SecretBytes? = when (candidate) {
-        is Candidate.Transport -> transport(candidate)
+        is Candidate.Transport -> {
+            transport(candidate)
+        }
 
-        is Candidate.Agreement -> agreement(candidate)
+        is Candidate.Agreement -> {
+            agreement(candidate)
+        }
 
-        is Candidate.Kem -> kem(candidate)
+        is Candidate.Kem -> {
+            kem(candidate)
+        }
 
-        is Candidate.Kek -> unwrap(
-            kek = candidate.credential.key,
-            wrapped = candidate.recipient.encryptedKey,
-            wrap = candidate.recipient.wrap,
-        )
+        is Candidate.Kek -> {
+            unwrap(
+                kek = candidate.credential.key,
+                wrapped = candidate.recipient.encryptedKey,
+                wrap = candidate.recipient.wrap,
+            )
+        }
 
-        is Candidate.Password -> password(candidate)
+        is Candidate.Password -> {
+            password(candidate)
+        }
     }
 
     private fun certified(parsed: ParsedRecipient, credential: Credential.Certified): Candidate? {
@@ -105,21 +115,33 @@ internal class KeyRecovery(private val crypto: Crypto) {
     }
 
     private fun kek(parsed: ParsedRecipient, credential: Credential.Kek): Candidate? = when (parsed) {
-        is ParsedRecipient.Kek -> Candidate.Kek(parsed, credential).takeIf {
-            parsed.keyIdentifier == credential.keyIdentifier
+        is ParsedRecipient.Kek -> {
+            Candidate.Kek(parsed, credential).takeIf {
+                parsed.keyIdentifier == credential.keyIdentifier
+            }
         }
 
-        is ParsedRecipient.Unsupported -> Candidate.Unsupported.takeIf {
-            parsed.keyIdentifier == credential.keyIdentifier
+        is ParsedRecipient.Unsupported -> {
+            Candidate.Unsupported.takeIf {
+                parsed.keyIdentifier == credential.keyIdentifier
+            }
         }
 
-        is ParsedRecipient.Transport -> null
+        is ParsedRecipient.Transport -> {
+            null
+        }
 
-        is ParsedRecipient.Agreement -> null
+        is ParsedRecipient.Agreement -> {
+            null
+        }
 
-        is ParsedRecipient.Password -> null
+        is ParsedRecipient.Password -> {
+            null
+        }
 
-        is ParsedRecipient.Kem -> null
+        is ParsedRecipient.Kem -> {
+            null
+        }
     }
 
     private fun password(parsed: ParsedRecipient, credential: Credential.Password): Candidate? = when (parsed) {

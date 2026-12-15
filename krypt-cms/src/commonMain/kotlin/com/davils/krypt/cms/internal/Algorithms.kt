@@ -132,12 +132,16 @@ internal object Algorithms {
         sequence {
             objectIdentifier(CONTENT_OIDS.getValue(algorithm.encryption))
             when (algorithm.encryption.isAuthenticated) {
-                true -> sequence {
-                    octetString(algorithm.iv)
-                    integer(GCM_TAG_BYTES.toLong())
+                true -> {
+                    sequence {
+                        octetString(algorithm.iv)
+                        integer(GCM_TAG_BYTES.toLong())
+                    }
                 }
 
-                false -> octetString(algorithm.iv)
+                false -> {
+                    octetString(algorithm.iv)
+                }
             }
         }
     }

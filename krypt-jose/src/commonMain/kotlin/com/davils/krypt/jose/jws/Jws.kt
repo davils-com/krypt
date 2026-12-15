@@ -311,12 +311,16 @@ public class Jws(public val crypto: Crypto, public val limits: JoseLimits = Jose
     }
 
     private fun unencodedMembers(isEncoded: Boolean): List<Pair<String, JsonValue>> = when (isEncoded) {
-        true -> emptyList()
+        true -> {
+            emptyList()
+        }
 
-        false -> listOf(
-            HeaderNames.BASE64 to JsonValue.Bool(false),
-            HeaderNames.CRITICAL to JsonValue.Array(listOf(text(HeaderNames.BASE64))),
-        )
+        false -> {
+            listOf(
+                HeaderNames.BASE64 to JsonValue.Bool(false),
+                HeaderNames.CRITICAL to JsonValue.Array(listOf(text(HeaderNames.BASE64))),
+            )
+        }
     }
 
     private fun payloadPart(payload: ByteString, isEncoded: Boolean, isDetached: Boolean): String {

@@ -266,14 +266,18 @@ public class Jwt(public val crypto: Crypto, public val limits: JoseLimits = Jose
 
     private suspend fun verified(message: JwsMessage, validator: JwtValidator, keys: List<JoseKey>) =
         when (message.isCompact && message.isPayloadEncoded) {
-            true -> jws.verify(
-                message = message,
-                keys = keys,
-                algorithms = validator.algorithms,
-                critical = validator.critical,
-            )
+            true -> {
+                jws.verify(
+                    message = message,
+                    keys = keys,
+                    algorithms = validator.algorithms,
+                    critical = validator.critical,
+                )
+            }
 
-            false -> Outcome.Failure(JoseFailure.Malformed)
+            false -> {
+                Outcome.Failure(JoseFailure.Malformed)
+            }
         }
 
     private fun finish(

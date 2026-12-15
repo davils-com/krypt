@@ -118,12 +118,16 @@ public class Hpke internal constructor(private val crypto: Crypto) {
         checkPsk(psk, pskId)
         val isMlKem = !Dhkem.isDhkem(suite.kem)
         val secret = when (isMlKem) {
-            true -> crypto.kems.decapsulate(recipient = recipient, encapsulated = encapsulated, algorithm = suite.kem)
+            true -> {
+                crypto.kems.decapsulate(recipient = recipient, encapsulated = encapsulated, algorithm = suite.kem)
+            }
 
-            false -> Dhkem(
-                crypto,
-                suite.kem,
-            ).decapsulate(recipient = recipient, encapsulated = encapsulated, sender = sender)
+            false -> {
+                Dhkem(
+                    crypto,
+                    suite.kem,
+                ).decapsulate(recipient = recipient, encapsulated = encapsulated, sender = sender)
+            }
         } ?: return null
         val mode = modeOf(isAuthenticated = sender != null, hasPsk = psk != null)
         return secret.use { shared ->

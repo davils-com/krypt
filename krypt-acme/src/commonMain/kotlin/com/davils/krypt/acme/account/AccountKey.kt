@@ -94,9 +94,10 @@ public class AccountKey(
          * @throws IllegalArgumentException if the key does not sign by JOSE, as an X25519 or ML-KEM key.
          * @since 1.0.0
          */
-        public fun defaultAlgorithm(key: PrivateKey): JwsAlgorithm =
-            requireNotNull(key.publicKey?.let { publicKey -> SigningAlgorithms.defaultFor(publicKey) }) {
-                "A ${key.family} key does not sign ACME requests"
-            }
+        public fun defaultAlgorithm(key: PrivateKey): JwsAlgorithm {
+            val refusal = "A ${key.family} key does not sign ACME requests"
+            val publicKey = requireNotNull(key.publicKey) { refusal }
+            return requireNotNull(SigningAlgorithms.defaultFor(publicKey)) { refusal }
+        }
     }
 }

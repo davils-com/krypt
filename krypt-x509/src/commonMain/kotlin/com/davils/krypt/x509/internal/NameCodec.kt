@@ -103,22 +103,36 @@ internal object NameCodec {
 
     fun DerWriter.writeGeneralName(name: GeneralName) {
         when (name) {
-            is GeneralName.Dns -> ia5String(name.name, Tag.context(number = DNS, isConstructed = false))
+            is GeneralName.Dns -> {
+                ia5String(name.name, Tag.context(number = DNS, isConstructed = false))
+            }
 
-            is GeneralName.Email -> ia5String(name.address, Tag.context(number = EMAIL, isConstructed = false))
+            is GeneralName.Email -> {
+                ia5String(name.address, Tag.context(number = EMAIL, isConstructed = false))
+            }
 
-            is GeneralName.Uri -> ia5String(name.uri, Tag.context(number = URI, isConstructed = false))
+            is GeneralName.Uri -> {
+                ia5String(name.uri, Tag.context(number = URI, isConstructed = false))
+            }
 
-            is GeneralName.IpAddress -> octetString(name.bytes, Tag.context(number = IP_ADDRESS, isConstructed = false))
+            is GeneralName.IpAddress -> {
+                octetString(name.bytes, Tag.context(number = IP_ADDRESS, isConstructed = false))
+            }
 
-            is GeneralName.Directory -> explicit(DIRECTORY) { raw(name.name.encoded) }
+            is GeneralName.Directory -> {
+                explicit(DIRECTORY) { raw(name.name.encoded) }
+            }
 
-            is GeneralName.RegisteredId -> objectIdentifier(
-                name.id,
-                Tag.context(number = REGISTERED_ID, isConstructed = false),
-            )
+            is GeneralName.RegisteredId -> {
+                objectIdentifier(
+                    name.id,
+                    Tag.context(number = REGISTERED_ID, isConstructed = false),
+                )
+            }
 
-            is GeneralName.Other -> raw(name.encoded)
+            is GeneralName.Other -> {
+                raw(name.encoded)
+            }
         }
     }
 

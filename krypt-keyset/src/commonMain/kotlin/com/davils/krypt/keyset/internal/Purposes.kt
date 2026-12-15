@@ -49,18 +49,26 @@ internal object Purposes {
     }
 
     private fun namesOf(purpose: KeyPurpose): List<String> = when (purpose) {
-        is KeyPurpose.Aead -> listOf(AEAD, purpose.algorithm.name)
+        is KeyPurpose.Aead -> {
+            listOf(AEAD, purpose.algorithm.name)
+        }
 
-        is KeyPurpose.Mac -> listOf(MAC, purpose.algorithm.name)
+        is KeyPurpose.Mac -> {
+            listOf(MAC, purpose.algorithm.name)
+        }
 
-        is KeyPurpose.Signing -> listOf(SIGNING, purpose.type.name)
+        is KeyPurpose.Signing -> {
+            listOf(SIGNING, purpose.type.name)
+        }
 
-        is KeyPurpose.Hybrid -> listOf(
-            HYBRID,
-            purpose.suite.kem.name,
-            purpose.suite.kdf.name,
-            purpose.aead.name,
-        )
+        is KeyPurpose.Hybrid -> {
+            listOf(
+                HYBRID,
+                purpose.suite.kem.name,
+                purpose.suite.kdf.name,
+                purpose.aead.name,
+            )
+        }
     }
 
     private fun purposeOf(kind: String, names: List<String>): KeyPurpose? {

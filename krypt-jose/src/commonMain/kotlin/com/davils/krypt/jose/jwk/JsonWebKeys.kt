@@ -329,24 +329,28 @@ public class JsonWebKeys(public val crypto: Crypto, public val limits: JoseLimit
     )
 
     private suspend fun asymmetricKey(jwk: Jwk): Outcome<JoseKey, JoseFailure> = when (jwk.isPrivate) {
-        true -> privateKey(jwk).map { key ->
-            JoseKey.Private(
-                key = key,
-                keyId = jwk.keyId,
-                use = jwk.use,
-                operations = jwk.operations.toSet(),
-                algorithm = jwk.algorithm,
-            )
+        true -> {
+            privateKey(jwk).map { key ->
+                JoseKey.Private(
+                    key = key,
+                    keyId = jwk.keyId,
+                    use = jwk.use,
+                    operations = jwk.operations.toSet(),
+                    algorithm = jwk.algorithm,
+                )
+            }
         }
 
-        false -> publicKey(jwk).map { key ->
-            JoseKey.Public(
-                key = key,
-                keyId = jwk.keyId,
-                use = jwk.use,
-                operations = jwk.operations.toSet(),
-                algorithm = jwk.algorithm,
-            )
+        false -> {
+            publicKey(jwk).map { key ->
+                JoseKey.Public(
+                    key = key,
+                    keyId = jwk.keyId,
+                    use = jwk.use,
+                    operations = jwk.operations.toSet(),
+                    algorithm = jwk.algorithm,
+                )
+            }
         }
     }
 

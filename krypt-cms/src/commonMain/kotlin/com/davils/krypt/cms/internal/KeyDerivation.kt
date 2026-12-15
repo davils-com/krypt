@@ -77,15 +77,19 @@ internal object KeyDerivation {
     ): SecretBytes {
         val info = sharedInfo(wrap, userKeyingMaterial)
         return when (scheme.isHkdf) {
-            true -> crypto.derivations.hkdf(
-                inputKey = secret,
-                salt = userKeyingMaterial ?: ByteString(),
-                info = info,
-                length = wrap.keyBytes,
-                algorithm = HKDFS.getValue(scheme.digest),
-            )
+            true -> {
+                crypto.derivations.hkdf(
+                    inputKey = secret,
+                    salt = userKeyingMaterial ?: ByteString(),
+                    info = info,
+                    length = wrap.keyBytes,
+                    algorithm = HKDFS.getValue(scheme.digest),
+                )
+            }
 
-            false -> x963(crypto = crypto, secret = secret, digest = scheme.digest, info = info, length = wrap.keyBytes)
+            false -> {
+                x963(crypto = crypto, secret = secret, digest = scheme.digest, info = info, length = wrap.keyBytes)
+            }
         }
     }
 

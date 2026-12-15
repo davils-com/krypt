@@ -42,29 +42,37 @@ private const val KEK_BYTES: Int = 32
 internal class Wrapping(private val crypto: Crypto, private val limits: StreamLimits) {
     suspend fun wrap(recipient: Recipient, dataKey: SecretBytes, context: ByteString): RecipientEntry =
         when (recipient) {
-            is Recipient.Key -> RecipientEntry(
-                kind = KEY,
-                label = ByteString(),
-                wrapped = recipient.aead.encrypt(plaintext = plaintextOf(dataKey), associatedData = context),
-            )
+            is Recipient.Key -> {
+                RecipientEntry(
+                    kind = KEY,
+                    label = ByteString(),
+                    wrapped = recipient.aead.encrypt(plaintext = plaintextOf(dataKey), associatedData = context),
+                )
+            }
 
-            is Recipient.Hybrid -> RecipientEntry(
-                kind = HYBRID,
-                label = ByteString(),
-                wrapped = recipient.encrypter.encrypt(plaintext = plaintextOf(dataKey), associatedData = context),
-            )
+            is Recipient.Hybrid -> {
+                RecipientEntry(
+                    kind = HYBRID,
+                    label = ByteString(),
+                    wrapped = recipient.encrypter.encrypt(plaintext = plaintextOf(dataKey), associatedData = context),
+                )
+            }
 
-            is Recipient.Service -> RecipientEntry(
-                kind = SERVICE,
-                label = Octets.utf8(recipient.kms.keyUri),
-                wrapped = recipient.kms.encrypt(plaintext = dataKey, associatedData = context),
-            )
+            is Recipient.Service -> {
+                RecipientEntry(
+                    kind = SERVICE,
+                    label = Octets.utf8(recipient.kms.keyUri),
+                    wrapped = recipient.kms.encrypt(plaintext = dataKey, associatedData = context),
+                )
+            }
 
-            is Recipient.Password -> password(
-                recipient = recipient,
-                plaintext = plaintextOf(dataKey),
-                context = context,
-            )
+            is Recipient.Password -> {
+                password(
+                    recipient = recipient,
+                    plaintext = plaintextOf(dataKey),
+                    context = context,
+                )
+            }
         }
 
     fun passwords(entries: List<RecipientEntry>): Int = entries.count { entry -> entry.kind == PASSWORD }

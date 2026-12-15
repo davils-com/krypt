@@ -90,12 +90,16 @@ public class Kems internal constructor(private val crypto: Crypto) {
         crypto.permit(algorithm, AlgorithmUse.Verify)
         crypto.requireSupported(algorithm)
         return when (Dhkem.isDhkem(algorithm)) {
-            true -> Dhkem(
-                crypto,
-                algorithm,
-            ).decapsulate(recipient = recipient, encapsulated = encapsulated, sender = null)
+            true -> {
+                Dhkem(
+                    crypto,
+                    algorithm,
+                ).decapsulate(recipient = recipient, encapsulated = encapsulated, sender = null)
+            }
 
-            false -> mlKemDecapsulate(algorithm = algorithm, recipient = recipient, encapsulated = encapsulated)
+            false -> {
+                mlKemDecapsulate(algorithm = algorithm, recipient = recipient, encapsulated = encapsulated)
+            }
         }
     }
 

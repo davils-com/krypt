@@ -57,11 +57,15 @@ internal object References {
 
     fun DerWriter.writeRecipientKeyReference(reference: CertificateReference) {
         when (reference) {
-            is CertificateReference.KeyIdentifier -> constructed(RECIPIENT_KEY_ID) {
-                octetString(reference.keyIdentifier)
+            is CertificateReference.KeyIdentifier -> {
+                constructed(RECIPIENT_KEY_ID) {
+                    octetString(reference.keyIdentifier)
+                }
             }
 
-            is CertificateReference.IssuerSerial -> writeIssuerSerial(reference)
+            is CertificateReference.IssuerSerial -> {
+                writeIssuerSerial(reference)
+            }
         }
     }
 

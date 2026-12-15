@@ -75,9 +75,8 @@ public class PasswordHasher internal constructor(private val crypto: Crypto) {
         )
         val hash = derived.use { secret -> secret.reveal { bytes -> Base64.encode(bytes = bytes, padding = false) } }
         val salted = Base64.encode(bytes = salt, padding = false)
-        return "$SEPARATOR${identifierOf(
-            algorithm,
-        )}${SEPARATOR}i=$iterations,l=$HASH_BYTES$SEPARATOR$salted$SEPARATOR$hash"
+        val fields = listOf("", identifierOf(algorithm), "i=$iterations,l=$HASH_BYTES", salted, hash)
+        return fields.joinToString(separator = SEPARATOR.toString())
     }
 
     /**

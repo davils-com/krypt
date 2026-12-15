@@ -237,13 +237,21 @@ internal object ResponseCodec {
         sequence {
             writeCertId(response.certId)
             when (val status = response.status) {
-                CertificateStatus.Good -> element(GOOD_TAG, ByteString())
+                CertificateStatus.Good -> {
+                    element(GOOD_TAG, ByteString())
+                }
 
-                CertificateStatus.Unknown -> element(UNKNOWN_TAG, ByteString())
+                CertificateStatus.Unknown -> {
+                    element(UNKNOWN_TAG, ByteString())
+                }
 
-                is CertificateStatus.Revoked -> constructed(REVOKED_TAG) {
-                    generalizedTime(status.revokedAt)
-                    status.reason?.let { reason -> explicit(REASON) { integer(reason.code.toLong(), Tag.Enumerated) } }
+                is CertificateStatus.Revoked -> {
+                    constructed(REVOKED_TAG) {
+                        generalizedTime(status.revokedAt)
+                        status.reason?.let { reason ->
+                            explicit(REASON) { integer(reason.code.toLong(), Tag.Enumerated) }
+                        }
+                    }
                 }
             }
             generalizedTime(response.thisUpdate)

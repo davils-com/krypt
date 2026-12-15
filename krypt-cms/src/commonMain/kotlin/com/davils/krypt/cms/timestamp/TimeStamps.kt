@@ -224,13 +224,17 @@ public class TimeStamps(public val crypto: Crypto, public val limits: CmsLimits 
         val verified = mutableListOf<TimeStampToken>()
         val failure = signer.timeStampTokens.firstNotNullOfOrNull { encoded ->
             val outcome = when (val decoded = decodeToken(encoded)) {
-                is Outcome.Success -> verifyToken(
-                    token = decoded.value,
-                    data = signer.signature,
-                    parameters = parameters,
-                )
+                is Outcome.Success -> {
+                    verifyToken(
+                        token = decoded.value,
+                        data = signer.signature,
+                        parameters = parameters,
+                    )
+                }
 
-                is Outcome.Failure -> decoded
+                is Outcome.Failure -> {
+                    decoded
+                }
             }
             when (outcome) {
                 is Outcome.Success -> null.also { verified += outcome.value }

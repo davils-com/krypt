@@ -67,13 +67,17 @@ internal class TimeStampVerifier(private val cms: Cms) {
                 parameters = parameters.signature,
             )
         ) {
-            is Outcome.Success -> checked(
-                token = token,
-                certificate = verification.value.certificate,
-                expected = expected,
-            )
+            is Outcome.Success -> {
+                checked(
+                    token = token,
+                    certificate = verification.value.certificate,
+                    expected = expected,
+                )
+            }
 
-            is Outcome.Failure -> Outcome.Failure(verification.failure)
+            is Outcome.Failure -> {
+                Outcome.Failure(verification.failure)
+            }
         }
     }
 

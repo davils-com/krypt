@@ -54,12 +54,16 @@ private fun encoded(
             integer(SEGMENT)
             listOf(length).forEach { value ->
                 when (tooLong) {
-                    true -> integer(
-                        com.davils.krypt.asn1.DerInteger
-                            .ofMagnitude(ByteString(ByteArray(ROOT_BYTES) { 1 })),
-                    )
+                    true -> {
+                        integer(
+                            com.davils.krypt.asn1.DerInteger
+                                .ofMagnitude(ByteString(ByteArray(ROOT_BYTES) { 1 })),
+                        )
+                    }
 
-                    false -> integer(value)
+                    false -> {
+                        integer(value)
+                    }
                 }
             }
             integer(segments)
