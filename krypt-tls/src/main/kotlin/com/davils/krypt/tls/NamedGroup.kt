@@ -40,7 +40,7 @@ public enum class NamedGroup(
     public val isPostQuantum: Boolean = false,
 ) {
     /**
-     * SecP384r1MLKEM1024: ECDH on P-384 combined with ML-KEM-1024, of draft-ietf-tls-ecdhe-mlkem-04, where the JSSE
+     * SecP384r1MLKEM1024: ECDH on P-384 combined with ML-KEM-1024, of RFC 10024, where the JSSE
      * provider offers it; JDK 25 does not.
      *
      * @since 2.0.0
@@ -56,7 +56,7 @@ public enum class NamedGroup(
     X25519MlKem768("X25519MLKEM768", KemAlgorithm.MlKem768, isPostQuantum = true),
 
     /**
-     * SecP256r1MLKEM768: ECDH on P-256 combined with ML-KEM-768, of draft-ietf-tls-ecdhe-mlkem-04, where the JSSE
+     * SecP256r1MLKEM768: ECDH on P-256 combined with ML-KEM-768, of RFC 10024, where the JSSE
      * provider offers it; JDK 25 does not.
      *
      * @since 2.0.0

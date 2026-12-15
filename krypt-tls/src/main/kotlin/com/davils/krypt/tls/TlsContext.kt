@@ -275,7 +275,7 @@ public class TlsContext(public val configuration: TlsConfiguration) {
             algorithmName = configured.joinToString(separator = ", ") { group -> group.groupName },
             cause = null,
             hint = "The JSSE provider offers none of these groups. krypt never falls back to a classical key " +
-                "exchange by itself: use a provider with X25519MLKEM768, as JDK 24 and later, or name the " +
+                "exchange by itself: use a JSSE provider with a hybrid group such as X25519MLKEM768, or name the " +
                 "classical groups in namedGroups for a peer without a hybrid group",
         )
 }
