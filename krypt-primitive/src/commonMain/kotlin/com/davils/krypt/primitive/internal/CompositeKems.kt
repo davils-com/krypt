@@ -29,18 +29,22 @@ internal class CompositeKems(private val platform: Backend) {
         val traditionalCiphertext = ephemeral.publicKey.raw.toByteArray()
         val traditionalSecret = platform.agree(composite.traditionalAgreement, ephemeral.privateKey, traditionalKey)
         ephemeral.privateKey.destroy()
+        if (traditionalSecret == null) {
+            postQuantumSecret.fill(0)
+            throw platformRefusal()
+        }
         return try {
             val secret = combine(
                 composite = composite,
                 postQuantum = postQuantumSecret,
-                traditional = traditionalSecret ?: throw platformRefusal(),
+                traditional = traditionalSecret,
                 ciphertext = traditionalCiphertext,
                 publicKey = traditionalKey.raw,
             )
             secret to postQuantumCiphertext + traditionalCiphertext
         } finally {
             postQuantumSecret.fill(0)
-            traditionalSecret?.fill(0)
+            traditionalSecret.fill(0)
         }
     }
 
