@@ -17,6 +17,7 @@
 package com.davils.krypt.asn1.pem
 
 import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.core.encoding.Base64
 import kotlinx.io.bytestring.ByteString
@@ -120,7 +121,7 @@ public object Pem {
         val unterminated = PemFailure.Unterminated.takeIf { label != null && end == null }
         val invalidLabel = PemFailure.InvalidLabel.takeIf { label != null && !isLabel(label) }
         val tooMany = PemFailure.LimitExceeded.takeIf { block != null && count >= MAXIMUM_BLOCKS }
-        val malformed = (block as? Outcome.Failure)?.failure
+        val malformed = block?.failureOrNull()
         return invalidLabel ?: unterminated ?: tooMany ?: malformed
     }
 

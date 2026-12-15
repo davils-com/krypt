@@ -64,9 +64,15 @@ private suspend fun chain(
     return PolicyChain(root, authority, leaf)
 }
 
-private fun failureOf(result: PathValidation): PathFailure? = (result as? PathValidation.Invalid)?.failure
+private fun failureOf(result: PathValidation): PathFailure? = when (result) {
+    is PathValidation.Invalid -> result.failure
+    is PathValidation.Valid -> null
+}
 
-private fun policiesOf(result: PathValidation): Set<ObjectIdentifier>? = (result as? PathValidation.Valid)?.policies
+private fun policiesOf(result: PathValidation): Set<ObjectIdentifier>? = when (result) {
+    is PathValidation.Valid -> result.policies
+    is PathValidation.Invalid -> null
+}
 
 class PolicyTreeTest : FunSpec({
     test("a user policy is compared in the domain of the anchor, as the policy tree of RFC 5280 does") {

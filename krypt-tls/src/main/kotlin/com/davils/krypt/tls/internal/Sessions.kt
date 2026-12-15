@@ -24,14 +24,21 @@ import javax.net.ssl.SSLSession
 import javax.net.ssl.SSLSocket
 
 internal object Sessions {
-    fun of(socket: Socket?): SSLSession? = (socket as? SSLSocket)?.handshakeSession
+    fun of(socket: Socket?): SSLSession? {
+        val secured = socket as? SSLSocket ?: return null
+        return secured.handshakeSession
+    }
 
     fun of(engine: SSLEngine?): SSLSession? = engine?.handshakeSession
 
     fun requestedHost(session: SSLSession?): String? {
-        val names = (session as? ExtendedSSLSession)?.requestedServerNames.orEmpty()
+        val extended = session as? ExtendedSSLSession ?: return null
+        val names = extended.requestedServerNames.orEmpty()
         return names.filterIsInstance<SNIHostName>().firstOrNull()?.asciiName
     }
 
-    fun staples(session: SSLSession?): List<ByteArray> = (session as? ExtendedSSLSession)?.statusResponses.orEmpty()
+    fun staples(session: SSLSession?): List<ByteArray> {
+        val extended = session as? ExtendedSSLSession ?: return emptyList()
+        return extended.statusResponses.orEmpty()
+    }
 }

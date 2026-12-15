@@ -202,7 +202,7 @@ public class Pkcs12(public val crypto: Crypto, public val limits: KeystoreLimits
     private suspend fun assemble(bags: List<SafeBag>, password: SecretText, budget: PasswordBudget): Pkcs12Store {
         val found = bags.mapNotNull { bag -> certificateOf(bag) }
         val keys = bags.mapNotNull { bag ->
-            (bag.value as? BagValue.Key)?.let { value ->
+            bag.value.keyOrNull()?.let { value ->
                 val key = keyOf(value = value, password = password, budget = budget)
                 keyEntry(key = key, attributes = bag.attributes, found = found)
             }

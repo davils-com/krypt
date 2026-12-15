@@ -19,7 +19,11 @@ package com.davils.krypt.keystore.internal
 import kotlinx.io.bytestring.ByteString
 
 internal sealed interface BagValue {
-    data class Key(val encoded: ByteString, val isEncrypted: Boolean) : BagValue
+    fun keyOrNull(): Key? = null
+
+    data class Key(val encoded: ByteString, val isEncrypted: Boolean) : BagValue {
+        override fun keyOrNull(): Key = this
+    }
 
     data class Cert(val encoded: ByteString) : BagValue
 

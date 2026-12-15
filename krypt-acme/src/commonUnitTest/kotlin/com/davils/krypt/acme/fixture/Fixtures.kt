@@ -21,6 +21,7 @@ import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.kore.testing.TestClock
 import com.davils.krypt.acme.AcmeClient
+import com.davils.krypt.acme.AcmeError
 import com.davils.krypt.acme.AcmeFailure
 import com.davils.krypt.acme.AcmeLimits
 import com.davils.krypt.acme.AcmeProblem
@@ -55,4 +56,7 @@ internal fun <T> Outcome<T, AcmeFailure>.value(): T = checkNotNull(getOrNull()) 
 
 internal fun Outcome<*, AcmeFailure>.failure(): AcmeFailure? = failureOrNull()
 
-internal fun Outcome<*, AcmeFailure>.problem(): AcmeProblemType? = (failureOrNull() as? AcmeProblem)?.kind
+internal fun Outcome<*, AcmeFailure>.problem(): AcmeProblemType? = when (val failure = failureOrNull()) {
+    is AcmeProblem -> failure.kind
+    is AcmeError, null -> null
+}

@@ -51,7 +51,10 @@ private fun validator(
     limits = limits,
 )
 
-private fun failureOf(result: PathValidation): PathFailure? = (result as? PathValidation.Invalid)?.failure
+private fun failureOf(result: PathValidation): PathFailure? = when (result) {
+    is PathValidation.Invalid -> result.failure
+    is PathValidation.Valid -> null
+}
 
 class PathWorkTest : FunSpec({
     test("path building stops when its units of work are spent") {

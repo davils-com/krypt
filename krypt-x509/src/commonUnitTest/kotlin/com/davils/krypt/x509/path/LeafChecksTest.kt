@@ -31,7 +31,10 @@ private const val LATER_DAYS: Int = 400
 private fun validator(root: Authority): PathValidator =
     PathValidator(crypto = crypto, anchors = listOf(TrustAnchor.of(root.certificate)))
 
-private fun failureOf(result: PathValidation): PathFailure? = (result as? PathValidation.Invalid)?.failure
+private fun failureOf(result: PathValidation): PathFailure? = when (result) {
+    is PathValidation.Invalid -> result.failure
+    is PathValidation.Valid -> null
+}
 
 private fun serving(): ValidationParameters = ValidationParameters(at = NOW, purpose = KeyPurposes.ServerAuth)
 
@@ -47,7 +50,11 @@ class LeafChecksTest : FunSpec({
         failureOf(validator(root).validate(root.certificate, parameters = serving())) shouldBe PathFailure.Purpose
         val clients = ValidationParameters(at = NOW, purpose = KeyPurposes.ClientAuth)
         val valid = validator(root).validate(root.certificate, parameters = clients)
-        (valid as? PathValidation.Valid)?.path shouldBe listOf(root.certificate)
+        val path = when (valid) {
+            is PathValidation.Valid -> valid.path
+            is PathValidation.Invalid -> null
+        }
+        path shouldBe listOf(root.certificate)
     }
 
     test("a trust anchor as the end entity needs the key usage of the purpose") {

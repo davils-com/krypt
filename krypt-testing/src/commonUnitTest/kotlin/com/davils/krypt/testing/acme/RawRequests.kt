@@ -23,6 +23,7 @@ import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.acme.AcmeClient
+import com.davils.krypt.acme.AcmeError
 import com.davils.krypt.acme.AcmeFailure
 import com.davils.krypt.acme.AcmeMethod
 import com.davils.krypt.acme.AcmeProblem
@@ -65,7 +66,10 @@ internal suspend fun key(): AccountKey = AccountKey(crypto.keys.generate(KeyType
 internal fun clientOf(server: FakeAcmeServer): AcmeClient =
     AcmeClient(transport = server, directoryUrl = server.directoryUrl, crypto = crypto)
 
-internal fun Outcome<*, AcmeFailure>.problem(): AcmeProblemType? = (failureOrNull() as? AcmeProblem)?.kind
+internal fun Outcome<*, AcmeFailure>.problem(): AcmeProblemType? = when (val failure = failureOrNull()) {
+    is AcmeProblem -> failure.kind
+    is AcmeError, null -> null
+}
 
 internal fun <T> Outcome<T, AcmeFailure>.value(): T = checkNotNull(getOrNull()) { "Expected a success: $this" }
 
@@ -84,7 +88,7 @@ internal fun jsonText(value: String): JsonValue.Text = JsonValue.Text(value)
 
 internal fun AcmeResponse.code(): String {
     val json = StrictJson.decodeObject(body).getOrNull()
-    val type = (json?.get("type") as? JsonValue.Text)?.value
+    val type = json?.get("type")?.textOrNull()
     return type?.removePrefix(ERROR_PREFIX) ?: OK
 }
 

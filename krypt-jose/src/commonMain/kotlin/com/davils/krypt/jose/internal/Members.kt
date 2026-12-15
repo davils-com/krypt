@@ -19,11 +19,26 @@ package com.davils.krypt.jose.internal
 import com.davils.krypt.jose.JsonValue
 import kotlinx.io.bytestring.ByteString
 
-internal fun JsonValue.Object.textOf(name: String): String? = (this[name] as? JsonValue.Text)?.value
+internal fun JsonValue?.textOrNull(): String? = when (this) {
+    is JsonValue.Text -> value
+    is JsonValue.Integer, is JsonValue.Bool, JsonValue.Null, is JsonValue.Array, is JsonValue.Object, null -> null
+}
+
+internal fun JsonValue?.integerOrNull(): Long? = when (this) {
+    is JsonValue.Integer -> value
+    is JsonValue.Text, is JsonValue.Bool, JsonValue.Null, is JsonValue.Array, is JsonValue.Object, null -> null
+}
+
+internal fun JsonValue?.itemsOrNull(): List<JsonValue>? = when (this) {
+    is JsonValue.Array -> items
+    is JsonValue.Text, is JsonValue.Integer, is JsonValue.Bool, JsonValue.Null, is JsonValue.Object, null -> null
+}
+
+internal fun JsonValue.Object.textOf(name: String): String? = this[name].textOrNull()
 
 internal fun JsonValue.Object.stringsOf(name: String): List<String>? {
-    val items = (this[name] as? JsonValue.Array)?.items ?: return null
-    return items.mapNotNull { item -> (item as? JsonValue.Text)?.value }
+    val items = this[name].itemsOrNull() ?: return null
+    return items.filterIsInstance<JsonValue.Text>().map { item -> item.value }
 }
 
 internal fun JsonValue.Object.text(name: String): String? {

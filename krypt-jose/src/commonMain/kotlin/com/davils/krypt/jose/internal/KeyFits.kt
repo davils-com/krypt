@@ -28,11 +28,25 @@ private const val BYTE_BITS: Int = 8
 internal fun isPairOf(privateKey: PrivateKey, publicKey: PublicKey): Boolean =
     privateKey.family == publicKey.family && privateKey.curve == publicKey.curve
 
-internal fun rsaKey(key: JoseKey): PrivateKey? =
-    (key as? JoseKey.Private)?.let { found -> found.key.takeIf { found.key.family == KeyFamily.Rsa } }
+internal fun publicOf(key: JoseKey): PublicKey? = when (key) {
+    is JoseKey.Public -> key.key
+    is JoseKey.Private, is JoseKey.Secret, is JoseKey.Password -> null
+}
+
+internal fun privateOf(key: JoseKey): PrivateKey? = when (key) {
+    is JoseKey.Private -> key.key
+    is JoseKey.Public, is JoseKey.Secret, is JoseKey.Password -> null
+}
+
+internal fun secretOf(key: JoseKey): SecretKey? = when (key) {
+    is JoseKey.Secret -> key.key
+    is JoseKey.Public, is JoseKey.Private, is JoseKey.Password -> null
+}
+
+internal fun rsaKey(key: JoseKey): PrivateKey? = privateOf(key)?.takeIf { found -> found.family == KeyFamily.Rsa }
 
 internal fun fittingSecret(key: JoseKey, bytes: Int): SecretKey? =
-    (key as? JoseKey.Secret)?.let { found -> found.key.takeIf { found.key.bits == bytes * BYTE_BITS } }
+    secretOf(key)?.takeIf { found -> found.bits == bytes * BYTE_BITS }
 
 internal val SIGNING: Set<KeyOperation> = setOf(KeyOperation.Sign)
 

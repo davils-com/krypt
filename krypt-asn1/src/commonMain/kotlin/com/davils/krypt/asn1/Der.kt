@@ -17,6 +17,7 @@
 package com.davils.krypt.asn1
 
 import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.asn1.internal.ReadContext
 import kotlinx.io.bytestring.ByteString
 
@@ -69,7 +70,7 @@ public object Der {
         block: DerReader.() -> T,
     ): T? {
         val outcome = decode(bytes = bytes, limits = limits, block = block)
-        return (outcome as? Outcome.Success)?.value
+        return outcome.getOrNull()
     }
 
     /**

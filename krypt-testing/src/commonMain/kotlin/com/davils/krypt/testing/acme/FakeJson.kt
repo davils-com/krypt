@@ -26,14 +26,23 @@ internal fun text(value: String?): JsonValue.Text? = value?.let { found -> JsonV
 internal fun texts(values: List<String>): JsonValue.Array =
     JsonValue.Array(values.map { value -> JsonValue.Text(value) })
 
-internal fun JsonValue.Object.textOf(name: String): String? = (this[name] as? JsonValue.Text)?.value
+internal fun JsonValue.Object.textOf(name: String): String? = this[name]?.textOrNull()
 
 internal fun JsonValue.Object.objectOf(name: String): JsonValue.Object? = this[name] as? JsonValue.Object
 
-internal fun JsonValue.Object.itemsOf(name: String): List<JsonValue> = (this[name] as? JsonValue.Array)?.items.orEmpty()
+internal fun JsonValue.Object.itemsOf(name: String): List<JsonValue> = when (val value = this[name]) {
+    is JsonValue.Array -> value.items
+    is JsonValue.Text, is JsonValue.Integer, is JsonValue.Bool, JsonValue.Null, is JsonValue.Object, null -> emptyList()
+}
 
-internal fun JsonValue.Object.longOf(name: String): Long? = (this[name] as? JsonValue.Integer)?.value
+internal fun JsonValue.Object.longOf(name: String): Long? = when (val value = this[name]) {
+    is JsonValue.Integer -> value.value
+    is JsonValue.Text, is JsonValue.Bool, JsonValue.Null, is JsonValue.Array, is JsonValue.Object, null -> null
+}
 
 internal fun JsonValue.Object.isTrue(name: String): Boolean = this[name] == JsonValue.Bool(true)
 
-internal fun JsonValue.textOrNull(): String? = (this as? JsonValue.Text)?.value
+internal fun JsonValue.textOrNull(): String? = when (this) {
+    is JsonValue.Text -> value
+    is JsonValue.Integer, is JsonValue.Bool, JsonValue.Null, is JsonValue.Array, is JsonValue.Object -> null
+}

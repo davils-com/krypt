@@ -158,7 +158,7 @@ internal class KeyManagement(
         val encryption = wrapping.encryption
         val cek = wrapping.cek
         val header = wrapping.header
-        val publicKey = requireNotNull((recipient.key as? JoseKey.Public)?.key) { "ECDH-ES encrypts to a public key" }
+        val publicKey = requireNotNull(publicOf(recipient.key)) { "ECDH-ES encrypts to a public key" }
         val type = KeyType.entries.firstOrNull { type ->
             type.family == publicKey.family && type.curve == publicKey.curve && type.family in AGREEMENT_FAMILIES
         }
@@ -178,9 +178,7 @@ internal class KeyManagement(
     }
 
     private suspend fun rsaWrapped(key: JoseKey, cek: SecretBytes): Wrapped {
-        val publicKey = (key as? JoseKey.Public)?.let { found ->
-            found.key.takeIf { found.key.family == KeyFamily.Rsa }
-        }
+        val publicKey = publicOf(key)?.takeIf { found -> found.family == KeyFamily.Rsa }
         requireNotNull(publicKey) { "RSA-OAEP-256 encrypts to an RSA public key" }
         val encrypted = cek.reveal { bytes ->
             crypto.encryptions.encrypt(publicKey = publicKey, plaintext = ByteString(bytes), algorithm = OAEP)
@@ -240,9 +238,7 @@ internal class KeyManagement(
 
     private suspend fun agreedBack(attempt: Attempt): Unwrapped? {
         val publicKey = invariant(attempt.parts.ephemeralKey)
-        val privateKey = (attempt.key as? JoseKey.Private)?.let { found ->
-            found.key.takeIf { isPairOf(found.key, publicKey) }
-        }
+        val privateKey = privateOf(attempt.key)?.takeIf { found -> isPairOf(found, publicKey) }
         return privateKey?.let { found ->
             Unwrapped(agreedKey(attempt = attempt, privateKey = found, publicKey = publicKey))
         }

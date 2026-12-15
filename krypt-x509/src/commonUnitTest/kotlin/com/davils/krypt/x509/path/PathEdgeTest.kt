@@ -52,7 +52,10 @@ private val AT: ValidationParameters = ValidationParameters(at = NOW)
 private fun validator(root: Authority, limits: X509Limits = X509Limits.Default): PathValidator =
     PathValidator(crypto = crypto, anchors = listOf(TrustAnchor.of(root.certificate)), limits = limits)
 
-private fun failureOf(result: PathValidation): PathFailure? = (result as? PathValidation.Invalid)?.failure
+private fun failureOf(result: PathValidation): PathFailure? = when (result) {
+    is PathValidation.Invalid -> result.failure
+    is PathValidation.Valid -> null
+}
 
 class PathEdgeTest : FunSpec({
     test("algorithms and keys the policy forbids fail the path") {

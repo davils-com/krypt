@@ -25,7 +25,7 @@ internal fun JsonValue.Object.audienceOf(): List<String> {
 }
 
 internal fun JsonValue.Object.instantOf(name: String): Instant? =
-    (this[name] as? JsonValue.Integer)?.let { date -> Instant.fromEpochSeconds(date.value) }
+    this[name].integerOrNull()?.let { seconds -> Instant.fromEpochSeconds(seconds) }
 
 internal fun checkClaims(claims: JsonValue.Object) {
     ClaimNames.TEXTS.forEach { name -> claims.text(name) }

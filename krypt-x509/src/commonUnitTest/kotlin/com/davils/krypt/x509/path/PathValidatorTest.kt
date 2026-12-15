@@ -49,7 +49,10 @@ private val UNKNOWN: ObjectIdentifier = ObjectIdentifier.of("1.3.6.1.4.1.99999.9
 private fun validator(root: Authority, revocation: RevocationChecker? = null): PathValidator =
     PathValidator(crypto = crypto, anchors = listOf(TrustAnchor.of(root.certificate)), revocation = revocation)
 
-private fun failureOf(result: PathValidation): PathFailure? = (result as? PathValidation.Invalid)?.failure
+private fun failureOf(result: PathValidation): PathFailure? = when (result) {
+    is PathValidation.Invalid -> result.failure
+    is PathValidation.Valid -> null
+}
 
 private const val DOMAIN: String = "example.com"
 private const val SUBDOMAINS: String = ".example.com"

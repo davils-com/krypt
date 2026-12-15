@@ -262,7 +262,7 @@ public class MaterialReloader(
     }
 
     private fun Outcome<*, *>.isTransient(): Boolean {
-        val failure = (this as? Outcome.Failure<*>)?.failure
+        val failure = failureOrNull()
         return failure == MaterialFailure.Missing || failure == MaterialFailure.Unavailable
     }
 
