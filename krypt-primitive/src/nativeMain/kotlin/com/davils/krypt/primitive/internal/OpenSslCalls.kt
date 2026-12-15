@@ -19,7 +19,6 @@
 package com.davils.krypt.primitive.internal
 
 import com.davils.krypt.primitive.internal.openssl.ERR_clear_error
-import com.davils.krypt.primitive.internal.openssl.ERR_get_error
 import com.davils.krypt.primitive.internal.openssl.OPENSSL_cleanse
 import kotlinx.cinterop.CPointed
 import kotlinx.cinterop.CPointer
@@ -37,8 +36,10 @@ import kotlinx.cinterop.value
 
 private const val HEX: Int = 16
 
+internal expect fun lastErrorCode(): ULong
+
 internal fun refuse(operation: String): Nothing {
-    val code = ERR_get_error().toString(radix = HEX)
+    val code = lastErrorCode().toString(radix = HEX)
     ERR_clear_error()
     throw OpenSslRefusal(operation = operation, code = code)
 }
