@@ -201,7 +201,9 @@ passwords, names and every field of every protocol message.
   as the response cache of `krypt-ocsp`, the transport retry of `krypt-acme`, the conflict retry of `krypt-keyset` and
   the reload retry of `krypt-tls`; IP addresses are read by `konnect-internet-protocol`. krypt depends on no
   cryptography library: a provider such as BouncyCastle is the caller's choice.
-- Only `repo.davils.com` serves `com.davils`, through `exclusiveContent`; nothing is resolved from `mavenLocal()`.
+- Only `repo.davils.com` serves `com.davils`, through `exclusiveContent`; nothing is resolved from `mavenLocal()`. A
+  local build installed by `kreateLocalPublish` comes only through the repository the Kreate settings plugin
+  declares, and only while local mode is on, never in CI.
 - After a dependency changes, refresh the locks and the verification metadata in one run and review what changed:
 
   ```bash
@@ -209,7 +211,9 @@ passwords, names and every field of every protocol message.
   ```
 
 - krypt builds only with released versions of Kreate and the Davils libraries it uses, trusted by the Davils release key
-  `36F578E8AD2D4391E0FA6C18154C625FAD370063`; no trust rule for unsigned snapshots is ever added.
+  `36F578E8AD2D4391E0FA6C18154C625FAD370063`. The one exception for unsigned builds is the exact trust rule of Kreate
+  for `-local-SNAPSHOT` builds, which the pipeline removes before every CI build; no other trust rule for unsigned
+  or snapshot artifacts is ever added.
 - An `ignore` rule of the assurance gate has a reason, the exact module and an expiry no more than six months ahead.
   CRITICAL and HIGH findings can never be ignored.
 - Every standard krypt names is declared in `build-logic/src/main/kotlin/krypt.standards.gradle.kts` and reviewed with
