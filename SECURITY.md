@@ -52,6 +52,31 @@ policy that is checked on every creation, decoding and verification, budgets for
 building, constant-time comparison of secrets and tags, failures that carry no detail, secrets that wipe themselves,
 code of the application that runs contained, and text from callers that is escaped through `SafeText` of Kore.
 
+### Quantum computers
+
+krypt assumes an attacker who records traffic and stored ciphertext today and may own a cryptographically relevant
+quantum computer later ("harvest now, decrypt later"), and who would then forge signatures of RSA, ECDSA and EdDSA. So
+every new asymmetric operation of the default policy is hybrid: composite ML-DSA-87 with ECDSA P-384 of RFC 10073
+signs, and composite ML-KEM-1024 with ECDH P-384 encapsulates. A composite holds as long as either component holds, so
+a flaw found in the young lattice schemes does not expose what the traditional half still protects, and a quantum
+computer does not expose what the lattice half protects. Both components of a composite signature are always
+verified, and a composite signature never verifies as one of its components alone.
+
+What is not covered:
+
+- **The JVM runs composite ML-DSA only with a provider that has an ML-DSA context.** The JDK lacks one, so composite
+  signing and verification there throw `UnsupportedAlgorithmException` with a hint; krypt never signs with a
+  traditional algorithm instead.
+- **Browsers** have no ML-DSA or ML-KEM. An application that serves them chooses `Compatible` and gives up the
+  protection for that use.
+- **The TLS handshake is authenticated traditionally.** JSSE has no ML-DSA signature schemes yet. The key exchange is
+  hybrid, which is what recorded traffic needs; the handshake signature must only resist an attacker during the
+  handshake. The certificate chain above the leaf may be composite and is checked by krypt's own path validation.
+- **Certificate Transparency** and the thumbprints and fingerprints of JOSE, COSE and X.509 stay as their standards
+  define them, with traditional signatures and SHA-256.
+- **JWE, COSE encryption and composite ML-DSA in COSE** stay traditional until their standards assign post-quantum
+  identifiers.
+
 ### What the application is responsible for
 
 - **The policy.** `Modern` is the default. A weaker policy, an opt-in to `@LegacyCryptography`, an opt-in such as
@@ -134,9 +159,10 @@ The following are **not** vulnerabilities in krypt:
   intermediate values still pass through `ByteString`, which cannot be wiped, such as the plaintext of an AEAD
   primitive, and the PEM text of a private key passes through a `String`. On Wasm, a key imported into WebCrypto lives
   in the host. Use non-extractable keys, an HSM or a KMS where this matters.
-- **The platforms differ.** WebCrypto lacks incremental digests, SHA-3, ChaCha20-Poly1305, Ed448, X448, ML-KEM and
-  ML-DSA, and some hosts lack AES-192; `Crypto.capabilities` reports what is available, and an unavailable algorithm
-  throws `UnsupportedAlgorithmException`. Bulk data is hashed in segments, so it works on both targets.
+- **The platforms differ.** WebCrypto lacks incremental digests, ChaCha20-Poly1305, Ed448 and X448, the WebCrypto
+  of browsers also SHA-3, ML-KEM and ML-DSA, and some hosts lack AES-192; `Crypto.capabilities` reports what is
+  available, `Crypto.capabilities.postQuantum()` how ready the platform is for post-quantum cryptography, and an
+  unavailable algorithm throws `UnsupportedAlgorithmException`. Bulk data is hashed in segments, so it works on both targets.
 - **Password hashing is PBKDF2.** Neither JCA nor WebCrypto offers Argon2 or scrypt, and krypt implements no primitive
   of its own. The stored hash records its parameters, so a verification reports `ValidButOutdated` when a stronger
   setting is due.
@@ -153,9 +179,11 @@ The following are **not** vulnerabilities in krypt:
   RSA1_5 or `zip`; COSE no AES-CCM, AES-MAC or countersignatures; CMS no RSA PKCS #1 v1.5 key transport, and Ed448
   only without signed attributes. Time-stamp tokens in signed manifests of `KRYPT/1` are carried, not verified.
 - **Protocols.** The ACME client has no pre-authorization and no CAA account binding, and its polling is bounded per
-  call, not in total: wrap it in `withTimeout`. krypt-spiffe speaks no Workload API and validates JWT-SVIDs with RSA,
-  RSA-PSS and ECDSA only.
-- **HPKE with ML-KEM** uses the identifiers of the current Internet-Draft and may change with the final RFC.
+  call, not in total: wrap it in `withTimeout`. krypt-spiffe speaks no Workload API, and validates JWT-SVIDs with RSA,
+  RSA-PSS, ECDSA and, ahead of the specification, ML-DSA and composite ML-DSA.
+- **Hybrid KEMs and composite signatures in JOSE** use the identifiers of Internet-Drafts, draft-ietf-hpke-pq-05,
+  draft-ietf-lamps-pq-composite-kem-24 and draft-ietf-jose-pq-composite-sigs-07, and may change with the final RFCs.
+  MLKEM768-P256 is not offered, because its drafts disagree on the size of its seed.
 - `@DavilsInternal` is a compile-time opt-in, not an access boundary, and Kotlin `internal` is public in JVM bytecode.
   No `module-info.java` of krypt exports an `internal` package.
 

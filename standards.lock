@@ -2,6 +2,51 @@
     "schemaVersion": 1,
     "standards": [
         {
+            "id": "draft:draft-ietf-hpke-pq",
+            "reviewedOn": "2026-12-15",
+            "note": "Reviewed for the post-quantum defaults of krypt 2.0.0.",
+            "snapshot": {
+                "title": "Post-Quantum and Post-Quantum/Traditional Hybrid Algorithms for HPKE",
+                "status": "Active",
+                "revision": "05",
+                "published": "2026-07-06",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
+            "id": "draft:draft-ietf-jose-pq-composite-sigs",
+            "reviewedOn": "2026-12-15",
+            "note": "Reviewed for the post-quantum defaults of krypt 2.0.0.",
+            "snapshot": {
+                "title": "PQ/T Hybrid Composite Signatures for JOSE and COSE",
+                "status": "Active",
+                "revision": "07",
+                "published": "2026-11-23",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
+            "id": "draft:draft-ietf-lamps-pq-composite-kem",
+            "reviewedOn": "2026-12-15",
+            "note": "Reviewed for the post-quantum defaults of krypt 2.0.0.",
+            "snapshot": {
+                "title": "Composite ML-KEM for use in X.509 Public Key Infrastructure",
+                "status": "Active",
+                "revision": "24",
+                "published": "2026-12-10",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
             "id": "github:spiffe/spiffe",
             "reviewedOn": "2026-11-22",
             "note": "Reviewed for krypt-spiffe: SPIFFE-ID, X509-SVID, JWT-SVID, trust domain and bundle, federation and Workload API.",
@@ -25,6 +70,22 @@
                 "replacedBy": [],
                 "updatedBy": [],
                 "errata": {}
+            }
+        },
+        {
+            "id": "rfc:10073",
+            "reviewedOn": "2026-12-15",
+            "note": "Reviewed for the post-quantum defaults of krypt 2.0.0.",
+            "snapshot": {
+                "title": "Composite Module-Lattice-Based Digital Signature Algorithm (ML-DSA) for Use in X.509 Public Key Infrastructure",
+                "status": "PROPOSED STANDARD",
+                "published": "November 2026",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "9300": "REPORTED"
+                }
             }
         },
         {
@@ -1634,6 +1695,23 @@
             }
         },
         {
+            "id": "rfc:9935",
+            "reviewedOn": "2026-12-15",
+            "note": "Reviewed for the post-quantum defaults of krypt 2.0.0.",
+            "snapshot": {
+                "title": "Internet X.509 Public Key Infrastructure - Algorithm Identifiers for the Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM)",
+                "status": "PROPOSED STANDARD",
+                "published": "March 2026",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "9020": "REJECTED",
+                    "9021": "REJECTED"
+                }
+            }
+        },
+        {
             "id": "rfc:9936",
             "reviewedOn": "2026-11-22",
             "note": "Reviewed for krypt-cms.",
@@ -1641,6 +1719,20 @@
                 "title": "Use of ML-KEM in the Cryptographic Message Syntax (CMS)",
                 "status": "PROPOSED STANDARD",
                 "published": "March 2026",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
+            "id": "rfc:9964",
+            "reviewedOn": "2026-12-15",
+            "note": "Reviewed for the post-quantum defaults of krypt 2.0.0.",
+            "snapshot": {
+                "title": "ML-DSA for JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE)",
+                "status": "PROPOSED STANDARD",
+                "published": "May 2026",
                 "withdrawn": false,
                 "replacedBy": [],
                 "updatedBy": [],

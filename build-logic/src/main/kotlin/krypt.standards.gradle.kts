@@ -298,11 +298,34 @@ kreate {
                 note = "The lightweight OCSP profile: SHA-256 identifiers by default and SHA-1 behind an opt-in, " +
                     "GET requests of at most 255 bytes and responders that answer from a cache."
             }
+            rfc(9935) {
+                note = "ML-KEM in X.509: the subject public keys of ML-KEM certificates, with key encipherment only."
+            }
             rfc(9936) {
-                note = "ML-KEM in CMS: KEM recipients of krypt-cms with ML-KEM-768 and ML-KEM-1024 on the JVM."
+                note = "ML-KEM in CMS: KEM recipients of krypt-cms with ML-KEM-768 and ML-KEM-1024 wherever the " +
+                    "platform has ML-KEM."
+            }
+            rfc(9964) {
+                note = "ML-DSA in JOSE and COSE: the key type AKP with its seed and the algorithms ML-DSA-44, -65 " +
+                    "and -87 of krypt-jose and krypt-cose."
             }
             rfc(10024) {
-                note = "The hybrid group X25519MLKEM768 of TLS 1.3, which krypt-tls offers first where the JDK has it."
+                note = "The hybrid groups SecP384r1MLKEM1024, X25519MLKEM768 and SecP256r1MLKEM768 of TLS 1.3, " +
+                    "which krypt-tls offers by default where JSSE has them."
+            }
+            rfc(10073) {
+                note = "Composite ML-DSA: the default signature MLDSA87-ECDSA-P384-SHA512 of krypt and its " +
+                    "composite keys in X.509, CMS and JOSE."
+            }
+            draft("draft-ietf-lamps-pq-composite-kem") {
+                note = "Composite ML-KEM: the default KEM MLKEM1024-P384 and MLKEM768-X25519, their keys in X.509 " +
+                    "and their KEM recipients in CMS."
+            }
+            draft("draft-ietf-hpke-pq") {
+                note = "Hybrid KEMs of HPKE: MLKEM1024-P384 and MLKEM768-X25519, the KEMs of the default HPKE suite."
+            }
+            draft("draft-ietf-jose-pq-composite-sigs") {
+                note = "Composite ML-DSA in JOSE: the JWS algorithms such as ML-DSA-87-ES384 of krypt-jose."
             }
             github("spiffe/spiffe") {
                 note = "SPIFFE: ids and trust domains, X.509-SVIDs, JWT-SVIDs, trust bundles and bundle maps, " +

@@ -146,6 +146,39 @@ on, the algorithms the platform lacks, refusals of the policy, the rotation of k
 and the failures and retries of the transports of the application, never a key, a plaintext, a password or the
 message of a failure. Without it krypt writes nothing.
 
+## Post-quantum
+
+RSA, ECDSA, EdDSA, ECDH and X25519 would fall to a cryptographically relevant quantum computer. None exists, but a
+ciphertext recorded today can be decrypted the day one does, and a root certificate signed today must stay trustworthy
+for decades. krypt therefore defaults every new asymmetric operation to a hybrid of ML-DSA or ML-KEM at level 5 with a
+traditional algorithm, which stays secure as long as either of them holds:
+
+| Use | `Modern`, `PostQuantum`, `Fips` | `Cnsa2` | `Compatible` |
+|---|---|---|---|
+| Signatures, certificates, JWS, CMS, key sets | `MLDSA87-ECDSA-P384-SHA512` (RFC 10073) | ML-DSA-87 | Ed25519 |
+| Key encapsulation, HPKE, CMS recipients | `MLKEM1024-P384` (draft-ietf-lamps-pq-composite-kem) | ML-KEM-1024 | DHKEM(X25519) |
+| TLS 1.3 key exchange | `SecP384r1MLKEM1024`, `X25519MLKEM768`, `SecP256r1MLKEM768` | `SecP384r1MLKEM1024` | hybrid, then classical |
+| Digest, MAC, KDF | SHA-384, HMAC-SHA-384, HKDF-SHA-384 | the same | SHA-256 |
+
+`Modern` still runs a traditional algorithm that the caller names, and verifies and decrypts what was made before;
+`PostQuantum` and `Cnsa2` refuse a traditional algorithm for anything new. Pure ML-DSA and ML-KEM stay available by
+name, and JOSE and COSE sign with the `AKP` keys of RFC 9964.
+
+A platform without the default algorithm refuses it with `UnsupportedAlgorithmException` and never falls back to a
+traditional one by itself. `crypto.capabilities.postQuantum()` reports what the platform runs:
+
+- **JVM**: ML-DSA and ML-KEM from JDK 24, and in TLS the hybrid groups the JSSE provider offers, such as
+  `X25519MLKEM768`. The JDK runs ML-DSA only with an empty context, which composite ML-DSA cannot use, so composite
+  signatures need a provider with a context for ML-DSA; composite keys still generate and encode, and pure ML-DSA-87
+  signs on JDK 25.
+- **Kotlin/Native**: everything with OpenSSL 3.5 or newer.
+- **Node.js 24**: ML-DSA, ML-KEM and SHA-3 of its WebCrypto, so the composites run too.
+- **Browsers**: no ML-DSA or ML-KEM yet; use `Compatible` there, which gives up the protection.
+
+Data made by krypt 1 stays readable: every format names its algorithms, so the defaults decide only what is new. A
+key set holds keys of one type, so moving it to post-quantum keys means a new key set of the new default purpose
+beside the old one, which keeps verifying and decrypting what it protected until that data is re-protected.
+
 ## Security
 
 krypt assumes that every key, ciphertext, signature, PEM text and password it reads may come from an attacker. Every
