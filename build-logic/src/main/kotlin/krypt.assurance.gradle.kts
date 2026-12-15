@@ -26,6 +26,29 @@ plugins {
 
 val isRoot: Boolean = path == ":"
 
+val assuredProjects = setOf(
+    ":",
+    ":krypt-core",
+    ":krypt-asn1",
+    ":krypt-primitive",
+    ":krypt-keyset",
+    ":krypt-stream",
+    ":krypt-storage",
+    ":krypt-x509",
+    ":krypt-keystore",
+    ":krypt-ct",
+    ":krypt-ocsp",
+    ":krypt-authority",
+    ":krypt-jose",
+    ":krypt-tls",
+    ":krypt-cms",
+    ":krypt-acme",
+    ":krypt-cose",
+    ":krypt-spiffe",
+    ":krypt-testing",
+    ":krypt-benchmark",
+)
+
 kreate {
     assurance {
         enabled = true
@@ -82,32 +105,12 @@ kreate {
         workspace {
             enabled = true
             alignVersions = true
+            members = assuredProjects
         }
 
         aggregate {
             enabled = isRoot
-            members = setOf(
-                ":",
-                ":krypt-core",
-                ":krypt-asn1",
-                ":krypt-primitive",
-                ":krypt-keyset",
-                ":krypt-stream",
-                ":krypt-storage",
-                ":krypt-x509",
-                ":krypt-keystore",
-                ":krypt-ct",
-                ":krypt-ocsp",
-                ":krypt-authority",
-                ":krypt-jose",
-                ":krypt-tls",
-                ":krypt-cms",
-                ":krypt-acme",
-                ":krypt-cose",
-                ":krypt-spiffe",
-                ":krypt-testing",
-                ":krypt-benchmark",
-            )
+            members = assuredProjects
         }
 
         reports {
