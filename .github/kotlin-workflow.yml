@@ -115,7 +115,9 @@ security:
   dependency-submission:
     enabled: false
 
+# The macosArm64 klib of krypt-primitive needs its cinterop and so a macOS host, which builds every other target too.
 publish:
+  runs-on: macos-latest
   build-tasks: [assemble]
   tasks:
     - ":krypt-core:publishAllPublicationsToDavilsRepository"
