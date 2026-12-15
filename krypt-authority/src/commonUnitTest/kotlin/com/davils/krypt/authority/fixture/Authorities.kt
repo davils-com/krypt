@@ -54,8 +54,9 @@ internal suspend fun rootAuthority(
     policy: IssuancePolicy = IssuancePolicy.Default,
     pathLength: Int? = null,
     repository: MemoryRepository = MemoryRepository(),
+    type: KeyType = KeyType.P256,
 ): TestAuthority {
-    val pair = on.keys.generate(KeyType.P256)
+    val pair = on.keys.generate(type)
     val signer = on.signatures.signer(pair.privateKey)
     val certificate = CertificateAuthority.createRoot(
         crypto = on,

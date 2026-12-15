@@ -38,8 +38,16 @@ public class IssuancePolicyBuilder internal constructor() : ValidatingBuilder<Is
 
     internal val uriPrefixes: MutableList<String> = mutableListOf()
 
-    internal val keyFamilies: MutableSet<KeyFamily> =
-        mutableSetOf(KeyFamily.Ec, KeyFamily.Rsa, KeyFamily.Ed25519, KeyFamily.Ed448, KeyFamily.MlDsa)
+    internal val keyFamilies: MutableSet<KeyFamily> = mutableSetOf(
+        KeyFamily.CompositeMlDsa,
+        KeyFamily.MlDsa,
+        KeyFamily.CompositeMlKem,
+        KeyFamily.MlKem,
+        KeyFamily.Ec,
+        KeyFamily.Rsa,
+        KeyFamily.Ed25519,
+        KeyFamily.Ed448,
+    )
 
     internal val crlUrls: MutableList<String> = mutableListOf()
 
@@ -131,7 +139,8 @@ public class IssuancePolicyBuilder internal constructor() : ValidatingBuilder<Is
     }
 
     /**
-     * Permits subjects with keys of [families] only.
+     * Permits subjects with keys of [families] only; by default composite and pure ML-DSA, composite and pure ML-KEM,
+     * ECDSA, RSA and EdDSA. A policy for post-quantum issuance only names the first four.
      *
      * @param families the key families.
      * @since 1.0.0

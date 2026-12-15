@@ -21,13 +21,18 @@ import com.davils.krypt.authority.IssuanceRequest
 import com.davils.krypt.authority.policy.IssuancePolicy
 import com.davils.krypt.authority.profile.NameKind
 import com.davils.krypt.authority.profile.ProfileRule
+import com.davils.krypt.core.algorithm.KeyFamily
 import com.davils.krypt.x509.Certificate
+import com.davils.krypt.x509.extension.KeyUsage
 import kotlin.time.Duration
 import kotlin.time.Instant
+
+private val ENCIPHERMENT: Set<KeyUsage> = setOf(KeyUsage.KeyEncipherment)
 
 internal class RequestChecks(private val authority: Certificate, private val policy: IssuancePolicy) {
     fun failureOf(request: IssuanceRequest, at: Instant): IssuanceFailure? = listOf(
         IssuanceFailure.KeyNotPermitted.takeUnless { request.publicKey.family in policy.keyFamilies },
+        IssuanceFailure.KeyNotPermitted.takeUnless { isUsageConsistent(request) },
         IssuanceFailure.InvalidRequest.takeIf { request.nameConstraints != null && !request.profile.isCa },
         IssuanceFailure.ProfileNotPermitted.takeUnless { isProfilePermitted(request) },
         IssuanceFailure.NameNotPermitted.takeUnless { areNamesPermitted(request) },
@@ -39,6 +44,16 @@ internal class RequestChecks(private val authority: Certificate, private val pol
 
     fun validityOf(request: IssuanceRequest): Duration =
         request.validity ?: minOf(a = request.profile.maximumValidity, b = policy.maximumValidity)
+
+    private fun isUsageConsistent(request: IssuanceRequest): Boolean {
+        val family = request.publicKey.family
+        val profile = request.profile
+        val isKem = family == KeyFamily.MlKem || family == KeyFamily.CompositeMlKem
+        val isEnciphering = profile.keyUsages == ENCIPHERMENT
+        val isKemConsistent = isKem && isEnciphering && !profile.isCa
+        val isSignerConsistent = !isKem && (!isEnciphering || family == KeyFamily.Rsa)
+        return isKemConsistent || isSignerConsistent
+    }
 
     private fun isProfilePermitted(request: IssuanceRequest): Boolean {
         val limit = authority.extensions.basicConstraints?.pathLength

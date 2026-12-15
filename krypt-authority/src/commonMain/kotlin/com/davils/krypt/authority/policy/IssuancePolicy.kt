@@ -100,7 +100,8 @@ public class IssuancePolicy internal constructor(builder: IssuancePolicyBuilder)
     public val uriPrefixes: List<String> = builder.uriPrefixes.toList()
 
     /**
-     * The key families a subject may have.
+     * The key families a subject may have. A key of ML-KEM or composite ML-KEM is issued only with a profile whose
+     * single key usage is key encipherment, such as the profile `KeyEncapsulation`.
      *
      * @since 1.0.0
      */

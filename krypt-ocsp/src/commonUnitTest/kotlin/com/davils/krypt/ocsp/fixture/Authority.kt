@@ -39,9 +39,10 @@ internal class Authority(val certificate: Certificate, val signer: Signer) {
         isCa: Boolean = false,
         notBefore: Instant = NOW - DAYS.days,
         notAfter: Instant = NOW + DAYS.days,
+        type: KeyType = KeyType.P256,
         extensions: ExtensionsBuilder.() -> Unit = defaultsOf(isCa),
     ): Authority {
-        val pair = crypto.keys.generate(KeyType.P256)
+        val pair = crypto.keys.generate(type)
         val issued = certificates.issue(signer) {
             subject { commonName(name) }
             issuer = certificate.subject
@@ -53,8 +54,10 @@ internal class Authority(val certificate: Certificate, val signer: Signer) {
         return Authority(issued, crypto.signatures.signer(pair.privateKey))
     }
 
-    suspend fun delegate(extensions: ExtensionsBuilder.() -> Unit = DELEGATED): Authority =
-        issue(name = "responder", extensions = extensions)
+    suspend fun delegate(
+        type: KeyType = KeyType.P256,
+        extensions: ExtensionsBuilder.() -> Unit = DELEGATED,
+    ): Authority = issue(name = "responder", type = type, extensions = extensions)
 
     fun responder(
         source: OcspStatusSource = GOOD,

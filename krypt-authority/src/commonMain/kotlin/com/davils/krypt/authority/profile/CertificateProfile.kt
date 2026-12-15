@@ -34,7 +34,8 @@ private const val AUTHORITY_DAYS: Int = 1_826
  * What a certificate is for: its key usages, its purposes, the names it may carry and how long it may live.
  *
  * The profiles of the companion cover TLS servers and clients, mutual TLS, code signing, OCSP responders, time
- * stamping, email, SPIFFE X.509-SVIDs and intermediate authorities; a profile of its own is a new instance.
+ * stamping, email, SPIFFE X.509-SVIDs, keys of a KEM and intermediate authorities; a profile of its own is a new
+ * instance.
  *
  * @property name the name, shown in requests and audit entries.
  * @param keyUsages the key usages; the extension is critical.
@@ -240,6 +241,19 @@ public class CertificateProfile(
             isNameRequired = true,
             maximumValidity = SVID_DAYS.days,
             rules = setOf(ProfileRule.SingleUri),
+        )
+
+        /**
+         * A key of a KEM, such as ML-KEM or composite ML-KEM, with key encipherment as its only key usage (RFC 9935):
+         * any names, none required, for 397 days at most. Such a key cannot sign, so it cannot prove possession in a
+         * certification request; the authority issues it from a request whose key it trusts by other means.
+         *
+         * @since 2.0.0
+         */
+        public val KeyEncapsulation: CertificateProfile = CertificateProfile(
+            name = "key-encapsulation",
+            keyUsages = setOf(KeyUsage.KeyEncipherment),
+            nameKinds = NameKind.entries.toSet(),
         )
 
         /**

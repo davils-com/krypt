@@ -180,7 +180,7 @@ class ValuesTest : FunSpec({
         OcspLimits().hashCode() shouldBe OcspLimits.Default.hashCode()
         OcspLimits() shouldNotBe OcspLimits(maximumEntries = 1)
         OcspLimits() shouldNotBe "limits"
-        OcspLimits().toString() shouldContain "maximumBytes=65536"
+        OcspLimits().toString() shouldContain "maximumBytes=131072"
         shouldThrow<IllegalArgumentException> { OcspLimits(maximumBytes = OcspLimits.HARD_MAXIMUM_BYTES + 1) }
         shouldThrow<IllegalArgumentException> { OcspLimits(maximumBytes = 0) }
         shouldThrow<IllegalArgumentException> { OcspLimits(maximumEntries = 0) }

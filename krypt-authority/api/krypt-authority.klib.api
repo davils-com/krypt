@@ -167,6 +167,8 @@ final class com.davils.krypt.authority.profile/CertificateProfile { // com.davil
             final fun <get-CodeSigning>(): com.davils.krypt.authority.profile/CertificateProfile // com.davils.krypt.authority.profile/CertificateProfile.Companion.CodeSigning.<get-CodeSigning>|<get-CodeSigning>(){}[0]
         final val Email // com.davils.krypt.authority.profile/CertificateProfile.Companion.Email|{}Email[0]
             final fun <get-Email>(): com.davils.krypt.authority.profile/CertificateProfile // com.davils.krypt.authority.profile/CertificateProfile.Companion.Email.<get-Email>|<get-Email>(){}[0]
+        final val KeyEncapsulation // com.davils.krypt.authority.profile/CertificateProfile.Companion.KeyEncapsulation|{}KeyEncapsulation[0]
+            final fun <get-KeyEncapsulation>(): com.davils.krypt.authority.profile/CertificateProfile // com.davils.krypt.authority.profile/CertificateProfile.Companion.KeyEncapsulation.<get-KeyEncapsulation>|<get-KeyEncapsulation>(){}[0]
         final val Mtls // com.davils.krypt.authority.profile/CertificateProfile.Companion.Mtls|{}Mtls[0]
             final fun <get-Mtls>(): com.davils.krypt.authority.profile/CertificateProfile // com.davils.krypt.authority.profile/CertificateProfile.Companion.Mtls.<get-Mtls>|<get-Mtls>(){}[0]
         final val OcspSigning // com.davils.krypt.authority.profile/CertificateProfile.Companion.OcspSigning|{}OcspSigning[0]

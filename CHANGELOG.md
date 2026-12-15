@@ -50,6 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   policy refuses to build when a default is not permitted for anything new.
 - **`UnsupportedAlgorithmException.hint`** says why an algorithm is missing and what helps, such as a provider that
   takes an ML-DSA context. krypt never falls back to another algorithm on its own.
+- **`CertificateProfile.KeyEncapsulation`** issues a certificate for a key of ML-KEM or composite ML-KEM with key
+  encipherment as its only key usage (RFC 9935).
 - **`KeyPurpose.Aead.of`, `Mac.of`, `Signing.of` and `Hybrid.of`** build the purpose of the defaults of a crypto
   policy, such as Ed25519 and DHKEM over X25519 under `Compatible` for a browser.
 
@@ -81,6 +83,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead of DHKEM over X25519 and `KeyPurpose.Mac()` authenticates with HMAC-SHA-384 instead of HMAC-SHA-256. A
   stored key set keeps the purpose it names, so existing key sets read and work as before; signatures and
   encryption to existing keys are unchanged.
+- **Breaking: an issuance policy permits composite ML-DSA and composite and pure ML-KEM keys by default.** The
+  authority refuses with `KeyNotPermitted` a KEM key for a profile that signs and a key that only signs for a profile
+  of key encipherment alone.
+- **`OcspLimits.DEFAULT_MAXIMUM_BYTES` grows to 128 KiB**, room for a response with eight certificates of
+  post-quantum keys.
 - **Breaking: a manifest hashes with the digest of the policy**, SHA-384 under `Modern`, unless the caller names
   one. A manifest names its digest, so existing manifests verify as before.
 

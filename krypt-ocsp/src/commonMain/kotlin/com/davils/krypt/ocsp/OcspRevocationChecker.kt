@@ -17,9 +17,9 @@
 package com.davils.krypt.ocsp
 
 import com.davils.kore.core.failure.attempted
-import com.davils.krypt.ocsp.internal.OcspLog
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.core.algorithm.DigestAlgorithm
+import com.davils.krypt.ocsp.internal.OcspLog
 import com.davils.krypt.x509.Certificate
 import com.davils.krypt.x509.path.RevocationChecker
 import com.davils.krypt.x509.path.RevocationStatus

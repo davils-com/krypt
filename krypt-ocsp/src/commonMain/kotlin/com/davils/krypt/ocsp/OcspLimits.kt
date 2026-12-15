@@ -82,11 +82,12 @@ public class OcspLimits(
      */
     public companion object {
         /**
-         * The default size of a message.
+         * The default size of a message, room for a response signed by ML-DSA-87 or a composite with all of its
+         * [DEFAULT_MAXIMUM_CERTIFICATES] certificates of post-quantum keys; 128 KiB since 2.0.0.
          *
          * @since 1.0.0
          */
-        public const val DEFAULT_MAXIMUM_BYTES: Int = 65_536
+        public const val DEFAULT_MAXIMUM_BYTES: Int = 131_072
 
         /**
          * The hard ceiling of the size of a message.

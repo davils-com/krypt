@@ -134,6 +134,7 @@ public final class com/davils/krypt/authority/profile/CertificateProfile {
 public final class com/davils/krypt/authority/profile/CertificateProfile$Companion {
 	public final fun getCodeSigning ()Lcom/davils/krypt/authority/profile/CertificateProfile;
 	public final fun getEmail ()Lcom/davils/krypt/authority/profile/CertificateProfile;
+	public final fun getKeyEncapsulation ()Lcom/davils/krypt/authority/profile/CertificateProfile;
 	public final fun getMtls ()Lcom/davils/krypt/authority/profile/CertificateProfile;
 	public final fun getOcspSigning ()Lcom/davils/krypt/authority/profile/CertificateProfile;
 	public final fun getSpiffeSvid ()Lcom/davils/krypt/authority/profile/CertificateProfile;

@@ -18,6 +18,7 @@ package com.davils.krypt.keystore.pkcs12
 
 import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
+import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.algorithm.MacAlgorithm
 import com.davils.krypt.core.environment
 import com.davils.krypt.core.policy.CryptoPolicy
@@ -101,6 +102,20 @@ class Pkcs12Test : FunSpec({
         val empty = pkcs12.encode(Pkcs12Store(), password())
         pkcs12.decode(empty, password()).getOrNull() shouldBe Pkcs12Store()
         shouldThrow<IllegalArgumentException> { pkcs12.encode(Pkcs12Store(), password(""), iterations = ITERATIONS) }
+    }
+
+    test("stores round trip post-quantum and composite keys with their chains") {
+        val types = listOf(KeyType.MlDsa87EcdsaP384, KeyType.MlDsa87, KeyType.MlDsa65Ed25519, KeyType.MlKem1024P384)
+        types.forEach { type ->
+            val (identity, _) = identity(name = type.name, type = type)
+            val store = Pkcs12Store(keys = listOf(KeyEntry(identity, alias = type.name)))
+            val encoded = pkcs12.encode(store, password(), iterations = ITERATIONS)
+            val decoded = checkNotNull(pkcs12.decode(encoded, password()).getOrNull())
+            decoded.keys shouldBe store.keys
+            val entry = decoded.keys.single()
+            val key = entry.identity.privateKey
+            crypto.keys.pair(key, checkNotNull(identity.certificate.publicKey)) shouldNotBe null
+        }
     }
 
     test("values compare every field and show no secret") {
