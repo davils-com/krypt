@@ -8,6 +8,8 @@ kontinuity = "3.0.0"
 konnect = "2.0.0"
 coroutines = "1.11.0"
 kotlinx-io = "0.9.3"
+atomicfu = "0.33.0"
+jetbrains-annotations = "23.0.0"
 
 # benchmark runtime, read by krypt.benchmark through findVersion; released together with the
 # kotlinx-benchmark plugin that Kreate brings along
@@ -47,6 +49,10 @@ konnect-internet-protocol = { module = "com.davils:konnect-internet-protocol", v
 
 # coroutines
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+# atomicfu: lifted by a constraint, so Kore, the coroutines and Konnect share one version on every target
+kotlinx-atomicfu = { module = "org.jetbrains.kotlinx:atomicfu", version.ref = "atomicfu" }
+# annotations: lifted by a constraint on the empty main class path of the benchmarks, to the version of the coroutines
+jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }
 
 # io
 kotlinx-io-bytestring = { module = "org.jetbrains.kotlinx:kotlinx-io-bytestring", version.ref = "kotlinx-io" }

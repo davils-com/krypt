@@ -35,6 +35,10 @@ dependencies {
     commonMainApi(libs.kontinuity.core)
     commonMainApi(libs.kotlinx.coroutines.core)
     commonMainApi(libs.kotlinx.io.bytestring)
+
+    constraints {
+        commonMainApi(libs.kotlinx.atomicfu)
+    }
 }
 
 val testConfigurations: Set<String> = setOf(
