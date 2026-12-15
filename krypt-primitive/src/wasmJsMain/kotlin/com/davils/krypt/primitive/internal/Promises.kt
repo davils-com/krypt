@@ -23,7 +23,7 @@ import kotlin.coroutines.resume
 import kotlin.js.Promise
 
 internal suspend fun <T : JsAny?> Promise<T>.settled(): T = suspendCancellableCoroutine { continuation ->
-    then(
+    val _ = then(
         onFulfilled = { value ->
             continuation.resume(Result.success(value))
             null

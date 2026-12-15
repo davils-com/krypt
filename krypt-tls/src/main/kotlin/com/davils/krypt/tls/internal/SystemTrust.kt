@@ -16,7 +16,7 @@
 
 package com.davils.krypt.tls.internal
 
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.tls.TlsRole
 import com.davils.krypt.x509.Certificates
@@ -30,7 +30,7 @@ import javax.net.ssl.X509TrustManager
 internal class SystemTrust(val anchors: List<TrustAnchor>, private val manager: X509TrustManager?) {
     fun isAccepted(chain: Array<out X509Certificate>, authType: String?, side: TlsRole): Boolean {
         val jdk = manager ?: return false
-        val verdict = contained {
+        val verdict = isolated {
             when (side) {
                 TlsRole.Client -> jdk.checkClientTrusted(chain, authType)
                 TlsRole.Server -> jdk.checkServerTrusted(chain, authType)
@@ -55,7 +55,7 @@ internal class SystemTrust(val anchors: List<TrustAnchor>, private val manager: 
             val manager = managers.first()
             val roots = manager.acceptedIssuers.toList()
             val decoded = roots.mapNotNull { root -> codec.decode(ByteString(root.encoded)).getOrNull() }
-            val anchors = decoded.mapNotNull { root -> contained { TrustAnchor.of(root) }.getOrNull() }
+            val anchors = decoded.mapNotNull { root -> isolated { TrustAnchor.of(root) }.getOrNull() }
             return SystemTrust(anchors = anchors, manager = manager)
         }
     }

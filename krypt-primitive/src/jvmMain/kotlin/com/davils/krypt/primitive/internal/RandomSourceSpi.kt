@@ -21,7 +21,7 @@ import java.security.SecureRandomSpi
 
 internal class RandomSourceSpi(private val source: RandomSource) : SecureRandomSpi() {
     override fun engineSetSeed(seed: ByteArray) {
-        seed.size
+        val _ = seed
     }
 
     override fun engineNextBytes(bytes: ByteArray) {

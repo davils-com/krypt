@@ -72,7 +72,7 @@ internal class Connection(val client: SSLEngine, val server: SSLEngine) {
 
     private fun attempt(engine: SSLEngine, block: () -> SSLEngineResult) {
         try {
-            block()
+            val _ = block()
             generateSequence { engine.delegatedTask }.forEach { task -> task.run() }
         } catch (failure: SSLException) {
             failures += failure

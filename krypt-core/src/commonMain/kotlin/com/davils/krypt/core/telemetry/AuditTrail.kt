@@ -27,6 +27,7 @@ import com.davils.krypt.core.audit.AuditOutcome
 import com.davils.krypt.core.audit.AuditRefusedException
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.plusAssign
 
 /**
  * Records the audited actions of a component in the audit sink of its environment.
@@ -74,7 +75,7 @@ public class AuditTrail(private val environment: Environment) {
             attributes = attributes,
         )
         val recorded = attempted { sink.record(entry) }
-        recorded.onFailure { failureCount.addAndFetch(1L) }
+        recorded.onFailure { failureCount += 1L }
         return recorded.isSuccess || !environment.isAuditRequired
     }
 

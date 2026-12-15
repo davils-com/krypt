@@ -51,7 +51,7 @@ private val validator: JwtValidator = jwtValidator {
 private fun flattened(compact: String): String {
     val parts = compact.split('.').iterator()
     val header = parts.next()
-    parts.next()
+    val _ = parts.next()
     return listOf(
         """{"protected":"$header","unprotected":{"typ":"$ACCESS","x":"...."},""",
         """"iv":"${parts.next()}","ciphertext":"${parts.next()}","tag":"${parts.next()}"}""",

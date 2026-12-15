@@ -128,7 +128,7 @@ internal class JcaInstances(private val provider: Provider?) {
     }
 
     fun isAvailable(block: () -> Any): Boolean = try {
-        block()
+        val _ = block()
         true
     } catch (unavailable: GeneralSecurityException) {
         unavailable.rethrowIfFatal()
