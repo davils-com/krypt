@@ -48,7 +48,7 @@ internal class JwsCrypto(private val crypto: Crypto) {
         }
 
     private suspend fun signWith(algorithm: JwsAlgorithm, key: PrivateKey, input: ByteString): ByteString {
-        val signature = signatureOf(algorithm = algorithm, family = key.family, curve = key.curve)
+        val signature = signatureOf(algorithm = algorithm, family = key.family, curve = key.curve, bits = key.bits)
         requireNotNull(signature) { "A ${key.family} key does not sign ${algorithm.algorithmName}" }
         return crypto.signatures.sign(key = key, data = input, algorithm = signature, format = SignatureFormat.Raw)
     }
@@ -69,8 +69,9 @@ internal class JwsCrypto(private val crypto: Crypto) {
         input: ByteString,
         signature: ByteString,
     ): Boolean? {
-        val found = signatureOf(algorithm = algorithm, family = key.family, curve = key.curve) ?: return null
-        val fieldBytes = key.curve?.fieldBytes
+        val found =
+            signatureOf(algorithm = algorithm, family = key.family, curve = key.curve, bits = key.bits) ?: return null
+        val fieldBytes = key.curve.takeIf { key.family == KeyFamily.Ec }?.fieldBytes
         val isSized = fieldBytes == null || signature.size == 2 * fieldBytes
         return isSized && verifyRaw(key = key, input = input, signature = signature, algorithm = found)
     }
@@ -100,9 +101,16 @@ internal class JwsCrypto(private val crypto: Crypto) {
     private fun isLongEnough(mac: MacAlgorithm, key: SecretKey): Boolean =
         key.bits >= mac.digest.outputBytes * BYTE_BITS
 
-    private fun signatureOf(algorithm: JwsAlgorithm, family: KeyFamily, curve: EllipticCurve?): SignatureAlgorithm? {
+    private fun signatureOf(
+        algorithm: JwsAlgorithm,
+        family: KeyFamily,
+        curve: EllipticCurve?,
+        bits: Int,
+    ): SignatureAlgorithm? {
         val signature = algorithm.signatures[family]
         val isCurveRight = algorithm.curve == null || algorithm.curve == curve
-        return signature.takeIf { isCurveRight }
+        val type = algorithm.type
+        val isTypeRight = type == null || (type.family == family && type.curve == curve && type.bits == bits)
+        return signature.takeIf { isCurveRight && isTypeRight }
     }
 }

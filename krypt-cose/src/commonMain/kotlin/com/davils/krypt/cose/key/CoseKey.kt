@@ -24,6 +24,7 @@ import com.davils.krypt.core.algorithm.EllipticCurve
 import com.davils.krypt.core.algorithm.KeyFamily
 import com.davils.krypt.core.encoding.Hex
 import com.davils.krypt.cose.CoseAlgorithm
+import com.davils.krypt.cose.internal.AkpMaterial
 import com.davils.krypt.cose.internal.KeyFit
 import com.davils.krypt.primitive.key.PrivateKey
 import com.davils.krypt.primitive.key.PublicKey
@@ -66,6 +67,7 @@ public class CoseKey internal constructor(
     init {
         val isAlgorithmFit = algorithm == null || KeyFit.isTypeFit(this, algorithm)
         require(isAlgorithmFit) { "The algorithm of a COSE key fits its type and curve" }
+        require(type != CoseKeyType.Akp || algorithm != null) { "An AKP key names its algorithm" }
     }
 
     /**
@@ -117,7 +119,8 @@ public class CoseKey internal constructor(
          *
          * @param publicKey the public key: P-256, P-384, P-521, Ed25519, Ed448, X25519, X448 or RSA.
          * @param keyId the key id, or null.
-         * @param algorithm the only algorithm the key serves, or null.
+         * @param algorithm the only algorithm the key serves, or null; an ML-DSA key is of the type `AKP` and always
+         *   names its parameter set, which [algorithm] may repeat but never change.
          * @param operations the only operations the key serves, or empty.
          * @return the key.
          * @throws IllegalArgumentException if COSE has no key type for the key or [algorithm] does not fit it.
@@ -131,10 +134,10 @@ public class CoseKey internal constructor(
         ): CoseKey {
             val curve = curveOf(publicKey.family, publicKey.curve)
             return CoseKey(
-                type = typeOf(curve),
+                type = typeOf(publicKey.family, curve),
                 curve = curve,
                 keyId = keyId,
-                algorithm = algorithm,
+                algorithm = algorithmOf(family = publicKey.family, bits = publicKey.bits, algorithm = algorithm),
                 operations = operations.toSet(),
                 baseIv = null,
                 publicKey = publicKey,
@@ -149,7 +152,8 @@ public class CoseKey internal constructor(
          * @param privateKey the private key: P-256, P-384, P-521, Ed25519, Ed448, X25519, X448 or RSA.
          * @param publicKey its public key, the one the private key knows by default.
          * @param keyId the key id, or null.
-         * @param algorithm the only algorithm the key serves, or null.
+         * @param algorithm the only algorithm the key serves, or null; an ML-DSA key is of the type `AKP` and always
+         *   names its parameter set, which [algorithm] may repeat but never change.
          * @param operations the only operations the key serves, or empty.
          * @return the key.
          * @throws IllegalArgumentException if COSE has no key type for the key, the public key is of another kind or
@@ -168,10 +172,10 @@ public class CoseKey internal constructor(
             require(isSameKind) { "The public key of a COSE key is of the kind of its private key" }
             val curve = curveOf(privateKey.family, privateKey.curve)
             return CoseKey(
-                type = typeOf(curve),
+                type = typeOf(privateKey.family, curve),
                 curve = curve,
                 keyId = keyId,
-                algorithm = algorithm,
+                algorithm = algorithmOf(family = privateKey.family, bits = privateKey.bits, algorithm = algorithm),
                 operations = operations.toSet(),
                 baseIv = null,
                 publicKey = publicKey,
@@ -214,10 +218,21 @@ public class CoseKey internal constructor(
             val found = CoseCurve.entries.firstOrNull { candidate ->
                 candidate.family == family && candidate.curve == curve
             }
-            require(found != null || family == KeyFamily.Rsa) { "COSE has no key type for a key of $family" }
+            val isCurveless = family == KeyFamily.Rsa || family == KeyFamily.MlDsa
+            require(found != null || isCurveless) { "COSE has no key type for a key of $family" }
             return found
         }
 
-        private fun typeOf(curve: CoseCurve?): CoseKeyType = listOfNotNull(curve?.keyType, CoseKeyType.Rsa).first()
+        private fun typeOf(family: KeyFamily, curve: CoseCurve?): CoseKeyType {
+            val curveless = CoseKeyType.Akp.takeIf { family == KeyFamily.MlDsa } ?: CoseKeyType.Rsa
+            return curve?.keyType ?: curveless
+        }
+
+        private fun algorithmOf(family: KeyFamily, bits: Int, algorithm: CoseAlgorithm?): CoseAlgorithm? {
+            if (family != KeyFamily.MlDsa) return algorithm
+            val named = AkpMaterial.algorithmOf(bits)
+            require(algorithm == null || algorithm == named) { "The key signs ${named.algorithmName} only" }
+            return named
+        }
     }
 }

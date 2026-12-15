@@ -48,26 +48,31 @@ internal object KeyDer {
         JwkType.Ec to { jwk -> ecAlgorithm(jwk) },
         JwkType.Okp to { jwk -> okpAlgorithm(jwk) },
         JwkType.Rsa to { _ -> rsaAlgorithm() },
+        JwkType.Akp to { jwk -> objectIdentifier(AkpDer.keyOf(jwk).objectIdentifier) },
     )
     private val PUBLIC_BITS: Map<JwkType, (Jwk) -> ByteString> = mapOf(
         JwkType.Ec to { jwk -> pointBytes(jwk) },
         JwkType.Okp to { jwk -> parameterOf(jwk, JwkNames.X) },
         JwkType.Rsa to { jwk -> rsaPublicKey(jwk) },
+        JwkType.Akp to { jwk -> parameterOf(jwk, JwkNames.PUB) },
     )
     private val PRIVATE_KEYS: Map<JwkType, (Jwk) -> ByteString> = mapOf(
         JwkType.Ec to { jwk -> ecPrivateKey(jwk) },
         JwkType.Okp to { jwk -> Der.encode { octetString(secretOf(jwk, JwkNames.D)) } },
         JwkType.Rsa to { jwk -> rsaPrivateKey(jwk) },
+        JwkType.Akp to { jwk -> AkpDer.privateKey(jwk) },
     )
     private val PUBLIC_PARAMETERS: Map<JwkType, (ByteString, Int) -> List<Pair<String, ByteString>>> = mapOf(
         JwkType.Ec to { bytes, size -> pointOf(bytes = bytes, size = size) },
         JwkType.Okp to { bytes, _ -> listOf(JwkNames.X to bytes) },
         JwkType.Rsa to { bytes, _ -> rsaPublicOf(bytes) },
+        JwkType.Akp to { bytes, _ -> listOf(JwkNames.PUB to bytes) },
     )
     private val PRIVATE_PARAMETERS: Map<JwkType, (ByteString, Int) -> List<Pair<String, SecretBytes>>> = mapOf(
         JwkType.Ec to { der, size -> ecPrivateOf(der = der, size = size) },
         JwkType.Okp to { der, _ -> okpPrivateOf(der) },
         JwkType.Rsa to { der, _ -> rsaPrivateOf(der) },
+        JwkType.Akp to { der, seedBytes -> AkpDer.privateParameters(der = der, seedBytes = seedBytes) },
     )
 
     fun spki(jwk: Jwk): ByteString = Der.encode {

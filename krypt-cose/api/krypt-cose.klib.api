@@ -106,6 +106,7 @@ final enum class com.davils.krypt.cose.key/CoseKeyOperation : kotlin/Enum<com.da
 }
 
 final enum class com.davils.krypt.cose.key/CoseKeyType : kotlin/Enum<com.davils.krypt.cose.key/CoseKeyType> { // com.davils.krypt.cose.key/CoseKeyType|null[0]
+    enum entry Akp // com.davils.krypt.cose.key/CoseKeyType.Akp|null[0]
     enum entry Ec2 // com.davils.krypt.cose.key/CoseKeyType.Ec2|null[0]
     enum entry Okp // com.davils.krypt.cose.key/CoseKeyType.Okp|null[0]
     enum entry Rsa // com.davils.krypt.cose.key/CoseKeyType.Rsa|null[0]
@@ -147,6 +148,9 @@ final enum class com.davils.krypt.cose/CoseAlgorithm : kotlin/Enum<com.davils.kr
     enum entry Hmac256Truncated64 // com.davils.krypt.cose/CoseAlgorithm.Hmac256Truncated64|null[0]
     enum entry Hmac384 // com.davils.krypt.cose/CoseAlgorithm.Hmac384|null[0]
     enum entry Hmac512 // com.davils.krypt.cose/CoseAlgorithm.Hmac512|null[0]
+    enum entry MlDsa44 // com.davils.krypt.cose/CoseAlgorithm.MlDsa44|null[0]
+    enum entry MlDsa65 // com.davils.krypt.cose/CoseAlgorithm.MlDsa65|null[0]
+    enum entry MlDsa87 // com.davils.krypt.cose/CoseAlgorithm.MlDsa87|null[0]
     enum entry Ps256 // com.davils.krypt.cose/CoseAlgorithm.Ps256|null[0]
     enum entry Ps384 // com.davils.krypt.cose/CoseAlgorithm.Ps384|null[0]
     enum entry Ps512 // com.davils.krypt.cose/CoseAlgorithm.Ps512|null[0]
@@ -165,6 +169,7 @@ final enum class com.davils.krypt.cose/CoseAlgorithm : kotlin/Enum<com.davils.kr
 
     final object Companion { // com.davils.krypt.cose/CoseAlgorithm.Companion|null[0]
         final fun of(kotlin/Long): com.davils.krypt.cose/CoseAlgorithm? // com.davils.krypt.cose/CoseAlgorithm.Companion.of|of(kotlin.Long){}[0]
+        final fun recommended(com.davils.krypt.core.policy/CryptoPolicy): com.davils.krypt.cose/CoseAlgorithm // com.davils.krypt.cose/CoseAlgorithm.Companion.recommended|recommended(com.davils.krypt.core.policy.CryptoPolicy){}[0]
     }
 }
 

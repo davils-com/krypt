@@ -43,6 +43,7 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import kotlinx.io.bytestring.ByteString
 
+private const val AKP_TYPE: Long = 7
 private const val THUMBPRINT_KEY: String =
     "A50102200121582065EDA5A12577C2BAE829437FE338701A10AAA375E1BB5B5DE108DE439C08551D2258201E52ED75701163F7F9" +
         "E40DDF9F341B3DC9BA860AF7E0CA7CA7E9EECD0084D19C025820496BD8AFADF307E5B08C64B0421BF9DC01528A344A43BDA88FA" +
@@ -187,13 +188,13 @@ class CoseKeysTest : FunSpec({
         shouldThrow<IllegalArgumentException> {
             CoseKey.of(pair.privateKey, publicKey = crypto.keys.generate(KeyType.Ed25519).publicKey)
         }
-        val noCose = KeyType.MlDsa44.takeIf { type -> crypto.capabilities.supports(type) }
+        val noCose = KeyType.MlKem768.takeIf { type -> crypto.capabilities.supports(type) }
         noCose?.let { type ->
             shouldThrow<IllegalArgumentException> { CoseKey.of(crypto.keys.generate(type).publicKey) }
         }
         CoseKey.of(pair.privateKey, publicKey = null).publicKey shouldBe null
         coseKeys.decode(coseKeys.encode(CoseKey.of(pair.privateKey))).getOrNull()?.publicKey shouldBe pair.publicKey
-        CoseKeyType.entries.map { type -> type.id } shouldBe List(size = 4) { index -> index + 1L }
+        CoseKeyType.entries.map { type -> type.id } shouldBe List(size = 4) { index -> index + 1L } + AKP_TYPE
         CoseKeyOperation.entries.map { operation -> operation.id } shouldBe List(size = 10) { index -> index + 1L }
         CoseCurve.entries.map { curve -> curve.id } shouldBe List(size = 7) { index -> index + 1L }
     }

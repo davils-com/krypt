@@ -31,6 +31,7 @@ import com.davils.krypt.cose.key.CoseKey
 import com.davils.krypt.cose.key.CoseKeyOperation
 import com.davils.krypt.cose.key.CoseKeyType
 import com.davils.krypt.primitive.Crypto
+import com.davils.krypt.primitive.CryptoException
 import com.davils.krypt.primitive.key.PrivateKey
 import com.davils.krypt.primitive.key.PublicKey
 import com.davils.krypt.primitive.key.SecretKey
@@ -55,6 +56,7 @@ internal class KeyCodec(private val crypto: Crypto) {
             CoseKeyType.Ec2 -> ec2(map, parts)
             CoseKeyType.Rsa -> rsa(map, parts)
             CoseKeyType.Symmetric -> symmetric(map, parts)
+            CoseKeyType.Akp -> akp(map, parts)
         }
     }
 
@@ -72,7 +74,9 @@ internal class KeyCodec(private val crypto: Crypto) {
     fun required(key: CoseKey): CborMap {
         val material = material(key = key, isPrivateIncluded = key.type == CoseKeyType.Symmetric)
         val kept = material.filter { (label, _) -> label in REQUIRED_LABELS }
-        return mapOf(listOf(LABEL_TYPE to labelOf(key.type.id)) + kept)
+        val algorithm = key.algorithm?.takeIf { key.type == CoseKeyType.Akp }
+        val named = listOfNotNull(algorithm?.let { found -> LABEL_ALGORITHM to labelOf(found.id) })
+        return mapOf(listOf(LABEL_TYPE to labelOf(key.type.id)) + named + kept)
     }
 
     private fun material(key: CoseKey, isPrivateIncluded: Boolean): List<Pair<Long, CborItem?>> = when (key.type) {
@@ -80,6 +84,7 @@ internal class KeyCodec(private val crypto: Crypto) {
         CoseKeyType.Ec2 -> ec2Material(key, isPrivateIncluded)
         CoseKeyType.Rsa -> rsaMaterial(key, isPrivateIncluded)
         CoseKeyType.Symmetric -> symmetricMaterial(key)
+        CoseKeyType.Akp -> akpMaterial(key, isPrivateIncluded)
     }
 
     private suspend fun okp(map: CborMap, parts: KeyParts): CoseKey {
@@ -115,6 +120,28 @@ internal class KeyCodec(private val crypto: Crypto) {
         val privateParts = listOf(modulus, exponent) + secrets.filterNotNull()
         val privateKey = privateParts.takeIf { isComplete }?.let { values -> privateOf(KeyMaterial.rsaPkcs8(values)) }
         return parts.assemble(curve = null, publicKey = publicKey, privateKey = privateKey, secretKey = null)
+    }
+
+    private suspend fun akp(map: CborMap, parts: KeyParts): CoseKey {
+        val algorithm = present(parts.algorithm, CoseFailure.Malformed)
+        ensure(AkpMaterial.isAkp(algorithm), CoseFailure.UnsupportedKey)
+        val pub = sizedBytes(map, LABEL_PUB, AkpMaterial.publicBytes(algorithm))
+        val priv = sizedBytes(map, LABEL_PRIV, AkpMaterial.SEED_BYTES)
+        ensure(pub != null || priv != null, CoseFailure.Malformed)
+        val publicKey = pub?.let { bytes -> publicOf(AkpMaterial.spki(algorithm = algorithm, pub = bytes)) }
+        val decoded = priv?.let { bytes -> privateOf(AkpMaterial.pkcs8(algorithm = algorithm, seed = bytes)) }
+        val privateKey = decoded?.let { key -> paired(key, publicKey) }
+        return parts.assemble(curve = null, publicKey = publicKey, privateKey = privateKey, secretKey = null)
+    }
+
+    private suspend fun paired(key: PrivateKey, publicKey: PublicKey?): PrivateKey {
+        if (publicKey == null) return key
+        val pair = try {
+            crypto.keys.pair(privateKey = key, publicKey = publicKey)
+        } catch (_: CryptoException) {
+            null
+        }
+        return present(pair?.privateKey, CoseFailure.Malformed)
     }
 
     private fun symmetric(map: CborMap, parts: KeyParts): CoseKey {
@@ -155,6 +182,17 @@ internal class KeyCodec(private val crypto: Crypto) {
         val publicEntries = listOf(LABEL_RSA_N, LABEL_RSA_E).zip(public)
         val privateEntries = RSA_PRIVATE_LABELS.zip(private.drop(RSA_PUBLIC_PARTS))
         return (publicEntries + privateEntries).map { (label, bytes) -> label to bytesOf(bytes) }
+    }
+
+    private fun akpMaterial(key: CoseKey, isPrivateIncluded: Boolean): List<Pair<Long, CborItem?>> {
+        val pub = publicOf(key)?.let { spki -> KeyMaterial.publicBits(spki) }
+        val inner = privateInner(key, isPrivateIncluded)
+        val seed = inner?.let { found -> AkpMaterial.seedOf(found) }
+        require(inner == null || seed != null) { "COSE needs the seed of an ML-DSA key, which this key does not carry" }
+        return listOf(
+            LABEL_PUB to pub?.let { bytes -> bytesOf(bytes) },
+            LABEL_PRIV to seed?.let { bytes -> bytesOf(bytes) },
+        )
     }
 
     private fun symmetricMaterial(key: CoseKey): List<Pair<Long, CborItem?>> {
@@ -261,6 +299,8 @@ internal class KeyCodec(private val crypto: Crypto) {
         const val LABEL_RSA_N: Long = -1
         const val LABEL_RSA_E: Long = -2
         const val LABEL_RSA_OTHER: Long = -9
+        const val LABEL_PUB: Long = -1
+        const val LABEL_PRIV: Long = -2
         const val RSA_PUBLIC_PARTS: Int = 2
         val RSA_PRIVATE_LABELS: List<Long> = listOf(-3L, -4L, -5L, -6L, -7L, -8L)
         val REQUIRED_LABELS: Set<Long> = setOf(LABEL_CURVE, LABEL_X, LABEL_Y)

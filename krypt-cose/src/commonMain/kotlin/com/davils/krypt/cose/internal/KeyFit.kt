@@ -81,7 +81,8 @@ internal object KeyFit {
         val isCurveFit = algorithm.curve != null && curve == algorithm.curve
         val isEdDsa = algorithm == CoseAlgorithm.EdDsa && curve in EDWARDS_CURVES
         val isRsa = algorithm.signature?.family == KeyFamily.Rsa && type == CoseKeyType.Rsa
-        return isCurveFit || isEdDsa || isRsa
+        val isAkp = type == CoseKeyType.Akp && AkpMaterial.isAkp(algorithm)
+        return isCurveFit || isEdDsa || isRsa || isAkp
     }
 
     private fun isDistributionFit(type: CoseKeyType, curve: CoseCurve?, algorithm: CoseAlgorithm): Boolean {

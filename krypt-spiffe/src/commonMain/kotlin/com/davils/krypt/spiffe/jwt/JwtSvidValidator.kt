@@ -157,7 +157,9 @@ public class JwtSvidValidator(
     public companion object {
         /**
          * The algorithms section 2.1 of the JWT-SVID specification allows that krypt-jose offers: RSASSA-PKCS1-v1_5,
-         * ECDSA and RSASSA-PSS with SHA-2. Whether an algorithm is usable also depends on the crypto policy, which
+         * ECDSA and RSASSA-PSS with SHA-2; and since 2.0.0, ahead of the specification, ML-DSA of RFC 9964 and the
+         * composite ML-DSA of draft-ietf-jose-pq-composite-sigs-07, which verify only with keys of the type `AKP` in
+         * the bundle of the trust domain. Whether an algorithm is usable also depends on the crypto policy, which
          * refuses RSASSA-PKCS1-v1_5 in the `Modern` profile.
          *
          * @since 1.0.0
@@ -172,6 +174,14 @@ public class JwtSvidValidator(
             JwsAlgorithm.PS256,
             JwsAlgorithm.PS384,
             JwsAlgorithm.PS512,
+            JwsAlgorithm.MlDsa44,
+            JwsAlgorithm.MlDsa65,
+            JwsAlgorithm.MlDsa87,
+            JwsAlgorithm.MlDsa44Es256,
+            JwsAlgorithm.MlDsa65Es256,
+            JwsAlgorithm.MlDsa65Es384,
+            JwsAlgorithm.MlDsa87Es384,
+            JwsAlgorithm.MlDsa44Ed25519,
         )
 
         /**

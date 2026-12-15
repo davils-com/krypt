@@ -19,6 +19,7 @@ package com.davils.krypt.jose.internal
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.jose.JsonValue
 import com.davils.krypt.jose.jwk.Jwk
+import com.davils.krypt.jose.jwk.JwkType
 
 internal object JwkWriter {
     fun objectOf(jwk: Jwk): JsonValue.Object {
@@ -47,6 +48,7 @@ internal object JwkWriter {
     fun thumbprintInput(jwk: Jwk): ByteArray {
         val required = ArrayList<Pair<String, JsonValue>>()
         required += JwkNames.TYPE to text(jwk.type.typeName)
+        jwk.algorithm?.takeIf { jwk.type == JwkType.Akp }?.let { name -> required += JwkNames.ALGORITHM to text(name) }
         jwk.curve?.let { curve -> required += JwkNames.CURVE to text(curve.curveName) }
         jwk.parameters.forEach { (name, value) -> required += name to encoded(value) }
         jwk.secret(JwkNames.K)?.let { key -> required += JwkNames.K to secretText(key) }

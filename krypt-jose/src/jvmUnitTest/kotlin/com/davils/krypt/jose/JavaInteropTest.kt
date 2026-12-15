@@ -93,7 +93,7 @@ class JavaInteropTest : FunSpec({
     }
 
     test("refuses keys JOSE has no type for") {
-        val mlDsa = crypto.keys.generate(KeyType.MlDsa44)
-        shouldThrow<IllegalArgumentException> { keys.of(mlDsa.publicKey) }
+        val mlKem = crypto.keys.generate(KeyType.MlKem768)
+        shouldThrow<IllegalArgumentException> { keys.of(mlKem.publicKey) }
     }
 })

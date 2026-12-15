@@ -85,7 +85,9 @@ public class AccountKey(
     public companion object {
         /**
          * Returns the algorithm ACME servers accept most widely for [key]: `RS256` for RSA, `ES256`, `ES384` or
-         * `ES512` for the NIST curves and `EdDSA` for Ed25519 and Ed448.
+         * `ES512` for the NIST curves, `EdDSA` for Ed25519 and Ed448, and since 2.0.0 the algorithm of RFC 9964 or
+         * draft-ietf-jose-pq-composite-sigs-07 for ML-DSA and composite ML-DSA, such as `ML-DSA-87-ES384`. Public ACME
+         * servers do not accept post-quantum account keys yet; a private ACME server of the application may.
          *
          * @param key the private key.
          * @return the algorithm.
@@ -93,7 +95,7 @@ public class AccountKey(
          * @since 1.0.0
          */
         public fun defaultAlgorithm(key: PrivateKey): JwsAlgorithm =
-            requireNotNull(SigningAlgorithms.defaultFor(family = key.family, curve = key.curve)) {
+            requireNotNull(key.publicKey?.let { publicKey -> SigningAlgorithms.defaultFor(publicKey) }) {
                 "A ${key.family} key does not sign ACME requests"
             }
     }

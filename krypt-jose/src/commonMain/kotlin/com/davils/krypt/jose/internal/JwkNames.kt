@@ -30,6 +30,8 @@ internal object JwkNames {
     const val DQ: String = "dq"
     const val QI: String = "qi"
     const val K: String = "k"
+    const val PUB: String = "pub"
+    const val PRIV: String = "priv"
     const val OTHER_PRIMES: String = "oth"
     const val USE: String = "use"
     const val OPERATIONS: String = "key_ops"
@@ -43,7 +45,7 @@ internal object JwkNames {
 
     val RSA_PRIVATE: List<String> = listOf(D, P, Q, DP, DQ, QI)
 
-    val KEY_PARAMETERS: Set<String> = setOf(CURVE, X, Y, N, E, K, OTHER_PRIMES) + RSA_PRIVATE
+    val KEY_PARAMETERS: Set<String> = setOf(CURVE, X, Y, N, E, K, OTHER_PRIMES, PUB, PRIV) + RSA_PRIVATE
 
     val KNOWN: Set<String> = KEY_PARAMETERS + setOf(TYPE, USE, OPERATIONS, ALGORITHM, KEY_ID, CHAIN)
 

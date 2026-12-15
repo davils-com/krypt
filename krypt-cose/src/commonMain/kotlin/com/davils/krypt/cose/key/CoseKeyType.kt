@@ -50,4 +50,12 @@ public enum class CoseKeyType(public val id: Long) {
      * @since 1.0.0
      */
     Symmetric(id = 4),
+
+    /**
+     * An algorithm key pair of RFC 9964: ML-DSA-44, ML-DSA-65 or ML-DSA-87, whose required algorithm names the
+     * parameter set, with the public key and the 32-byte seed as its private key.
+     *
+     * @since 2.0.0
+     */
+    Akp(id = 7),
 }

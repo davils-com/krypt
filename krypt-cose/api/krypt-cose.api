@@ -71,6 +71,9 @@ public final class com/davils/krypt/cose/CoseAlgorithm : java/lang/Enum {
 	public static final field Hmac256Truncated64 Lcom/davils/krypt/cose/CoseAlgorithm;
 	public static final field Hmac384 Lcom/davils/krypt/cose/CoseAlgorithm;
 	public static final field Hmac512 Lcom/davils/krypt/cose/CoseAlgorithm;
+	public static final field MlDsa44 Lcom/davils/krypt/cose/CoseAlgorithm;
+	public static final field MlDsa65 Lcom/davils/krypt/cose/CoseAlgorithm;
+	public static final field MlDsa87 Lcom/davils/krypt/cose/CoseAlgorithm;
 	public static final field Ps256 Lcom/davils/krypt/cose/CoseAlgorithm;
 	public static final field Ps384 Lcom/davils/krypt/cose/CoseAlgorithm;
 	public static final field Ps512 Lcom/davils/krypt/cose/CoseAlgorithm;
@@ -84,6 +87,7 @@ public final class com/davils/krypt/cose/CoseAlgorithm : java/lang/Enum {
 
 public final class com/davils/krypt/cose/CoseAlgorithm$Companion {
 	public final fun of (J)Lcom/davils/krypt/cose/CoseAlgorithm;
+	public final fun recommended (Lcom/davils/krypt/core/policy/CryptoPolicy;)Lcom/davils/krypt/cose/CoseAlgorithm;
 }
 
 public final class com/davils/krypt/cose/CoseAlgorithmKind : java/lang/Enum {
@@ -657,6 +661,7 @@ public final class com/davils/krypt/cose/key/CoseKeySet {
 }
 
 public final class com/davils/krypt/cose/key/CoseKeyType : java/lang/Enum {
+	public static final field Akp Lcom/davils/krypt/cose/key/CoseKeyType;
 	public static final field Ec2 Lcom/davils/krypt/cose/key/CoseKeyType;
 	public static final field Okp Lcom/davils/krypt/cose/key/CoseKeyType;
 	public static final field Rsa Lcom/davils/krypt/cose/key/CoseKeyType;

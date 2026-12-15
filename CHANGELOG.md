@@ -50,6 +50,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   policy refuses to build when a default is not permitted for anything new.
 - **`UnsupportedAlgorithmException.hint`** says why an algorithm is missing and what helps, such as a provider that
   takes an ML-DSA context. krypt never falls back to another algorithm on its own.
+- **ML-DSA and composite ML-DSA in JOSE**: the JWK type `AKP` of RFC 9964 with `pub` and `priv` (the 32-byte seed
+  of ML-DSA or the composite serialization of RFC 10073), its thumbprint over `alg`, `kty` and `pub`, and the JWS
+  algorithms `ML-DSA-44`, `ML-DSA-65`, `ML-DSA-87`, `ML-DSA-44-ES256`, `ML-DSA-65-ES256`, `ML-DSA-65-ES384`,
+  `ML-DSA-87-ES384` and `ML-DSA-44-Ed25519` of draft-ietf-jose-pq-composite-sigs-07. An algorithm signs only with a
+  key of exactly its parameter set and components. `JwsAlgorithm.recommended(policy)` names the algorithm of the
+  defaults of a policy.
+- **ML-DSA in COSE**: the key type `AKP` (7) and the algorithms `ML-DSA-44` (-48), `ML-DSA-65` (-49) and `ML-DSA-87`
+  (-50) of RFC 9964, and `CoseAlgorithm.recommended(policy)`. COSE has no final identifiers for composite ML-DSA yet,
+  so `recommended` gives `ML-DSA-87` under `Modern`.
+- **Post-quantum JWT-SVIDs and ACME account keys**: `JwtSvidValidator.ALGORITHMS` takes ML-DSA and the composites of
+  JOSE, ahead of the JWT-SVID specification, and `AccountKey` signs with ML-DSA and composite ML-DSA keys.
 - **`CertificateProfile.KeyEncapsulation`** issues a certificate for a key of ML-KEM or composite ML-KEM with key
   encipherment as its only key usage (RFC 9935).
 - **`KeyPurpose.Aead.of`, `Mac.of`, `Signing.of` and `Hybrid.of`** build the purpose of the defaults of a crypto

@@ -20,10 +20,10 @@ import com.davils.kore.core.outcome.Outcome
 import com.davils.krypt.acme.AcmeError
 import com.davils.krypt.acme.AcmeFailure
 import com.davils.krypt.acme.fixture.Vectors
+import com.davils.krypt.acme.fixture.crypto
 import com.davils.krypt.acme.fixture.failure
 import com.davils.krypt.acme.fixture.value
-import com.davils.krypt.core.algorithm.EllipticCurve
-import com.davils.krypt.core.algorithm.KeyFamily
+import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.jose.JsonValue
 import com.davils.krypt.jose.jws.JwsAlgorithm
 import io.kotest.core.spec.style.FunSpec
@@ -174,15 +174,24 @@ class ParsersTest : FunSpec({
     }
 
     test("fits JWS algorithms to keys and picks defaults") {
-        SigningAlgorithms.defaultFor(family = KeyFamily.Rsa, curve = null) shouldBe JwsAlgorithm.RS256
-        SigningAlgorithms.defaultFor(family = KeyFamily.Ed25519, curve = null) shouldBe JwsAlgorithm.EdDSA
-        SigningAlgorithms.defaultFor(family = KeyFamily.Ed448, curve = null) shouldBe JwsAlgorithm.EdDSA
-        SigningAlgorithms.defaultFor(family = KeyFamily.Ec, curve = EllipticCurve.P256) shouldBe JwsAlgorithm.ES256
-        SigningAlgorithms.defaultFor(family = KeyFamily.Ec, curve = EllipticCurve.P384) shouldBe JwsAlgorithm.ES384
-        SigningAlgorithms.defaultFor(family = KeyFamily.Ec, curve = EllipticCurve.P521) shouldBe JwsAlgorithm.ES512
-        SigningAlgorithms.defaultFor(family = KeyFamily.Ec, curve = null) shouldBe null
-        SigningAlgorithms.defaultFor(family = KeyFamily.X25519, curve = null) shouldBe null
-        SigningAlgorithms.defaultFor(family = KeyFamily.MlDsa, curve = EllipticCurve.P256) shouldBe null
+        val defaults = listOf(
+            KeyType.Rsa3072 to JwsAlgorithm.RS256,
+            KeyType.Ed25519 to JwsAlgorithm.EdDSA,
+            KeyType.Ed448 to JwsAlgorithm.EdDSA,
+            KeyType.P256 to JwsAlgorithm.ES256,
+            KeyType.P384 to JwsAlgorithm.ES384,
+            KeyType.P521 to JwsAlgorithm.ES512,
+            KeyType.MlDsa44 to JwsAlgorithm.MlDsa44,
+            KeyType.MlDsa87 to JwsAlgorithm.MlDsa87,
+            KeyType.MlDsa87EcdsaP384 to JwsAlgorithm.MlDsa87Es384,
+            KeyType.MlDsa44Ed25519 to JwsAlgorithm.MlDsa44Ed25519,
+            KeyType.X25519 to null,
+            KeyType.MlKem768 to null,
+            KeyType.MlDsa65Ed25519 to null,
+        )
+        defaults.filter { (type, _) -> crypto.capabilities.supports(type) }.forEach { (type, algorithm) ->
+            SigningAlgorithms.defaultFor(crypto.keys.generate(type).publicKey) shouldBe algorithm
+        }
     }
 
     test("reads JSON members by their types") {

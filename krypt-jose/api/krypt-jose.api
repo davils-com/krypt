@@ -396,6 +396,7 @@ public final class com/davils/krypt/jose/jwk/JwkSet {
 }
 
 public final class com/davils/krypt/jose/jwk/JwkType : java/lang/Enum {
+	public static final field Akp Lcom/davils/krypt/jose/jwk/JwkType;
 	public static final field Companion Lcom/davils/krypt/jose/jwk/JwkType$Companion;
 	public static final field Ec Lcom/davils/krypt/jose/jwk/JwkType;
 	public static final field Oct Lcom/davils/krypt/jose/jwk/JwkType;
@@ -476,6 +477,14 @@ public final class com/davils/krypt/jose/jws/JwsAlgorithm : java/lang/Enum {
 	public static final field HS256 Lcom/davils/krypt/jose/jws/JwsAlgorithm;
 	public static final field HS384 Lcom/davils/krypt/jose/jws/JwsAlgorithm;
 	public static final field HS512 Lcom/davils/krypt/jose/jws/JwsAlgorithm;
+	public static final field MlDsa44 Lcom/davils/krypt/jose/jws/JwsAlgorithm;
+	public static final field MlDsa44Ed25519 Lcom/davils/krypt/jose/jws/JwsAlgorithm;
+	public static final field MlDsa44Es256 Lcom/davils/krypt/jose/jws/JwsAlgorithm;
+	public static final field MlDsa65 Lcom/davils/krypt/jose/jws/JwsAlgorithm;
+	public static final field MlDsa65Es256 Lcom/davils/krypt/jose/jws/JwsAlgorithm;
+	public static final field MlDsa65Es384 Lcom/davils/krypt/jose/jws/JwsAlgorithm;
+	public static final field MlDsa87 Lcom/davils/krypt/jose/jws/JwsAlgorithm;
+	public static final field MlDsa87Es384 Lcom/davils/krypt/jose/jws/JwsAlgorithm;
 	public static final field PS256 Lcom/davils/krypt/jose/jws/JwsAlgorithm;
 	public static final field PS384 Lcom/davils/krypt/jose/jws/JwsAlgorithm;
 	public static final field PS512 Lcom/davils/krypt/jose/jws/JwsAlgorithm;
@@ -490,6 +499,7 @@ public final class com/davils/krypt/jose/jws/JwsAlgorithm : java/lang/Enum {
 
 public final class com/davils/krypt/jose/jws/JwsAlgorithm$Companion {
 	public final fun of (Ljava/lang/String;)Lcom/davils/krypt/jose/jws/JwsAlgorithm;
+	public final fun recommended (Lcom/davils/krypt/core/policy/CryptoPolicy;)Lcom/davils/krypt/jose/jws/JwsAlgorithm;
 }
 
 public final class com/davils/krypt/jose/jws/JwsMessage {

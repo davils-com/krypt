@@ -130,7 +130,7 @@ class TrustBundlesTest : FunSpec({
             entry(jwk, """"use":"X509-SVID"""", chain),
             entry(jwk, X509_USE),
             entry(jwk, X509_USE, member(name = X5C, value = array(emptyList()))),
-            entry("""{"kty":"AKP","alg":"ML-DSA-44","pub":"AAAA"}""", X509_USE, chain),
+            entry("""{"kty":"AKP","alg":"SLH-DSA-SHA2-128s","pub":"AAAA"}""", X509_USE, chain),
             entry("""{"kty":"XYZ"}""", JWT_USE, member(name = KID, value = quoted(KEY_ID))),
             entry("""{"kty":"EC","crv":"P-192","x":"AA","y":"AA"}""", JWT_USE),
         )

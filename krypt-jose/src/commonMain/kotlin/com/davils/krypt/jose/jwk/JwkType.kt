@@ -17,7 +17,7 @@
 package com.davils.krypt.jose.jwk
 
 /**
- * The key types of RFC 7518 and RFC 8037, the `kty` member of a JWK.
+ * The key types of RFC 7518, RFC 8037 and RFC 9964, the `kty` member of a JWK.
  *
  * @property typeName the name in a JWK.
  * @since 1.0.0
@@ -50,6 +50,15 @@ public enum class JwkType(public val typeName: String) {
      * @since 1.0.0
      */
     Oct("oct"),
+
+    /**
+     * An algorithm key pair of RFC 9964, whose required `alg` member names the algorithm: ML-DSA-44, ML-DSA-65 or
+     * ML-DSA-87 with the 32-byte seed as its private key, or a composite ML-DSA of draft-ietf-jose-pq-composite-sigs
+     * with the serialization of RFC 10073. The `pub` member holds the public key and `priv` the private key.
+     *
+     * @since 2.0.0
+     */
+    Akp("AKP"),
     ;
 
     /**

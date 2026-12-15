@@ -21,11 +21,13 @@ import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.core.algorithm.KeyWrapAlgorithm
 import com.davils.krypt.core.algorithm.MacAlgorithm
 import com.davils.krypt.core.algorithm.SignatureAlgorithm
+import com.davils.krypt.core.policy.CryptoPolicy
 import com.davils.krypt.cose.key.CoseCurve
 
 /**
- * An algorithm of the COSE registry that krypt implements, by RFC 9053, RFC 8230 for RSA-PSS and RFC 9864 for the
- * fully specified signature algorithms.
+ * An algorithm of the COSE registry that krypt implements, by RFC 9053, RFC 8230 for RSA-PSS, RFC 9864 for the
+ * fully specified signature algorithms and RFC 9964 for ML-DSA. The composite ML-DSA of JOSE has no final COSE
+ * identifiers yet, so COSE offers the pure ML-DSA only.
  *
  * Every verification and decryption takes an explicit set of these as its allowlist; an algorithm of a message that is
  * not in it, or that krypt does not know, is refused before any key is touched. The crypto policy of the environment
@@ -166,6 +168,43 @@ public enum class CoseAlgorithm(
         kind = CoseAlgorithmKind.Signature,
         signature = SignatureAlgorithm.Ed448,
         curve = CoseCurve.Ed448,
+    ),
+
+    /**
+     * ML-DSA-44 of FIPS 204 with an empty context, by RFC 9964, with a key of the type `AKP`.
+     *
+     * @since 2.0.0
+     */
+    MlDsa44(
+        id = -48,
+        algorithmName = "ML-DSA-44",
+        kind = CoseAlgorithmKind.Signature,
+        signature = SignatureAlgorithm.MlDsa44,
+    ),
+
+    /**
+     * ML-DSA-65 of FIPS 204 with an empty context, by RFC 9964, with a key of the type `AKP`.
+     *
+     * @since 2.0.0
+     */
+    MlDsa65(
+        id = -49,
+        algorithmName = "ML-DSA-65",
+        kind = CoseAlgorithmKind.Signature,
+        signature = SignatureAlgorithm.MlDsa65,
+    ),
+
+    /**
+     * ML-DSA-87 of FIPS 204 with an empty context, by RFC 9964, with a key of the type `AKP`; the recommended
+     * algorithm of the profiles `Modern` and `Cnsa2`.
+     *
+     * @since 2.0.0
+     */
+    MlDsa87(
+        id = -50,
+        algorithmName = "ML-DSA-87",
+        kind = CoseAlgorithmKind.Signature,
+        signature = SignatureAlgorithm.MlDsa87,
     ),
 
     /**
@@ -420,6 +459,17 @@ public enum class CoseAlgorithm(
      * @since 1.0.0
      */
     public companion object {
+        private val DEPRECATED: Set<CoseAlgorithm> = setOf(Es256, Es384, Es512, EdDsa)
+
+        private val COMPOSITES: Map<SignatureAlgorithm, SignatureAlgorithm> = mapOf(
+            SignatureAlgorithm.MlDsa44EcdsaP256Sha256 to SignatureAlgorithm.MlDsa44,
+            SignatureAlgorithm.MlDsa44Ed25519Sha512 to SignatureAlgorithm.MlDsa44,
+            SignatureAlgorithm.MlDsa65EcdsaP256Sha512 to SignatureAlgorithm.MlDsa65,
+            SignatureAlgorithm.MlDsa65EcdsaP384Sha512 to SignatureAlgorithm.MlDsa65,
+            SignatureAlgorithm.MlDsa65Ed25519Sha512 to SignatureAlgorithm.MlDsa65,
+            SignatureAlgorithm.MlDsa87EcdsaP384Sha512 to SignatureAlgorithm.MlDsa87,
+        )
+
         /**
          * Returns the algorithm with the value [id].
          *
@@ -428,5 +478,21 @@ public enum class CoseAlgorithm(
          * @since 1.0.0
          */
         public fun of(id: Long): CoseAlgorithm? = entries.firstOrNull { algorithm -> algorithm.id == id }
+
+        /**
+         * Returns the signature algorithm for the default signature of [policy]: `ML-DSA-87` under `Modern` and
+         * `Cnsa2`, since COSE has no identifier for the composite of `Modern` yet, and `Ed25519` under `Compatible`.
+         *
+         * @param policy the crypto policy, usually the one of the environment.
+         * @return the algorithm.
+         * @throws IllegalArgumentException if COSE has no algorithm for the default signature of [policy].
+         * @since 2.0.0
+         */
+        public fun recommended(policy: CryptoPolicy): CoseAlgorithm {
+            val signature = policy.defaults.signature
+            val wanted = COMPOSITES[signature] ?: signature
+            val found = (entries - DEPRECATED).firstOrNull { algorithm -> algorithm.signature == wanted }
+            return requireNotNull(found) { "COSE has no algorithm for ${signature.algorithmName}" }
+        }
     }
 }

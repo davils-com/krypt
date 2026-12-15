@@ -53,6 +53,7 @@ internal class JwkReader(private val certificates: Certificates, private val lim
         require(type != JwkType.Oct || present.isNotEmpty())
         val secrets = present.map { name -> name to invariant(json.bytes(name)) }
         checkSizes(type = type, curve = curve, values = parameters + secrets)
+        if (type == JwkType.Akp) checkAkp(json = json, values = parameters + secrets)
         val use = json.text(JwkNames.USE)?.let { name -> KeyUse.of(name) ?: refuse(JoseFailure.UnsupportedAlgorithm) }
         val operations = operationsOf(json, use)
         JwkNames.TEXTS.forEach { name -> json.text(name) }
@@ -92,6 +93,17 @@ internal class JwkReader(private val certificates: Certificates, private val lim
         }
     }
 
+    private fun checkAkp(json: JsonValue.Object, values: List<Pair<String, ByteString>>) {
+        val key = AkpKey.of(json.text(JwkNames.ALGORITHM)) ?: refuse(JoseFailure.UnsupportedAlgorithm)
+        values.forEach { (name, value) ->
+            val isSized = when (name == JwkNames.PRIV) {
+                true -> key.isPrivateSized(value.size)
+                false -> value.size == key.publicBytes
+            }
+            require(isSized)
+        }
+    }
+
     private fun sizeOf(curve: JwkCurve, name: String): Int = when (name == JwkNames.D) {
         true -> curve.privateBytes
         false -> curve.publicBytes
@@ -123,6 +135,7 @@ internal class JwkReader(private val certificates: Certificates, private val lim
             JwkType.Okp to listOf(JwkNames.X),
             JwkType.Rsa to listOf(JwkNames.N, JwkNames.E),
             JwkType.Oct to emptyList(),
+            JwkType.Akp to listOf(JwkNames.PUB),
         )
 
         val PRIVATE_NAMES: Map<JwkType, List<String>> = mapOf(
@@ -130,6 +143,7 @@ internal class JwkReader(private val certificates: Certificates, private val lim
             JwkType.Okp to listOf(JwkNames.D),
             JwkType.Rsa to JwkNames.RSA_PRIVATE,
             JwkType.Oct to listOf(JwkNames.K),
+            JwkType.Akp to listOf(JwkNames.PRIV),
         )
     }
 }

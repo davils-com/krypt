@@ -93,6 +93,7 @@ final enum class com.davils.krypt.jose.jwk/JwkCurve : kotlin/Enum<com.davils.kry
 }
 
 final enum class com.davils.krypt.jose.jwk/JwkType : kotlin/Enum<com.davils.krypt.jose.jwk/JwkType> { // com.davils.krypt.jose.jwk/JwkType|null[0]
+    enum entry Akp // com.davils.krypt.jose.jwk/JwkType.Akp|null[0]
     enum entry Ec // com.davils.krypt.jose.jwk/JwkType.Ec|null[0]
     enum entry Oct // com.davils.krypt.jose.jwk/JwkType.Oct|null[0]
     enum entry Okp // com.davils.krypt.jose.jwk/JwkType.Okp|null[0]
@@ -163,6 +164,14 @@ final enum class com.davils.krypt.jose.jws/JwsAlgorithm : kotlin/Enum<com.davils
     enum entry HS256 // com.davils.krypt.jose.jws/JwsAlgorithm.HS256|null[0]
     enum entry HS384 // com.davils.krypt.jose.jws/JwsAlgorithm.HS384|null[0]
     enum entry HS512 // com.davils.krypt.jose.jws/JwsAlgorithm.HS512|null[0]
+    enum entry MlDsa44 // com.davils.krypt.jose.jws/JwsAlgorithm.MlDsa44|null[0]
+    enum entry MlDsa44Ed25519 // com.davils.krypt.jose.jws/JwsAlgorithm.MlDsa44Ed25519|null[0]
+    enum entry MlDsa44Es256 // com.davils.krypt.jose.jws/JwsAlgorithm.MlDsa44Es256|null[0]
+    enum entry MlDsa65 // com.davils.krypt.jose.jws/JwsAlgorithm.MlDsa65|null[0]
+    enum entry MlDsa65Es256 // com.davils.krypt.jose.jws/JwsAlgorithm.MlDsa65Es256|null[0]
+    enum entry MlDsa65Es384 // com.davils.krypt.jose.jws/JwsAlgorithm.MlDsa65Es384|null[0]
+    enum entry MlDsa87 // com.davils.krypt.jose.jws/JwsAlgorithm.MlDsa87|null[0]
+    enum entry MlDsa87Es384 // com.davils.krypt.jose.jws/JwsAlgorithm.MlDsa87Es384|null[0]
     enum entry PS256 // com.davils.krypt.jose.jws/JwsAlgorithm.PS256|null[0]
     enum entry PS384 // com.davils.krypt.jose.jws/JwsAlgorithm.PS384|null[0]
     enum entry PS512 // com.davils.krypt.jose.jws/JwsAlgorithm.PS512|null[0]
@@ -180,6 +189,7 @@ final enum class com.davils.krypt.jose.jws/JwsAlgorithm : kotlin/Enum<com.davils
 
     final object Companion { // com.davils.krypt.jose.jws/JwsAlgorithm.Companion|null[0]
         final fun of(kotlin/String): com.davils.krypt.jose.jws/JwsAlgorithm? // com.davils.krypt.jose.jws/JwsAlgorithm.Companion.of|of(kotlin.String){}[0]
+        final fun recommended(com.davils.krypt.core.policy/CryptoPolicy): com.davils.krypt.jose.jws/JwsAlgorithm // com.davils.krypt.jose.jws/JwsAlgorithm.Companion.recommended|recommended(com.davils.krypt.core.policy.CryptoPolicy){}[0]
     }
 }
 

@@ -30,6 +30,8 @@ import com.davils.krypt.jose.JoseFailure
 import com.davils.krypt.jose.JoseKey
 import com.davils.krypt.jose.JoseLimits
 import com.davils.krypt.jose.JsonValue
+import com.davils.krypt.jose.internal.AkpDer
+import com.davils.krypt.jose.internal.AkpKey
 import com.davils.krypt.jose.internal.Base64Url
 import com.davils.krypt.jose.internal.HeaderReader
 import com.davils.krypt.jose.internal.JwkNames
@@ -137,23 +139,26 @@ public class JsonWebKeys(public val crypto: Crypto, public val limits: JoseLimit
     /**
      * Writes [key] as a public JWK.
      *
-     * @param key the public key: EC, Ed25519, Ed448, X25519, X448 or RSA.
+     * @param key the public key: EC, Ed25519, Ed448, X25519, X448, RSA, ML-DSA or a composite ML-DSA of JOSE.
      * @param keyId the `kid` member, or null.
      * @param use the `use` member, or null.
-     * @param algorithm the `alg` member, or null.
+     * @param algorithm the `alg` member, or null; a key of the type `AKP` of RFC 9964 always names its algorithm,
+     *   such as `ML-DSA-87` or `ML-DSA-87-ES384`, which [algorithm] may repeat but never change.
      * @return the JWK.
-     * @throws IllegalArgumentException if JOSE has no key type for [key], such as ML-DSA.
+     * @throws IllegalArgumentException if JOSE has no key type for [key], such as ML-KEM or the composite
+     *   ML-DSA-65 with Ed25519, which JOSE does not name, or [algorithm] contradicts the algorithm of an `AKP` key.
      * @since 1.0.0
      */
     public fun of(key: PublicKey, keyId: String? = null, use: KeyUse? = null, algorithm: String? = null): Jwk {
         val (type, curve) = typeOf(key.family, key)
         val size = curve?.publicBytes ?: 0
+        val named = algorithmOf(type = type, key = key, algorithm = algorithm)
         return Jwk(
             type = type,
             curve = curve,
             use = use,
             operations = emptyList(),
-            algorithm = algorithm,
+            algorithm = named,
             keyId = keyId,
             certificates = emptyList(),
             parameters = KeyDer.publicParameters(type = type, size = size, key = key),
@@ -171,15 +176,16 @@ public class JsonWebKeys(public val crypto: Crypto, public val limits: JoseLimit
      * @param algorithm the `alg` member, or null.
      * @return the JWK, which the caller should destroy.
      * @throws IllegalArgumentException if JOSE has no key type for [key] or its public key is unknown, as for an
-     *   X25519 key read from PKCS #8 without one; pair it first with `crypto.keys.pair`.
+     *   X25519 key read from PKCS #8 without one, pair it first with `crypto.keys.pair`; or if an ML-DSA key carries
+     *   only its expanded form and not the seed RFC 9964 requires.
      * @throws IllegalStateException if [key] is not extractable or was destroyed.
      * @since 1.0.0
      */
     public fun of(key: PrivateKey, keyId: String? = null, use: KeyUse? = null, algorithm: String? = null): Jwk {
         val publicKey = requireNotNull(key.publicKey) { "The public key of the private key is unknown" }
         val publicJwk = of(key = publicKey, keyId = keyId, use = use, algorithm = algorithm)
+        val size = publicJwk.curve?.privateBytes ?: seedBytesOf(publicJwk)
         val secrets = crypto.keys.encodePrivate(key).use { pkcs8 ->
-            val size = publicJwk.curve?.privateBytes ?: 0
             KeyDer.privateParameters(type = publicJwk.type, size = size, pkcs8 = pkcs8)
         }
         return Jwk(
@@ -187,7 +193,7 @@ public class JsonWebKeys(public val crypto: Crypto, public val limits: JoseLimit
             curve = publicJwk.curve,
             use = use,
             operations = emptyList(),
-            algorithm = algorithm,
+            algorithm = publicJwk.algorithm,
             keyId = keyId,
             certificates = emptyList(),
             parameters = publicJwk.parameters,
@@ -275,6 +281,7 @@ public class JsonWebKeys(public val crypto: Crypto, public val limits: JoseLimit
         JwkType.Ec -> asymmetricKey(jwk)
         JwkType.Okp -> asymmetricKey(jwk)
         JwkType.Rsa -> asymmetricKey(jwk)
+        JwkType.Akp -> asymmetricKey(jwk)
     }
 
     /**
@@ -357,6 +364,18 @@ public class JsonWebKeys(public val crypto: Crypto, public val limits: JoseLimit
         key.destroy()
     }
 
+    private fun algorithmOf(type: JwkType, key: PublicKey, algorithm: String?): String? {
+        if (type != JwkType.Akp) return algorithm
+        val akp = requireNotNull(AkpDer.keyOf(key)) { "JOSE has no algorithm for this ${key.family} key" }
+        require(algorithm == null || algorithm == akp.algorithmName) { "The key signs ${akp.algorithmName} only" }
+        return akp.algorithmName
+    }
+
+    private fun seedBytesOf(jwk: Jwk): Int {
+        val akp = AkpKey.of(jwk.algorithm).takeIf { jwk.type == JwkType.Akp }
+        return akp?.takeUnless { found -> found.isComposite }?.seedBytes ?: 0
+    }
+
     private fun typeOf(family: KeyFamily, key: PublicKey): Pair<JwkType, JwkCurve?> {
         val type = requireNotNull(TYPES[family]) { "JOSE has no key type for a $family key" }
         return type to JwkCurve.of(family, key.curve)
@@ -372,6 +391,8 @@ public class JsonWebKeys(public val crypto: Crypto, public val limits: JoseLimit
             KeyFamily.X25519 to JwkType.Okp,
             KeyFamily.X448 to JwkType.Okp,
             KeyFamily.Rsa to JwkType.Rsa,
+            KeyFamily.MlDsa to JwkType.Akp,
+            KeyFamily.CompositeMlDsa to JwkType.Akp,
         )
 
         val HASH_NAMES: Map<DigestAlgorithm, String> = mapOf(
