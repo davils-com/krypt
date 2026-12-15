@@ -19,6 +19,7 @@ package com.davils.krypt.keyset
 import com.davils.krypt.core.algorithm.AeadAlgorithm
 import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.algorithm.MacAlgorithm
+import com.davils.krypt.core.policy.CryptoPolicy
 import com.davils.krypt.keyset.internal.KeyTypes
 import com.davils.krypt.primitive.exchange.HpkeSuite
 
@@ -40,7 +41,7 @@ public sealed class KeyPurpose {
     /**
      * Authenticated encryption with symmetric keys of [algorithm].
      *
-     * @property algorithm the AEAD.
+     * @property algorithm the AEAD; AES-256-GCM by default, and [of] follows the defaults of a policy.
      * @constructor Encrypts with [algorithm].
      * @since 1.0.0
      */
@@ -73,16 +74,35 @@ public sealed class KeyPurpose {
          * @since 1.0.0
          */
         override fun toString(): String = "Aead(${algorithm.algorithmName})"
+
+        /**
+         * The AEAD that [policy] defaults to.
+         *
+         * @since 2.0.0
+         */
+        public companion object {
+            /**
+             * The purpose of the defaults of [policy], such as the AEAD of the profile `Modern` by default.
+             *
+             * @param policy the crypto policy, usually the one of the environment.
+             * @return the purpose.
+             * @since 2.0.0
+             */
+            public fun of(policy: CryptoPolicy): Aead {
+                val defaults = policy.defaults
+                return Aead(defaults.aead)
+            }
+        }
     }
 
     /**
      * Message authentication with symmetric keys of [algorithm], also the root of derived keys and blind indexes.
      *
-     * @property algorithm the MAC.
+     * @property algorithm the MAC; HMAC-SHA-384 by default, and [of] follows the defaults of a policy.
      * @constructor Authenticates with [algorithm].
      * @since 1.0.0
      */
-    public class Mac(public val algorithm: MacAlgorithm = MacAlgorithm.HmacSha256) : KeyPurpose() {
+    public class Mac(public val algorithm: MacAlgorithm = MacAlgorithm.HmacSha384) : KeyPurpose() {
         override val keyType: KeyType? get() = null
 
         override val secretBytes: Int get() = algorithm.tagBytes
@@ -111,17 +131,40 @@ public sealed class KeyPurpose {
          * @since 1.0.0
          */
         override fun toString(): String = "Mac(${algorithm.algorithmName})"
+
+        /**
+         * The MAC that [policy] defaults to.
+         *
+         * @since 2.0.0
+         */
+        public companion object {
+            /**
+             * The purpose of the defaults of [policy], such as the MAC of the profile `Modern` by default.
+             *
+             * @param policy the crypto policy, usually the one of the environment.
+             * @return the purpose.
+             * @since 2.0.0
+             */
+            public fun of(policy: CryptoPolicy): Mac {
+                val defaults = policy.defaults
+                return Mac(defaults.mac)
+            }
+        }
     }
 
     /**
      * Digital signatures with key pairs of [type], with the default signature algorithm of the key.
+     *
+     * Without an argument the keys are composite ML-DSA-87 with ECDSA over P-384 of RFC 10073, the default of the
+     * profile `Modern`, which stays secure as long as either of its components does; [of] follows the defaults of a
+     * policy. The providers of the JDK cannot sign with it, see `SignatureAlgorithm.MlDsa87EcdsaP384Sha512`.
      *
      * @property type the type of the key pairs.
      * @constructor Signs with keys of [type].
      * @throws IllegalArgumentException if keys of [type] do not sign.
      * @since 1.0.0
      */
-    public class Signing(public val type: KeyType = KeyType.Ed25519) : KeyPurpose() {
+    public class Signing(public val type: KeyType = KeyType.MlDsa87EcdsaP384) : KeyPurpose() {
         override val keyType: KeyType get() = type
 
         override val secretBytes: Int get() = 0
@@ -154,17 +197,39 @@ public sealed class KeyPurpose {
          * @since 1.0.0
          */
         override fun toString(): String = "Signing($type)"
+
+        /**
+         * The signature that [policy] defaults to.
+         *
+         * @since 2.0.0
+         */
+        public companion object {
+            /**
+             * The purpose of the defaults of [policy], such as the signature of the profile `Modern` by default.
+             *
+             * @param policy the crypto policy, usually the one of the environment.
+             * @return the purpose.
+             * @since 2.0.0
+             */
+            public fun of(policy: CryptoPolicy): Signing {
+                val defaults = policy.defaults
+                return Signing(KeyTypes.ofSignature(defaults.signature))
+            }
+        }
     }
 
     /**
      * Hybrid public key encryption of RFC 9180 with [suite], whose KEM decides the type of the key pairs.
+     *
+     * Without an argument the suite is composite ML-KEM-1024 with ECDH over P-384, the default of the profile
+     * `Modern`, which stays secure as long as either of its components does; [of] follows the defaults of a policy.
      *
      * @property suite the cipher suite, which must have an AEAD.
      * @constructor Encrypts to keys of [suite].
      * @throws IllegalArgumentException if [suite] exports only.
      * @since 1.0.0
      */
-    public class Hybrid(public val suite: HpkeSuite = HpkeSuite.X25519Aes256Gcm) : KeyPurpose() {
+    public class Hybrid(public val suite: HpkeSuite = HpkeSuite.MlKem1024P384Aes256Gcm) : KeyPurpose() {
         override val keyType: KeyType = KeyTypes.ofKem(suite.kem)
 
         override val secretBytes: Int get() = 0
@@ -195,5 +260,24 @@ public sealed class KeyPurpose {
          * @since 1.0.0
          */
         override fun toString(): String = "Hybrid($suite)"
+
+        /**
+         * The KEM that [policy] defaults to.
+         *
+         * @since 2.0.0
+         */
+        public companion object {
+            /**
+             * The purpose of the defaults of [policy], such as the KEM of the profile `Modern` by default.
+             *
+             * @param policy the crypto policy, usually the one of the environment.
+             * @return the purpose.
+             * @since 2.0.0
+             */
+            public fun of(policy: CryptoPolicy): Hybrid {
+                val defaults = policy.defaults
+                return Hybrid(HpkeSuite(kem = defaults.kem, kdf = defaults.kdf, aead = defaults.aead))
+            }
+        }
     }
 }

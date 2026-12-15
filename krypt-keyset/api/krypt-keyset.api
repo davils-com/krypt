@@ -36,6 +36,7 @@ public abstract class com/davils/krypt/keyset/KeyPurpose {
 }
 
 public final class com/davils/krypt/keyset/KeyPurpose$Aead : com/davils/krypt/keyset/KeyPurpose {
+	public static final field Companion Lcom/davils/krypt/keyset/KeyPurpose$Aead$Companion;
 	public fun <init> ()V
 	public fun <init> (Lcom/davils/krypt/core/algorithm/AeadAlgorithm;)V
 	public synthetic fun <init> (Lcom/davils/krypt/core/algorithm/AeadAlgorithm;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -46,7 +47,12 @@ public final class com/davils/krypt/keyset/KeyPurpose$Aead : com/davils/krypt/ke
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/krypt/keyset/KeyPurpose$Aead$Companion {
+	public final fun of (Lcom/davils/krypt/core/policy/CryptoPolicy;)Lcom/davils/krypt/keyset/KeyPurpose$Aead;
+}
+
 public final class com/davils/krypt/keyset/KeyPurpose$Hybrid : com/davils/krypt/keyset/KeyPurpose {
+	public static final field Companion Lcom/davils/krypt/keyset/KeyPurpose$Hybrid$Companion;
 	public fun <init> ()V
 	public fun <init> (Lcom/davils/krypt/primitive/exchange/HpkeSuite;)V
 	public synthetic fun <init> (Lcom/davils/krypt/primitive/exchange/HpkeSuite;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -57,7 +63,12 @@ public final class com/davils/krypt/keyset/KeyPurpose$Hybrid : com/davils/krypt/
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/krypt/keyset/KeyPurpose$Hybrid$Companion {
+	public final fun of (Lcom/davils/krypt/core/policy/CryptoPolicy;)Lcom/davils/krypt/keyset/KeyPurpose$Hybrid;
+}
+
 public final class com/davils/krypt/keyset/KeyPurpose$Mac : com/davils/krypt/keyset/KeyPurpose {
+	public static final field Companion Lcom/davils/krypt/keyset/KeyPurpose$Mac$Companion;
 	public fun <init> ()V
 	public fun <init> (Lcom/davils/krypt/core/algorithm/MacAlgorithm;)V
 	public synthetic fun <init> (Lcom/davils/krypt/core/algorithm/MacAlgorithm;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -68,7 +79,12 @@ public final class com/davils/krypt/keyset/KeyPurpose$Mac : com/davils/krypt/key
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/davils/krypt/keyset/KeyPurpose$Mac$Companion {
+	public final fun of (Lcom/davils/krypt/core/policy/CryptoPolicy;)Lcom/davils/krypt/keyset/KeyPurpose$Mac;
+}
+
 public final class com/davils/krypt/keyset/KeyPurpose$Signing : com/davils/krypt/keyset/KeyPurpose {
+	public static final field Companion Lcom/davils/krypt/keyset/KeyPurpose$Signing$Companion;
 	public fun <init> ()V
 	public fun <init> (Lcom/davils/krypt/core/algorithm/KeyType;)V
 	public synthetic fun <init> (Lcom/davils/krypt/core/algorithm/KeyType;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -77,6 +93,10 @@ public final class com/davils/krypt/keyset/KeyPurpose$Signing : com/davils/krypt
 	public final fun getType ()Lcom/davils/krypt/core/algorithm/KeyType;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public final class com/davils/krypt/keyset/KeyPurpose$Signing$Companion {
+	public final fun of (Lcom/davils/krypt/core/policy/CryptoPolicy;)Lcom/davils/krypt/keyset/KeyPurpose$Signing;
 }
 
 public final class com/davils/krypt/keyset/KeyStatus : java/lang/Enum {

@@ -50,6 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   policy refuses to build when a default is not permitted for anything new.
 - **`UnsupportedAlgorithmException.hint`** says why an algorithm is missing and what helps, such as a provider that
   takes an ML-DSA context. krypt never falls back to another algorithm on its own.
+- **`KeyPurpose.Aead.of`, `Mac.of`, `Signing.of` and `Hybrid.of`** build the purpose of the defaults of a crypto
+  policy, such as Ed25519 and DHKEM over X25519 under `Compatible` for a browser.
 
 ### Changed
 
@@ -74,6 +76,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and never falls back to a traditional algorithm; `Compatible` keeps traditional defaults for browsers.
 - **A composite private key is checked component by component** when it is decoded or paired, so the JVM checks a
   composite ML-DSA key even where it cannot sign with it.
+- **Breaking: key sets default to post-quantum keys.** `KeyPurpose.Signing()` makes composite ML-DSA-87 with ECDSA
+  over P-384 keys instead of Ed25519, `KeyPurpose.Hybrid()` encrypts with the suite `MlKem1024P384Aes256Gcm`
+  instead of DHKEM over X25519 and `KeyPurpose.Mac()` authenticates with HMAC-SHA-384 instead of HMAC-SHA-256. A
+  stored key set keeps the purpose it names, so existing key sets read and work as before; signatures and
+  encryption to existing keys are unchanged.
+- **Breaking: a manifest hashes with the digest of the policy**, SHA-384 under `Modern`, unless the caller names
+  one. A manifest names its digest, so existing manifests verify as before.
 
 ## 1.2.1 - 2026-12-03
 

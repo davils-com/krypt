@@ -178,10 +178,10 @@ class CodecTest : FunSpec({
     }
 
     test("hostile secret key sets are refused") {
-        val pair = keysets.generate(KeyPurpose.Signing())
+        val pair = keysets.generate(KeyPurpose.Signing(KeyType.Ed25519))
         val public = pair.primary.publicKey?.encoded
         val private = privateOf(checkNotNull(pair.primary.privateKey))
-        val otherPrivate = keysets.generate(KeyPurpose.Signing()).primary.privateKey
+        val otherPrivate = keysets.generate(KeyPurpose.Signing(KeyType.Ed25519)).primary.privateKey
         val foreign = privateOf(checkNotNull(otherPrivate))
         val p256 = keysets.generate(KeyPurpose.Signing(KeyType.P256)).primary.privateKey
         val wrongType = privateOf(checkNotNull(p256))

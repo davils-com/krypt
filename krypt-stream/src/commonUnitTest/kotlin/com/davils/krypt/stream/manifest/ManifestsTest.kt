@@ -20,7 +20,6 @@ import com.davils.kore.core.outcome.failureOrNull
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.core.io.asByteSource
-import com.davils.krypt.keyset.KeyPurpose
 import com.davils.krypt.primitive.Verification
 import com.davils.krypt.stream.Credential
 import com.davils.krypt.stream.Recipient
@@ -34,6 +33,7 @@ import com.davils.krypt.stream.fixture.crypto
 import com.davils.krypt.stream.fixture.flipped
 import com.davils.krypt.stream.fixture.keysets
 import com.davils.krypt.stream.fixture.manifests
+import com.davils.krypt.stream.fixture.signingPurpose
 import com.davils.krypt.stream.fixture.utf8
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -59,7 +59,7 @@ class ManifestsTest : FunSpec({
         manifests.matches(manifest, bytes(SIZE - 1).asByteSource()) shouldBe false
         val empty = manifests.of(ByteString().asByteSource())
         empty.segments shouldBe 0L
-        empty.root shouldBe crypto.digests.digest(ByteString(), DigestAlgorithm.Sha256)
+        empty.root shouldBe crypto.digests.digest(ByteString(), DigestAlgorithm.Sha384)
         val sha512 = manifests.of(source = bytes(SIZE).asByteSource(), digest = DigestAlgorithm.Sha512)
         sha512.root.size shouldBe DigestAlgorithm.Sha512.outputBytes
         shouldThrow<IllegalArgumentException> { manifests.of(source = ByteString().asByteSource(), segmentSize = 1) }
@@ -69,9 +69,9 @@ class ManifestsTest : FunSpec({
     }
 
     test("several signers sign, countersign and time-stamp a manifest") {
-        val first = keysets.generate(KeyPurpose.Signing())
-        val second = keysets.generate(KeyPurpose.Signing())
-        val auditor = keysets.generate(KeyPurpose.Signing())
+        val first = keysets.generate(signingPurpose())
+        val second = keysets.generate(signingPurpose())
+        val auditor = keysets.generate(signingPurpose())
         val manifest = manifests.of(bytes(SIZE).asByteSource())
         val signed = manifests.sign(manifest, listOf(keysets.signer(first), keysets.signer(second)))
         val verifiers = listOf(first, second).map { keyset -> keysets.verifier(keysets.publicKeyset(keyset)) }
@@ -103,7 +103,7 @@ class ManifestsTest : FunSpec({
     }
 
     test("a container is signed once and checked without decrypting it") {
-        val signing = keysets.generate(KeyPurpose.Signing())
+        val signing = keysets.generate(signingPurpose())
         val keyset = aeadKeyset()
         val container = containers.encrypt(
             plaintext = bytes(SIZE),
@@ -128,7 +128,7 @@ class ManifestsTest : FunSpec({
     }
 
     test("hostile signed manifests are refused") {
-        val signing = keysets.generate(KeyPurpose.Signing())
+        val signing = keysets.generate(signingPurpose())
         val signed = manifests.sign(manifests.of(bytes(1).asByteSource()), listOf(keysets.signer(signing)))
         val encoded = manifests.encode(signed)
         manifests.decode(utf8("junk")).failureOrNull() shouldBe StreamFailure.Malformed
@@ -151,7 +151,7 @@ class ManifestsTest : FunSpec({
         manifest shouldNotBe manifests.of(bytes(2).asByteSource())
         manifest shouldNotBe Any()
         manifest.hashCode() shouldBe manifest.root.hashCode()
-        manifest.toString() shouldContain "Manifest(Data, SHA-256"
+        manifest.toString() shouldContain "Manifest(Data, SHA-384"
         signature shouldBe ManifestSignature(signature = utf8(TOKEN), countersigns = 0, timestamp = utf8(TOKEN))
         signature shouldNotBe ManifestSignature(utf8(TOKEN))
         signature shouldNotBe Any()

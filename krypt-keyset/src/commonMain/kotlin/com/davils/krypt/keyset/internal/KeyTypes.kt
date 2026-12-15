@@ -16,8 +16,11 @@
 
 package com.davils.krypt.keyset.internal
 
+import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.core.algorithm.KemAlgorithm
+import com.davils.krypt.core.algorithm.KeyFamily
 import com.davils.krypt.core.algorithm.KeyType
+import com.davils.krypt.core.algorithm.SignatureAlgorithm
 import com.davils.krypt.primitive.key.PublicKey
 
 internal object KeyTypes {
@@ -33,6 +36,18 @@ internal object KeyTypes {
         KeyType.MlDsa44,
         KeyType.MlDsa65,
         KeyType.MlDsa87,
+        KeyType.MlDsa44EcdsaP256,
+        KeyType.MlDsa44Ed25519,
+        KeyType.MlDsa65EcdsaP256,
+        KeyType.MlDsa65EcdsaP384,
+        KeyType.MlDsa65Ed25519,
+        KeyType.MlDsa87EcdsaP384,
+    )
+
+    private val CURVES: Map<DigestAlgorithm?, KeyType> = mapOf(
+        DigestAlgorithm.Sha256 to KeyType.P256,
+        DigestAlgorithm.Sha384 to KeyType.P384,
+        DigestAlgorithm.Sha512 to KeyType.P521,
     )
 
     private val KEMS: Map<KemAlgorithm, KeyType> = mapOf(
@@ -42,9 +57,20 @@ internal object KeyTypes {
         KemAlgorithm.DhkemP521 to KeyType.P521,
         KemAlgorithm.MlKem768 to KeyType.MlKem768,
         KemAlgorithm.MlKem1024 to KeyType.MlKem1024,
+        KemAlgorithm.MlKem768X25519 to KeyType.MlKem768X25519,
+        KemAlgorithm.MlKem1024P384 to KeyType.MlKem1024P384,
     )
 
     fun ofKem(kem: KemAlgorithm): KeyType = KEMS.getValue(kem)
+
+    fun ofSignature(algorithm: SignatureAlgorithm): KeyType {
+        val named = SIGNING.firstOrNull { type ->
+            type.family == algorithm.family && algorithm.name.startsWith(type.name)
+        }
+        val found = named ?: CURVES[algorithm.digest].takeIf { algorithm.family == KeyFamily.Ec }
+            ?: KeyType.Rsa3072.takeIf { algorithm.family == KeyFamily.Rsa }
+        return requireNotNull(found) { "No key type signs with ${algorithm.algorithmName}" }
+    }
 
     fun matches(type: KeyType, key: PublicKey): Boolean = matches(
         type = type,

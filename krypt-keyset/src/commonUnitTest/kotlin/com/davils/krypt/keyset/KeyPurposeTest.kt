@@ -21,6 +21,10 @@ import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.core.algorithm.KemAlgorithm
 import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.algorithm.MacAlgorithm
+import com.davils.krypt.core.algorithm.SignatureAlgorithm
+import com.davils.krypt.core.policy.CryptoPolicy
+import com.davils.krypt.core.policy.CryptoProfile
+import com.davils.krypt.core.policy.cryptoPolicy
 import com.davils.krypt.primitive.exchange.HpkeSuite
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -39,22 +43,41 @@ class KeyPurposeTest : FunSpec({
         )
         purposes.map { purpose -> purpose.toString() } shouldBe listOf(
             "Aead(AES-256-GCM)",
-            "Mac(HMAC-SHA-256)",
-            "Signing(Ed25519)",
-            "Hybrid(${HpkeSuite.X25519Aes256Gcm})",
+            "Mac(HMAC-SHA-384)",
+            "Signing(MlDsa87EcdsaP384)",
+            "Hybrid(${HpkeSuite.MlKem1024P384Aes256Gcm})",
         )
-        purposes.map { purpose -> purpose.keyType } shouldBe listOf(null, null, KeyType.Ed25519, KeyType.X25519)
+        purposes.map { purpose -> purpose.keyType } shouldBe
+            listOf(null, null, KeyType.MlDsa87EcdsaP384, KeyType.MlKem1024P384)
         purposes shouldBe listOf(KeyPurpose.Aead(), KeyPurpose.Mac(), KeyPurpose.Signing(), KeyPurpose.Hybrid())
         purposes.map { purpose -> purpose.hashCode() } shouldBe listOf(
             AeadAlgorithm.Aes256Gcm.hashCode(),
-            MacAlgorithm.HmacSha256.hashCode(),
-            KeyType.Ed25519.hashCode(),
-            HpkeSuite.X25519Aes256Gcm.hashCode(),
+            MacAlgorithm.HmacSha384.hashCode(),
+            KeyType.MlDsa87EcdsaP384.hashCode(),
+            HpkeSuite.MlKem1024P384Aes256Gcm.hashCode(),
         )
         KeyPurpose.Aead() shouldNotBe KeyPurpose.Aead(AeadAlgorithm.ChaCha20Poly1305)
         KeyPurpose.Mac() shouldNotBe KeyPurpose.Mac(MacAlgorithm.HmacSha512)
         KeyPurpose.Signing() shouldNotBe KeyPurpose.Signing(KeyType.P256)
         KeyPurpose.Hybrid() shouldNotBe KeyPurpose.Hybrid(HpkeSuite.P384Aes256Gcm)
+    }
+
+    test("a purpose follows the defaults of a policy") {
+        val modern = CryptoPolicy.Modern
+        KeyPurpose.Aead.of(modern) shouldBe KeyPurpose.Aead()
+        KeyPurpose.Mac.of(modern) shouldBe KeyPurpose.Mac()
+        KeyPurpose.Signing.of(modern) shouldBe KeyPurpose.Signing()
+        KeyPurpose.Hybrid.of(modern) shouldBe KeyPurpose.Hybrid()
+        val compatible = CryptoPolicy.Compatible
+        KeyPurpose.Mac.of(compatible) shouldBe KeyPurpose.Mac(MacAlgorithm.HmacSha256)
+        KeyPurpose.Signing.of(compatible) shouldBe KeyPurpose.Signing(KeyType.Ed25519)
+        KeyPurpose.Hybrid.of(compatible) shouldBe KeyPurpose.Hybrid(HpkeSuite.X25519Aes256Gcm)
+        KeyPurpose.Signing.of(CryptoPolicy.Cnsa2) shouldBe KeyPurpose.Signing(KeyType.MlDsa87)
+        KeyPurpose.Hybrid.of(CryptoPolicy.Cnsa2) shouldBe KeyPurpose.Hybrid(HpkeSuite.MlKem1024Aes256Gcm)
+        val ecdsa = cryptoPolicy(CryptoProfile.Compatible) { defaults { signature = SignatureAlgorithm.EcdsaSha384 } }
+        KeyPurpose.Signing.of(ecdsa) shouldBe KeyPurpose.Signing(KeyType.P384)
+        val rsa = cryptoPolicy(CryptoProfile.Compatible) { defaults { signature = SignatureAlgorithm.RsaPssSha256 } }
+        KeyPurpose.Signing.of(rsa) shouldBe KeyPurpose.Signing(KeyType.Rsa3072)
     }
 
     test("a purpose refuses keys and suites that cannot serve it") {

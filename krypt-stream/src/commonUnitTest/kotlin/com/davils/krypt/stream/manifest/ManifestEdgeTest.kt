@@ -20,7 +20,6 @@ import com.davils.kore.core.outcome.failureOrNull
 import com.davils.krypt.asn1.Der
 import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.core.io.asByteSource
-import com.davils.krypt.keyset.KeyPurpose
 import com.davils.krypt.primitive.Verification
 import com.davils.krypt.stream.StreamFailure
 import com.davils.krypt.stream.StreamLimits
@@ -28,6 +27,7 @@ import com.davils.krypt.stream.fixture.bytes
 import com.davils.krypt.stream.fixture.crypto
 import com.davils.krypt.stream.fixture.keysets
 import com.davils.krypt.stream.fixture.manifests
+import com.davils.krypt.stream.fixture.signingPurpose
 import com.davils.krypt.stream.fixture.utf8
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
@@ -81,7 +81,7 @@ class ManifestEdgeTest : FunSpec({
     }
 
     test("arguments out of range are refused") {
-        val signing = keysets.generate(KeyPurpose.Signing())
+        val signing = keysets.generate(signingPurpose())
         val manifest = manifests.of(bytes(1).asByteSource())
         val signed = manifests.sign(manifest, listOf(keysets.signer(signing)))
         shouldThrow<IllegalArgumentException> {

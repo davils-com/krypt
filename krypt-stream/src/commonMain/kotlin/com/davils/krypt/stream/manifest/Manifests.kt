@@ -60,7 +60,7 @@ public class Manifests(public val crypto: Crypto, public val limits: StreamLimit
      *
      * @param source the data.
      * @param segmentSize the size of a segment, 4 KiB to 8 MiB; 64 KiB by default.
-     * @param digest the digest of the tree; SHA-256 by default.
+     * @param digest the digest of the tree; by default the digest of the crypto policy, SHA-384 under `Modern`.
      * @return the manifest.
      * @throws IllegalArgumentException if [segmentSize] is out of range or [digest] is not supported.
      * @since 1.0.0
@@ -68,7 +68,7 @@ public class Manifests(public val crypto: Crypto, public val limits: StreamLimit
     public suspend fun of(
         source: ByteSource,
         segmentSize: Int = DEFAULT_SEGMENT_SIZE,
-        digest: DigestAlgorithm = DigestAlgorithm.Sha256,
+        digest: DigestAlgorithm = crypto.environment.policy.defaults.digest,
     ): Manifest {
         require(segmentSize in HeaderCodec.MINIMUM_SEGMENT..HeaderCodec.MAXIMUM_SEGMENT) {
             "A segment has ${HeaderCodec.MINIMUM_SEGMENT} to ${HeaderCodec.MAXIMUM_SEGMENT} bytes"

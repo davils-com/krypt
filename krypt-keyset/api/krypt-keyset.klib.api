@@ -347,6 +347,10 @@ sealed class com.davils.krypt.keyset/KeyPurpose { // com.davils.krypt.keyset/Key
         final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.krypt.keyset/KeyPurpose.Aead.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.davils.krypt.keyset/KeyPurpose.Aead.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.davils.krypt.keyset/KeyPurpose.Aead.toString|toString(){}[0]
+
+        final object Companion { // com.davils.krypt.keyset/KeyPurpose.Aead.Companion|null[0]
+            final fun of(com.davils.krypt.core.policy/CryptoPolicy): com.davils.krypt.keyset/KeyPurpose.Aead // com.davils.krypt.keyset/KeyPurpose.Aead.Companion.of|of(com.davils.krypt.core.policy.CryptoPolicy){}[0]
+        }
     }
 
     final class Hybrid : com.davils.krypt.keyset/KeyPurpose { // com.davils.krypt.keyset/KeyPurpose.Hybrid|null[0]
@@ -360,6 +364,10 @@ sealed class com.davils.krypt.keyset/KeyPurpose { // com.davils.krypt.keyset/Key
         final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.krypt.keyset/KeyPurpose.Hybrid.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.davils.krypt.keyset/KeyPurpose.Hybrid.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.davils.krypt.keyset/KeyPurpose.Hybrid.toString|toString(){}[0]
+
+        final object Companion { // com.davils.krypt.keyset/KeyPurpose.Hybrid.Companion|null[0]
+            final fun of(com.davils.krypt.core.policy/CryptoPolicy): com.davils.krypt.keyset/KeyPurpose.Hybrid // com.davils.krypt.keyset/KeyPurpose.Hybrid.Companion.of|of(com.davils.krypt.core.policy.CryptoPolicy){}[0]
+        }
     }
 
     final class Mac : com.davils.krypt.keyset/KeyPurpose { // com.davils.krypt.keyset/KeyPurpose.Mac|null[0]
@@ -373,6 +381,10 @@ sealed class com.davils.krypt.keyset/KeyPurpose { // com.davils.krypt.keyset/Key
         final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.krypt.keyset/KeyPurpose.Mac.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.davils.krypt.keyset/KeyPurpose.Mac.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.davils.krypt.keyset/KeyPurpose.Mac.toString|toString(){}[0]
+
+        final object Companion { // com.davils.krypt.keyset/KeyPurpose.Mac.Companion|null[0]
+            final fun of(com.davils.krypt.core.policy/CryptoPolicy): com.davils.krypt.keyset/KeyPurpose.Mac // com.davils.krypt.keyset/KeyPurpose.Mac.Companion.of|of(com.davils.krypt.core.policy.CryptoPolicy){}[0]
+        }
     }
 
     final class Signing : com.davils.krypt.keyset/KeyPurpose { // com.davils.krypt.keyset/KeyPurpose.Signing|null[0]
@@ -386,5 +398,9 @@ sealed class com.davils.krypt.keyset/KeyPurpose { // com.davils.krypt.keyset/Key
         final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.krypt.keyset/KeyPurpose.Signing.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.davils.krypt.keyset/KeyPurpose.Signing.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.davils.krypt.keyset/KeyPurpose.Signing.toString|toString(){}[0]
+
+        final object Companion { // com.davils.krypt.keyset/KeyPurpose.Signing.Companion|null[0]
+            final fun of(com.davils.krypt.core.policy/CryptoPolicy): com.davils.krypt.keyset/KeyPurpose.Signing // com.davils.krypt.keyset/KeyPurpose.Signing.Companion.of|of(com.davils.krypt.core.policy.CryptoPolicy){}[0]
+        }
     }
 }

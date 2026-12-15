@@ -17,6 +17,8 @@
 package com.davils.krypt.stream.fixture
 
 import com.davils.krypt.core.SecretText
+import com.davils.krypt.core.algorithm.KeyType
+import com.davils.krypt.core.algorithm.SignatureAlgorithm
 import com.davils.krypt.core.environment
 import com.davils.krypt.core.policy.cryptoPolicy
 import com.davils.krypt.keyset.KeyPurpose
@@ -62,5 +64,10 @@ internal fun flipped(bytes: ByteString, index: Int): ByteString {
 internal fun limited(limits: StreamLimits): Containers = Containers(crypto = crypto, limits = limits)
 
 internal suspend fun aeadKeyset(): Keyset = keysets.generate(KeyPurpose.Aead())
+
+internal suspend fun signingPurpose(): KeyPurpose.Signing {
+    val isComposite = crypto.capabilities.supports(SignatureAlgorithm.MlDsa87EcdsaP384Sha512)
+    return KeyPurpose.Signing().takeIf { isComposite } ?: KeyPurpose.Signing(KeyType.MlDsa87)
+}
 
 private const val PRIME: Int = 31
