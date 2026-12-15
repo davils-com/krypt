@@ -84,10 +84,12 @@ check:
 
 policy:
   # Scheduling, timers and line breaks differ on Windows, and krypt's race and stress tests run real threads, so
-  # develop, main and a tag run there too.
+  # develop, main and a tag run there too. develop also runs on macOS, the only host whose tests reach the macosArm64
+  # target. kotlin-workflow makes it an optional runner there, which runs only the tests of its own platform and holds
+  # nothing up.
   push-develop:
     stages: [check, snapshot]
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
@@ -98,6 +100,12 @@ policy:
         reproducible: { enabled: true }
   tag:
     os: [ubuntu-latest, windows-latest]
+
+# The native backend of krypt-primitive links libcrypto of OpenSSL 3 dynamically; its headers are vendored.
+tools:
+  packages:
+    apt: [libssl-dev]
+    brew: [openssl@3]
 
 security:
   gradle:
@@ -144,6 +152,15 @@ release:
       - path: com/davils/krypt-core-wasm-js
         artifact: krypt-core-wasm-js
         task: ":krypt-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-core-linuxx64
+        artifact: krypt-core-linuxx64
+        task: ":krypt-core:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-core-macosarm64
+        artifact: krypt-core-macosarm64
+        task: ":krypt-core:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-core-mingwx64
+        artifact: krypt-core-mingwx64
+        task: ":krypt-core:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-core
         artifact: krypt-core
         task: ":krypt-core:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -153,6 +170,15 @@ release:
       - path: com/davils/krypt-asn1-wasm-js
         artifact: krypt-asn1-wasm-js
         task: ":krypt-asn1:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-asn1-linuxx64
+        artifact: krypt-asn1-linuxx64
+        task: ":krypt-asn1:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-asn1-macosarm64
+        artifact: krypt-asn1-macosarm64
+        task: ":krypt-asn1:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-asn1-mingwx64
+        artifact: krypt-asn1-mingwx64
+        task: ":krypt-asn1:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-asn1
         artifact: krypt-asn1
         task: ":krypt-asn1:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -162,6 +188,15 @@ release:
       - path: com/davils/krypt-primitive-wasm-js
         artifact: krypt-primitive-wasm-js
         task: ":krypt-primitive:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-primitive-linuxx64
+        artifact: krypt-primitive-linuxx64
+        task: ":krypt-primitive:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-primitive-macosarm64
+        artifact: krypt-primitive-macosarm64
+        task: ":krypt-primitive:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-primitive-mingwx64
+        artifact: krypt-primitive-mingwx64
+        task: ":krypt-primitive:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-primitive
         artifact: krypt-primitive
         task: ":krypt-primitive:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -171,6 +206,15 @@ release:
       - path: com/davils/krypt-keyset-wasm-js
         artifact: krypt-keyset-wasm-js
         task: ":krypt-keyset:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-keyset-linuxx64
+        artifact: krypt-keyset-linuxx64
+        task: ":krypt-keyset:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-keyset-macosarm64
+        artifact: krypt-keyset-macosarm64
+        task: ":krypt-keyset:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-keyset-mingwx64
+        artifact: krypt-keyset-mingwx64
+        task: ":krypt-keyset:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-keyset
         artifact: krypt-keyset
         task: ":krypt-keyset:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -180,6 +224,15 @@ release:
       - path: com/davils/krypt-stream-wasm-js
         artifact: krypt-stream-wasm-js
         task: ":krypt-stream:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-stream-linuxx64
+        artifact: krypt-stream-linuxx64
+        task: ":krypt-stream:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-stream-macosarm64
+        artifact: krypt-stream-macosarm64
+        task: ":krypt-stream:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-stream-mingwx64
+        artifact: krypt-stream-mingwx64
+        task: ":krypt-stream:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-stream
         artifact: krypt-stream
         task: ":krypt-stream:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -189,6 +242,15 @@ release:
       - path: com/davils/krypt-storage-wasm-js
         artifact: krypt-storage-wasm-js
         task: ":krypt-storage:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-storage-linuxx64
+        artifact: krypt-storage-linuxx64
+        task: ":krypt-storage:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-storage-macosarm64
+        artifact: krypt-storage-macosarm64
+        task: ":krypt-storage:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-storage-mingwx64
+        artifact: krypt-storage-mingwx64
+        task: ":krypt-storage:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-storage
         artifact: krypt-storage
         task: ":krypt-storage:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -198,6 +260,15 @@ release:
       - path: com/davils/krypt-x509-wasm-js
         artifact: krypt-x509-wasm-js
         task: ":krypt-x509:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-x509-linuxx64
+        artifact: krypt-x509-linuxx64
+        task: ":krypt-x509:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-x509-macosarm64
+        artifact: krypt-x509-macosarm64
+        task: ":krypt-x509:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-x509-mingwx64
+        artifact: krypt-x509-mingwx64
+        task: ":krypt-x509:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-x509
         artifact: krypt-x509
         task: ":krypt-x509:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -207,6 +278,15 @@ release:
       - path: com/davils/krypt-keystore-wasm-js
         artifact: krypt-keystore-wasm-js
         task: ":krypt-keystore:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-keystore-linuxx64
+        artifact: krypt-keystore-linuxx64
+        task: ":krypt-keystore:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-keystore-macosarm64
+        artifact: krypt-keystore-macosarm64
+        task: ":krypt-keystore:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-keystore-mingwx64
+        artifact: krypt-keystore-mingwx64
+        task: ":krypt-keystore:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-keystore
         artifact: krypt-keystore
         task: ":krypt-keystore:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -216,6 +296,15 @@ release:
       - path: com/davils/krypt-ct-wasm-js
         artifact: krypt-ct-wasm-js
         task: ":krypt-ct:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-ct-linuxx64
+        artifact: krypt-ct-linuxx64
+        task: ":krypt-ct:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-ct-macosarm64
+        artifact: krypt-ct-macosarm64
+        task: ":krypt-ct:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-ct-mingwx64
+        artifact: krypt-ct-mingwx64
+        task: ":krypt-ct:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-ct
         artifact: krypt-ct
         task: ":krypt-ct:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -225,6 +314,15 @@ release:
       - path: com/davils/krypt-ocsp-wasm-js
         artifact: krypt-ocsp-wasm-js
         task: ":krypt-ocsp:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-ocsp-linuxx64
+        artifact: krypt-ocsp-linuxx64
+        task: ":krypt-ocsp:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-ocsp-macosarm64
+        artifact: krypt-ocsp-macosarm64
+        task: ":krypt-ocsp:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-ocsp-mingwx64
+        artifact: krypt-ocsp-mingwx64
+        task: ":krypt-ocsp:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-ocsp
         artifact: krypt-ocsp
         task: ":krypt-ocsp:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -234,6 +332,15 @@ release:
       - path: com/davils/krypt-authority-wasm-js
         artifact: krypt-authority-wasm-js
         task: ":krypt-authority:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-authority-linuxx64
+        artifact: krypt-authority-linuxx64
+        task: ":krypt-authority:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-authority-macosarm64
+        artifact: krypt-authority-macosarm64
+        task: ":krypt-authority:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-authority-mingwx64
+        artifact: krypt-authority-mingwx64
+        task: ":krypt-authority:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-authority
         artifact: krypt-authority
         task: ":krypt-authority:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -243,6 +350,15 @@ release:
       - path: com/davils/krypt-jose-wasm-js
         artifact: krypt-jose-wasm-js
         task: ":krypt-jose:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-jose-linuxx64
+        artifact: krypt-jose-linuxx64
+        task: ":krypt-jose:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-jose-macosarm64
+        artifact: krypt-jose-macosarm64
+        task: ":krypt-jose:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-jose-mingwx64
+        artifact: krypt-jose-mingwx64
+        task: ":krypt-jose:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-jose
         artifact: krypt-jose
         task: ":krypt-jose:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -255,6 +371,15 @@ release:
       - path: com/davils/krypt-cms-wasm-js
         artifact: krypt-cms-wasm-js
         task: ":krypt-cms:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-cms-linuxx64
+        artifact: krypt-cms-linuxx64
+        task: ":krypt-cms:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-cms-macosarm64
+        artifact: krypt-cms-macosarm64
+        task: ":krypt-cms:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-cms-mingwx64
+        artifact: krypt-cms-mingwx64
+        task: ":krypt-cms:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-cms
         artifact: krypt-cms
         task: ":krypt-cms:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -264,6 +389,15 @@ release:
       - path: com/davils/krypt-acme-wasm-js
         artifact: krypt-acme-wasm-js
         task: ":krypt-acme:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-acme-linuxx64
+        artifact: krypt-acme-linuxx64
+        task: ":krypt-acme:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-acme-macosarm64
+        artifact: krypt-acme-macosarm64
+        task: ":krypt-acme:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-acme-mingwx64
+        artifact: krypt-acme-mingwx64
+        task: ":krypt-acme:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-acme
         artifact: krypt-acme
         task: ":krypt-acme:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -273,6 +407,15 @@ release:
       - path: com/davils/krypt-cose-wasm-js
         artifact: krypt-cose-wasm-js
         task: ":krypt-cose:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-cose-linuxx64
+        artifact: krypt-cose-linuxx64
+        task: ":krypt-cose:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-cose-macosarm64
+        artifact: krypt-cose-macosarm64
+        task: ":krypt-cose:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-cose-mingwx64
+        artifact: krypt-cose-mingwx64
+        task: ":krypt-cose:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-cose
         artifact: krypt-cose
         task: ":krypt-cose:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -282,6 +425,15 @@ release:
       - path: com/davils/krypt-spiffe-wasm-js
         artifact: krypt-spiffe-wasm-js
         task: ":krypt-spiffe:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-spiffe-linuxx64
+        artifact: krypt-spiffe-linuxx64
+        task: ":krypt-spiffe:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-spiffe-macosarm64
+        artifact: krypt-spiffe-macosarm64
+        task: ":krypt-spiffe:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-spiffe-mingwx64
+        artifact: krypt-spiffe-mingwx64
+        task: ":krypt-spiffe:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-spiffe
         artifact: krypt-spiffe
         task: ":krypt-spiffe:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -291,6 +443,15 @@ release:
       - path: com/davils/krypt-testing-wasm-js
         artifact: krypt-testing-wasm-js
         task: ":krypt-testing:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/krypt-testing-linuxx64
+        artifact: krypt-testing-linuxx64
+        task: ":krypt-testing:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/krypt-testing-macosarm64
+        artifact: krypt-testing-macosarm64
+        task: ":krypt-testing:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/krypt-testing-mingwx64
+        artifact: krypt-testing-mingwx64
+        task: ":krypt-testing:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/krypt-testing
         artifact: krypt-testing
         task: ":krypt-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
