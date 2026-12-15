@@ -22,7 +22,7 @@ kreate {
     project {
         description = "ASN.1 for krypt, the cryptography library of Davils: a strict DER reader and writer with " +
             "limits, object identifiers, integers of any size, bit strings, times and the PEM text of RFC 7468, " +
-            "for the JVM and WebAssembly."
+            "for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

@@ -54,7 +54,7 @@ public enum class KeyAgreementAlgorithm(
     ),
 
     /**
-     * X448 of RFC 7748, on the JVM only.
+     * X448 of RFC 7748, on the JVM and on Kotlin/Native, not on WebAssembly.
      *
      * @since 1.0.0
      */

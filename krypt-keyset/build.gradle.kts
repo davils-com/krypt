@@ -22,7 +22,7 @@ kreate {
     project {
         description = "Key sets of krypt, the cryptography library of Davils: keys with ids, a primary key, " +
             "rotation and a lifecycle, envelope encryption over a key management service, encrypted key sets and " +
-            "derived keys, for the JVM and WebAssembly."
+            "derived keys, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 
@@ -31,7 +31,11 @@ dependencies {
     commonMainImplementation(libs.kontinuity.retry)
 }
 
-val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")
+val testConfigurations: Set<String> = setOf(
+    "commonUnitTestImplementation",
+    "wasmJsTestImplementation",
+    "nativeTestImplementation",
+)
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
     dependencies.add(project.dependencies.create(libs.konfetti.testing.get()))

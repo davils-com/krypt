@@ -23,7 +23,7 @@ kreate {
         description = "The certificate authority of krypt, the cryptography library of Davils: roots and " +
             "intermediates with keys behind a signer, certificate profiles, an issuance policy, enrollment by " +
             "request, revocation with full and delta lists and the status source of an OCSP responder, kept in a " +
-            "repository the application implements, for the JVM and WebAssembly."
+            "repository the application implements, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

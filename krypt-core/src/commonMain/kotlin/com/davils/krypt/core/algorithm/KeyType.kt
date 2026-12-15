@@ -42,7 +42,7 @@ public enum class KeyType(
     ),
 
     /**
-     * An Ed448 signing key, on the JVM only.
+     * An Ed448 signing key, on the JVM and on Kotlin/Native, not on WebAssembly.
      *
      * @since 1.0.0
      */
@@ -130,7 +130,7 @@ public enum class KeyType(
     ),
 
     /**
-     * An X448 key agreement key, on the JVM only.
+     * An X448 key agreement key, on the JVM and on Kotlin/Native, not on WebAssembly.
      *
      * @since 1.0.0
      */
@@ -141,7 +141,7 @@ public enum class KeyType(
     ),
 
     /**
-     * An ML-DSA-44 signing key, on the JVM only.
+     * An ML-DSA-44 signing key, on the JVM and on Kotlin/Native with OpenSSL 3.5 or newer, not on WebAssembly.
      *
      * @since 1.0.0
      */
@@ -152,7 +152,7 @@ public enum class KeyType(
     ),
 
     /**
-     * An ML-DSA-65 signing key, on the JVM only.
+     * An ML-DSA-65 signing key, on the JVM and on Kotlin/Native with OpenSSL 3.5 or newer, not on WebAssembly.
      *
      * @since 1.0.0
      */
@@ -163,7 +163,7 @@ public enum class KeyType(
     ),
 
     /**
-     * An ML-DSA-87 signing key, on the JVM only.
+     * An ML-DSA-87 signing key, on the JVM and on Kotlin/Native with OpenSSL 3.5 or newer, not on WebAssembly.
      *
      * @since 1.0.0
      */
@@ -174,7 +174,7 @@ public enum class KeyType(
     ),
 
     /**
-     * An ML-KEM-768 decapsulation key, on the JVM only.
+     * An ML-KEM-768 decapsulation key, on the JVM and on Kotlin/Native with OpenSSL 3.5 or newer, not on WebAssembly.
      *
      * @since 1.0.0
      */
@@ -185,7 +185,7 @@ public enum class KeyType(
     ),
 
     /**
-     * An ML-KEM-1024 decapsulation key, on the JVM only.
+     * An ML-KEM-1024 decapsulation key, on the JVM and on Kotlin/Native with OpenSSL 3.5 or newer, not on WebAssembly.
      *
      * @since 1.0.0
      */

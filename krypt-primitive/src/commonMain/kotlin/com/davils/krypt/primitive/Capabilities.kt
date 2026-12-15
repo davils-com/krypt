@@ -27,7 +27,8 @@ import kotlinx.coroutines.sync.withLock
  *
  * The answer describes the platform, not the policy: an algorithm can be available and still be forbidden. On the
  * JVM it depends on the JDK and the provider; on WebAssembly on the WebCrypto of the host, so a recent Node.js offers
- * more than an older browser. A capability is probed by trying the algorithm, never guessed from a version.
+ * more than an older browser; on Kotlin/Native on the libcrypto of OpenSSL it loads, so ML-DSA and ML-KEM need
+ * OpenSSL 3.5 or newer. A capability is probed by trying the algorithm, never guessed from a version.
  *
  * @since 1.0.0
  */

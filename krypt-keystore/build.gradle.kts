@@ -22,7 +22,7 @@ kreate {
     project {
         description = "Key stores of krypt, the cryptography library of Davils: PKCS #12 and PEM bundles read and " +
             "written strictly, identities of a key and its chain, and the loading of material through sources " +
-            "the application implements, for the JVM and WebAssembly."
+            "the application implements, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

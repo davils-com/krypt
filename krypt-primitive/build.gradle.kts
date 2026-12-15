@@ -15,14 +15,14 @@
  */
 
 plugins {
-    id("krypt.kotlin-library")
+    id("krypt.openssl-library")
 }
 
 kreate {
     project {
         description = "The primitives of krypt, the cryptography library of Davils: keys and their encodings, " +
             "digests, MACs, HKDF and PBKDF2, AEAD, key wrap, RSA-OAEP, signatures, key agreement, KEMs, HPKE and " +
-            "password hashing, on JCA and WebCrypto."
+            "password hashing, on JCA, WebCrypto and OpenSSL."
     }
 }
 

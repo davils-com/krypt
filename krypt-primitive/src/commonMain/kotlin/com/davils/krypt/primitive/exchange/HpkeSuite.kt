@@ -94,7 +94,7 @@ public class HpkeSuite(public val kem: KemAlgorithm, public val kdf: KdfAlgorith
         )
 
         /**
-         * ML-KEM-768, HKDF-SHA-256 and AES-256-GCM, post-quantum, on the JVM.
+         * ML-KEM-768, HKDF-SHA-256 and AES-256-GCM, post-quantum, on the JVM and on Kotlin/Native.
          *
          * @since 1.0.0
          */

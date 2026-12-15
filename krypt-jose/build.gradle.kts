@@ -22,7 +22,7 @@ kreate {
     project {
         description = "JOSE of krypt, the cryptography library of Davils: JSON Web Keys and key sets with " +
             "thumbprints, JSON Web Signatures, JSON Web Encryption and JSON Web Tokens validated by the best " +
-            "current practice, over a strict and bounded JSON parser, for the JVM and WebAssembly."
+            "current practice, over a strict and bounded JSON parser, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

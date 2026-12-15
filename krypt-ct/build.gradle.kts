@@ -22,7 +22,7 @@ kreate {
     project {
         description = "Certificate Transparency of krypt, the cryptography library of Davils: signed certificate " +
             "timestamps from certificates, TLS and OCSP, their verification against a list of logs and a policy " +
-            "of how many logs and operators a certificate needs, for the JVM and WebAssembly."
+            "of how many logs and operators a certificate needs, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

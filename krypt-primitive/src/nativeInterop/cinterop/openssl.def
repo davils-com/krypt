@@ -1,0 +1,7 @@
+package = com.davils.krypt.primitive.internal.openssl
+headers = openssl/evp.h openssl/core_names.h openssl/kdf.h openssl/rand.h openssl/err.h openssl/crypto.h openssl/params.h openssl/decoder.h openssl/encoder.h openssl/opensslv.h
+headerFilter = openssl/*
+compilerOpts = -DOPENSSL_API_COMPAT=30000 -DOPENSSL_NO_DEPRECATED
+linkerOpts.linux_x64 = -L/usr/lib/x86_64-linux-gnu -L/usr/lib64 -L/usr/lib -lcrypto
+linkerOpts.macos_arm64 = -L/opt/homebrew/opt/openssl@3/lib -L/usr/local/opt/openssl@3/lib -lcrypto
+linkerOpts.mingw_x64 = -LC:/msys64/mingw64/lib -lcrypto

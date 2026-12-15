@@ -22,7 +22,7 @@ kreate {
     project {
         description = "Bulk data in krypt, the cryptography library of Davils: the KRYPT/1 container with segmented " +
             "streaming encryption, random access, several recipients, key commitment and Merkle trees, and signed " +
-            "manifests for large data, for the JVM and WebAssembly."
+            "manifests for large data, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

@@ -57,8 +57,13 @@ import com.davils.krypt.primitive.signature.Signatures
  * A policy that demands a FIPS validated provider ([com.davils.krypt.core.policy.CryptoPolicy.isFipsProviderRequired],
  * as [com.davils.krypt.core.policy.CryptoPolicy.Fips] does) is enforced here: if the environment names no provider,
  * every operation throws [CryptoException] before it does any work, rather than run on the default providers of the
- * JVM. krypt cannot prove that the named provider is validated; that remains the duty of the caller. On WebAssembly no
- * provider can be named, so such a policy refuses every operation there.
+ * JVM. krypt cannot prove that the named provider is validated; that remains the duty of the caller. On WebAssembly and
+ * on Kotlin/Native no provider can be named, so such a policy refuses every operation there.
+ *
+ * On Kotlin/Native the primitives run in the libcrypto of OpenSSL, loaded dynamically, through its EVP interface only.
+ * Creating a crypto object there throws [CryptoException] if that libcrypto is older than 3.0. As in WebCrypto, the
+ * randomness inside a key generation or a signature comes from the generator of the platform, here the DRBG of
+ * OpenSSL, while keys, nonces and salts that krypt draws itself come from the randomness of the environment.
  *
  * @property environment the environment.
  * @since 1.0.0

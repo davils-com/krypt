@@ -1,0 +1,14 @@
+OpenSSL 3.5.10 (LTS), the public headers that krypt-primitive binds on Kotlin/Native
+
+Release:    https://github.com/openssl/openssl/releases/tag/openssl-3.5.10
+Archive:    https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz
+SHA-256:    809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+Signed by:  OpenSSL <openssl@openssl.org>, B146 647E 45A7 B339 47AB  226B 2A2C 87D1 6169 2D40,
+            subkey C46E D3F2 CBEF DA1F DAAD  A442 64ED 7B1D CCE7 1CB2
+License:    Apache License 2.0, LICENSE.txt
+
+The headers are those of include/openssl after `perl Configure <target>` and `make build_generated` in the
+verified archive, limited to the headers that openssl.def includes and every header they include. Only
+openssl/configuration.h differs between the targets: linux-x86_64 for linuxX64, darwin64-arm64-cc for
+macosArm64 and mingw64 for mingwX64. Nothing is changed. SHA256SUMS holds the digest of every vendored file,
+and the build of krypt-primitive refuses to bind the headers when one of them differs.

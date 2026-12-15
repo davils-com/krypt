@@ -22,7 +22,7 @@ kreate {
     project {
         description = "Encrypted storage of krypt, the cryptography library of Davils: an encrypted blob store with " +
             "blinded names and rollback detection, field encryption bound to its record, blind indexes and " +
-            "per-subject keys for shredding by crypto, for the JVM and WebAssembly."
+            "per-subject keys for shredding by crypto, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

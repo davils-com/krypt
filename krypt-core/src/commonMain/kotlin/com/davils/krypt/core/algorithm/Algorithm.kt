@@ -21,7 +21,8 @@ package com.davils.krypt.core.algorithm
  * on.
  *
  * Whether an algorithm is available on the running platform is a separate question, which the capabilities of
- * `krypt-primitive` answer: Ed448 or ML-KEM, for example, exist only on the JVM, and an older browser lacks Ed25519.
+ * `krypt-primitive` answer: Ed448 or ML-KEM, for example, are missing on WebAssembly, ML-KEM also under an OpenSSL
+ * older than 3.5 on Kotlin/Native, and an older browser lacks Ed25519.
  *
  * @since 1.0.0
  */

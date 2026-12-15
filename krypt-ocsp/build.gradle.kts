@@ -22,7 +22,7 @@ kreate {
     project {
         description = "OCSP of krypt, the cryptography library of Davils: requests with nonces, strict responses, " +
             "their verification against the issuer or a delegated responder, a revocation checker for path " +
-            "validation and the logic of a responder, for the JVM and WebAssembly."
+            "validation and the logic of a responder, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

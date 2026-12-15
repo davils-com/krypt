@@ -21,8 +21,8 @@ plugins {
 kreate {
     project {
         description = "COSE of krypt, the cryptography library of Davils: a strict deterministic CBOR codec, signed, " +
-            "MACed and encrypted COSE messages with recipients, COSE keys and CBOR Web Tokens, for the JVM and " +
-            "WebAssembly."
+            "MACed and encrypted COSE messages with recipients, COSE keys and CBOR Web Tokens, for the JVM, " +
+            "WebAssembly and Kotlin/Native."
     }
 }
 

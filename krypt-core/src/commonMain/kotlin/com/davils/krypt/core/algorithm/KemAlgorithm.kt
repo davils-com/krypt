@@ -87,7 +87,7 @@ public enum class KemAlgorithm(
     ),
 
     /**
-     * ML-KEM-768 of FIPS 203, on the JVM only.
+     * ML-KEM-768 of FIPS 203, on the JVM and on Kotlin/Native with OpenSSL 3.5 or newer, not on WebAssembly.
      *
      * @since 1.0.0
      */
@@ -100,7 +100,7 @@ public enum class KemAlgorithm(
     ),
 
     /**
-     * ML-KEM-1024 of FIPS 203, on the JVM only.
+     * ML-KEM-1024 of FIPS 203, on the JVM and on Kotlin/Native with OpenSSL 3.5 or newer, not on WebAssembly.
      *
      * @since 1.0.0
      */

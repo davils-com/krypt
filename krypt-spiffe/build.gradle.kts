@@ -22,7 +22,7 @@ kreate {
     project {
         description = "SPIFFE of krypt, the cryptography library of Davils: SPIFFE ids and trust domains, the " +
             "validation of X.509-SVIDs and JWT-SVIDs, the creation of JWT-SVIDs, trust bundles and their " +
-            "federation, and sources of SVIDs and bundles the application feeds, for the JVM and WebAssembly."
+            "federation, and sources of SVIDs and bundles the application feeds, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

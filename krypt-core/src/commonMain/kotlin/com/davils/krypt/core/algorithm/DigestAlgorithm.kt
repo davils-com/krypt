@@ -76,7 +76,7 @@ public enum class DigestAlgorithm(
     ),
 
     /**
-     * SHA3-256 of FIPS 202, on the JVM only.
+     * SHA3-256 of FIPS 202, on the JVM and on Kotlin/Native, not on WebAssembly.
      *
      * @since 1.0.0
      */
@@ -88,7 +88,7 @@ public enum class DigestAlgorithm(
     ),
 
     /**
-     * SHA3-384 of FIPS 202, on the JVM only.
+     * SHA3-384 of FIPS 202, on the JVM and on Kotlin/Native, not on WebAssembly.
      *
      * @since 1.0.0
      */
@@ -100,7 +100,7 @@ public enum class DigestAlgorithm(
     ),
 
     /**
-     * SHA3-512 of FIPS 202, on the JVM only.
+     * SHA3-512 of FIPS 202, on the JVM and on Kotlin/Native, not on WebAssembly.
      *
      * @since 1.0.0
      */

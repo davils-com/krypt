@@ -22,7 +22,7 @@ kreate {
     project {
         description = "X.509 of krypt, the cryptography library of Davils: certificates, names, extensions, " +
             "certification requests and revocation lists, built and read strictly, path validation by RFC 5280 " +
-            "and the matching of service identities, for the JVM and WebAssembly."
+            "and the matching of service identities, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

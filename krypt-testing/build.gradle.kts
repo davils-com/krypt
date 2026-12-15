@@ -21,7 +21,7 @@ plugins {
 kreate {
     project {
         description = "Test support for krypt: deterministic randomness, replayed bytes, audit logs and test " +
-            "environments, for the JVM and WebAssembly."
+            "environments, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 

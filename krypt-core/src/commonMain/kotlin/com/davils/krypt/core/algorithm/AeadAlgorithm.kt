@@ -66,7 +66,7 @@ public enum class AeadAlgorithm(
     ),
 
     /**
-     * ChaCha20-Poly1305 of RFC 8439, on the JVM only.
+     * ChaCha20-Poly1305 of RFC 8439, on the JVM and on Kotlin/Native, not on WebAssembly.
      *
      * @since 1.0.0
      */

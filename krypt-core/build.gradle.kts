@@ -22,8 +22,8 @@ kreate {
     project {
         description = "The core of krypt, the cryptography library of Davils: secrets that wipe themselves, " +
             "constant-time comparison, strict encodings, randomness, the crypto policy and its profiles, the " +
-            "algorithm catalogue, streams, the audit trail and the event and metric plumbing, for the JVM and " +
-            "WebAssembly."
+            "algorithm catalogue, streams, the audit trail and the event and metric plumbing, for the JVM, " +
+            "WebAssembly and Kotlin/Native."
     }
 }
 
@@ -36,7 +36,11 @@ dependencies {
     commonMainApi(libs.kotlinx.io.bytestring)
 }
 
-val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")
+val testConfigurations: Set<String> = setOf(
+    "commonUnitTestImplementation",
+    "wasmJsTestImplementation",
+    "nativeTestImplementation",
+)
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
     dependencies.add(project.dependencies.create(libs.konfetti.testing.get()))

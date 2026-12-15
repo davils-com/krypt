@@ -53,7 +53,7 @@ public enum class SignatureAlgorithm(
     ),
 
     /**
-     * Ed448 of RFC 8032, on the JVM only.
+     * Ed448 of RFC 8032, on the JVM and on Kotlin/Native, not on WebAssembly.
      *
      * @since 1.0.0
      */
@@ -173,7 +173,7 @@ public enum class SignatureAlgorithm(
     ),
 
     /**
-     * ML-DSA-44 of FIPS 204, on the JVM only.
+     * ML-DSA-44 of FIPS 204, on the JVM and on Kotlin/Native with OpenSSL 3.5 or newer, not on WebAssembly.
      *
      * @since 1.0.0
      */
@@ -186,7 +186,7 @@ public enum class SignatureAlgorithm(
     ),
 
     /**
-     * ML-DSA-65 of FIPS 204, on the JVM only.
+     * ML-DSA-65 of FIPS 204, on the JVM and on Kotlin/Native with OpenSSL 3.5 or newer, not on WebAssembly.
      *
      * @since 1.0.0
      */
@@ -199,7 +199,7 @@ public enum class SignatureAlgorithm(
     ),
 
     /**
-     * ML-DSA-87 of FIPS 204, on the JVM only.
+     * ML-DSA-87 of FIPS 204, on the JVM and on Kotlin/Native with OpenSSL 3.5 or newer, not on WebAssembly.
      *
      * @since 1.0.0
      */

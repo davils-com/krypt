@@ -22,7 +22,7 @@ kreate {
     project {
         description = "ACME of krypt, the cryptography library of Davils: the client logic of RFC 8555 over a " +
             "transport of the application, with accounts and external account binding, orders, the http-01, " +
-            "dns-01 and tls-alpn-01 challenges, revocation and renewal information, for the JVM and WebAssembly."
+            "dns-01 and tls-alpn-01 challenges, revocation and renewal information, for the JVM, WebAssembly and Kotlin/Native."
     }
 }
 
@@ -31,7 +31,11 @@ dependencies {
     commonMainApi(libs.kontinuity.retry)
 }
 
-val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")
+val testConfigurations: Set<String> = setOf(
+    "commonUnitTestImplementation",
+    "wasmJsTestImplementation",
+    "nativeTestImplementation",
+)
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
     dependencies.add(project.dependencies.create(project(":krypt-testing")))
