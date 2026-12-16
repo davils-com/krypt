@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 
-@file:OptIn(ExperimentalAtomicApi::class)
-
 package com.davils.krypt.tls.trust
 
 import com.davils.krypt.primitive.Crypto
@@ -23,9 +21,8 @@ import com.davils.krypt.tls.TlsRole
 import com.davils.krypt.tls.internal.Handshake
 import com.davils.krypt.tls.internal.JcaCertificates
 import com.davils.krypt.tls.internal.Sessions
-import com.davils.krypt.tls.internal.SystemTrust
+import com.davils.krypt.tls.internal.SharedTrust
 import com.davils.krypt.tls.internal.TrustCheck
-import com.davils.krypt.tls.internal.TrustRing
 import com.davils.krypt.tls.peer.PeerAuthorizer
 import com.davils.krypt.tls.peer.PeerIdentity
 import com.davils.krypt.x509.Certificates
@@ -39,8 +36,6 @@ import java.security.cert.X509Certificate
 import javax.net.ssl.SSLEngine
 import javax.net.ssl.SSLSession
 import javax.net.ssl.X509ExtendedTrustManager
-import kotlin.concurrent.atomics.AtomicReference
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /**
  * The trust manager of krypt: it validates the certificates of a TLS peer with the path validation of krypt-x509 by
@@ -84,7 +79,7 @@ public class RotatingTrustManager internal constructor(
     private val serverName: String?,
     private val isHostnameVerified: Boolean,
     authorizer: PeerAuthorizer?,
-    private val system: SystemTrust,
+    private val shared: SharedTrust,
 ) : X509ExtendedTrustManager() {
     private val certificates: Certificates = Certificates(crypto, settings.limits)
 
@@ -97,19 +92,19 @@ public class RotatingTrustManager internal constructor(
         authorizer = authorizer,
     )
 
-    private val ring = AtomicReference(TrustRing.of(application = settings.anchors, system = system.anchors))
-
     /**
      * The anchors every new handshake is checked against: those of the application and, if included, those of the
      * JDK.
      *
      * @since 1.0.0
      */
-    public val anchors: List<TrustAnchor> get() = ring.load().anchors
+    public val anchors: List<TrustAnchor> get() = shared.current.anchors
 
     /**
      * Replaces the anchors of the application for every later handshake; the anchors of the JDK stay if they were
-     * included. A handshake in progress finishes with the anchors it started with.
+     * included. A handshake in progress finishes with the anchors it started with. The anchors are shared with every
+     * context derived by [com.davils.krypt.tls.TlsContext.withAuthorizer], so the rotation reaches all of them, and
+     * none of them resumes a session made before it.
      *
      * @param anchors the new anchors of the application.
      * @throws IllegalArgumentException if there are more than [TrustSettings.HARD_MAXIMUM_ANCHORS] anchors.
@@ -119,7 +114,7 @@ public class RotatingTrustManager internal constructor(
         require(anchors.size <= TrustSettings.HARD_MAXIMUM_ANCHORS) {
             "At most ${TrustSettings.HARD_MAXIMUM_ANCHORS} anchors are trusted"
         }
-        ring.store(TrustRing.of(application = anchors, system = system.anchors))
+        shared.rotate(anchors)
     }
 
     @Throws(CertificateException::class)
@@ -152,7 +147,7 @@ public class RotatingTrustManager internal constructor(
         verify(side = TlsRole.Server, chain = chain, authType = authType, session = Sessions.of(engine))
     }
 
-    override fun getAcceptedIssuers(): Array<X509Certificate> = ring.load().issuers.toTypedArray()
+    override fun getAcceptedIssuers(): Array<X509Certificate> = shared.current.issuers.toTypedArray()
 
     /**
      * Shows the side and the number of anchors.
@@ -173,7 +168,8 @@ public class RotatingTrustManager internal constructor(
             host = serverName ?: Sessions.requestedHost(session) ?: session?.peerHost,
             isHostVerified = isHostnameVerified && peer == TlsRole.Server,
         )
-        val current = ring.load()
+        val current = shared.current
+        val system = shared.system
         val identity = runBlocking {
             trustCheck.check(handshake = handshake, anchors = current.anchors) { anchor ->
                 val isSystemOnly = anchor in system.anchors && anchor !in current.application

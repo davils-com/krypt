@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-@file:OptIn(DavilsInternal::class)
+@file:OptIn(DavilsInternal::class, ExperimentalAtomicApi::class)
 
 package com.davils.krypt.tls
 
@@ -24,9 +24,13 @@ import com.davils.krypt.primitive.UnsupportedAlgorithmException
 import com.davils.krypt.primitive.secureRandom
 import com.davils.krypt.tls.internal.ConfiguredServerSocketFactory
 import com.davils.krypt.tls.internal.ConfiguredSocketFactory
+import com.davils.krypt.tls.internal.Derivation
 import com.davils.krypt.tls.internal.HostNames
 import com.davils.krypt.tls.internal.Jsse
+import com.davils.krypt.tls.internal.NarrowedAuthorizer
+import com.davils.krypt.tls.internal.SharedTrust
 import com.davils.krypt.tls.internal.SystemTrust
+import com.davils.krypt.tls.peer.PeerAuthorizer
 import com.davils.krypt.tls.trust.RotatingTrustManager
 import com.davils.krypt.x509.Certificates
 import com.davils.krypt.x509.path.TrustAnchor
@@ -39,6 +43,10 @@ import javax.net.ssl.SSLParameters
 import javax.net.ssl.SSLServerSocketFactory
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
+import kotlin.concurrent.atomics.AtomicLong
+import kotlin.concurrent.atomics.ExperimentalAtomicApi
+
+private const val DERIVED_MARKER: String = "derived, "
 
 /**
  * The JSSE objects of a [TlsConfiguration]: an [SSLContext] with the [keyManager] and the [trustManager] of krypt, and
@@ -48,33 +56,54 @@ import javax.net.ssl.SSLSocketFactory
  * hands an existing plain socket to [startTlsClient] or [startTlsServer] to upgrade it. Identities and anchors are
  * rotated in place by [rotate], without a new context.
  *
+ * A client that calls several services with one identity but accepts a different peer for each derives a context per
+ * peer with [withAuthorizer]: the derived contexts share the [keyManager] and the anchors of this context, so one
+ * [rotate] reaches all of them.
+ *
  * Safe to share between threads.
  *
  * @property configuration the configuration.
- * @constructor Creates the context.
- * @throws java.security.NoSuchAlgorithmException if the JSSE provider offers no TLS.
- * @throws UnsupportedAlgorithmException if the provider offers none of the configured groups, such as a provider
- *   without a hybrid post-quantum group under the default groups; krypt never falls back to a classical key exchange.
- * @throws IllegalStateException if the provider offers none of the configured versions or cipher suites, or the key of
- *   an identity was destroyed.
  * @since 1.0.0
  */
-public class TlsContext(public val configuration: TlsConfiguration) {
+public class TlsContext private constructor(
+    public val configuration: TlsConfiguration,
+    private val derivation: Derivation?,
+) {
     private val crypto = configuration.crypto
-
-    private val certificates = Certificates(crypto, configuration.trust.limits)
 
     private val isClient: Boolean = configuration.role == TlsRole.Client
 
+    private val shared: SharedTrust = derivation?.shared ?: SharedTrust(
+        system = SystemTrust.load(
+            codec = Certificates(crypto, configuration.trust.limits),
+            isIncluded = configuration.trust.isSystemIncluded,
+        ),
+        anchors = configuration.trust.anchors,
+    )
+
+    private val seenGeneration = AtomicLong(shared.generation)
+
     /**
-     * The key manager, which offers the identities.
+     * The authorizer this context applies after the path validation: that of the configuration, and for a context
+     * made by [withAuthorizer] in addition every authorizer it was derived with, all of which must grant the peer.
+     * Null admits every peer whose path is valid.
+     *
+     * @since 2.0.0
+     */
+    public val authorizer: PeerAuthorizer? = derivation?.authorizer ?: configuration.authorizer
+
+    /**
+     * The key manager, which offers the identities. A context made by [withAuthorizer] has the very key manager of the
+     * context it was derived from.
      *
      * @since 1.0.0
      */
-    public val keyManager: RotatingKeyManager = RotatingKeyManager(crypto, configuration.identities)
+    public val keyManager: RotatingKeyManager =
+        derivation?.keyManager ?: RotatingKeyManager(crypto, configuration.identities)
 
     /**
-     * The trust manager, which checks the peer.
+     * The trust manager, which checks the peer against the anchors this context shares with every context derived from
+     * it and applies [authorizer].
      *
      * @since 1.0.0
      */
@@ -84,8 +113,8 @@ public class TlsContext(public val configuration: TlsConfiguration) {
         peer = TlsRole.entries[1 - configuration.role.ordinal],
         serverName = configuration.serverName,
         isHostnameVerified = configuration.isHostnameVerified,
-        authorizer = configuration.authorizer,
-        system = SystemTrust.load(codec = certificates, isIncluded = configuration.trust.isSystemIncluded),
+        authorizer = authorizer,
+        shared = shared,
     )
 
     /**
@@ -125,6 +154,20 @@ public class TlsContext(public val configuration: TlsConfiguration) {
     }
 
     /**
+     * Creates the context.
+     *
+     * @param configuration the configuration.
+     * @throws java.security.NoSuchAlgorithmException if the JSSE provider offers no TLS.
+     * @throws UnsupportedAlgorithmException if the provider offers none of the configured groups, such as a provider
+     *   without a hybrid post-quantum group under the default groups; krypt never falls back to a classical key
+     *   exchange.
+     * @throws IllegalStateException if the provider offers none of the configured versions or cipher suites, or the
+     *   key of an identity was destroyed.
+     * @since 1.0.0
+     */
+    public constructor(configuration: TlsConfiguration) : this(configuration = configuration, derivation = null)
+
+    /**
      * Returns the parameters of a new connection: the versions, cipher suites, groups and signature schemes, ALPN, for
      * a client the server name indication of [host] or of [TlsConfiguration.serverName] if it is a DNS name, and for a
      * server the client authentication.
@@ -134,6 +177,7 @@ public class TlsContext(public val configuration: TlsConfiguration) {
      * @since 1.0.0
      */
     public fun parameters(host: String? = null): SSLParameters {
+        forgetStaleSessions()
         val parameters = SSLParameters()
         parameters.protocols = versions.map { version -> version.protocolName }.toTypedArray()
         parameters.cipherSuites = cipherSuites.map { suite -> suite.suiteName }.toTypedArray()
@@ -237,27 +281,71 @@ public class TlsContext(public val configuration: TlsConfiguration) {
      * Replaces the identities, the anchors or both for every later full handshake and invalidates the sessions JSSE
      * keeps, so they are not resumed. A connection already established keeps working.
      *
+     * The rotation reaches every context derived from this one by [withAuthorizer]: they share the key manager and the
+     * anchors, and each forgets its sessions before its next connection, so no peer is resumed past the rotation
+     * without the authorizer.
+     *
      * @param identities the new identities, or null to keep them.
      * @param anchors the new anchors of the application, or null to keep them.
      * @throws IllegalArgumentException if a bound of [TlsConfiguration] or [com.davils.krypt.tls.trust.TrustSettings]
      *   is exceeded.
-     * @throws IllegalStateException if the key of an identity was destroyed.
+     * @throws IllegalStateException if the key of an identity was destroyed, or this context was made by
+     *   [withAuthorizer]: only the context it was derived from rotates.
      * @since 1.0.0
      */
     public fun rotate(identities: List<Identity>? = null, anchors: List<TrustAnchor>? = null) {
+        check(derivation == null) { "A derived context is rotated through the context it was derived from" }
         identities?.let { found -> keyManager.rotate(found) }
         anchors?.let { found -> trustManager.rotate(found) }
+        seenGeneration.store(shared.advance())
         Jsse.invalidate(sslContext.clientSessionContext)
         Jsse.invalidate(sslContext.serverSessionContext)
     }
 
     /**
-     * Shows the configuration.
+     * Returns a client context that admits only the peers both [authorizer] of this context and [authorizer] grant,
+     * for a client that calls several services with one identity but accepts a different peer for each, such as the
+     * SPIFFE id of the service it calls.
+     *
+     * The derived context shares the [keyManager] and the anchors of this context, so [rotate] on this context reaches
+     * it at once; it never rotates on its own. It never accepts more than this context: the versions, cipher suites,
+     * groups, signature schemes, path validation, revocation, Certificate Transparency, pins and host name check stay
+     * those of the [configuration], and the authorizer of this context still applies before [authorizer]. It has its
+     * own [sslContext], so a session one authorizer admitted is never resumed under another. A failing authorizer
+     * refuses the peer. A derived context can be derived again, narrowing further.
+     *
+     * Deriving holds no reference to the derived context in this one; a context that is no longer used is collected.
+     *
+     * @param authorizer the authorizer that narrows the peers, such as one that admits a single SPIFFE id.
+     * @return the derived context.
+     * @throws IllegalStateException if this is the context of a server.
+     * @since 2.0.0
+     */
+    public fun withAuthorizer(authorizer: PeerAuthorizer): TlsContext {
+        check(isClient) { "Only a client context is derived with its own authorizer" }
+        val narrowed = NarrowedAuthorizer.of(original = this.authorizer, narrowing = authorizer)
+        val derived = Derivation(shared = shared, keyManager = keyManager, authorizer = narrowed)
+        return TlsContext(configuration = configuration, derivation = derived)
+    }
+
+    /**
+     * Shows the configuration, and whether the context was made by [withAuthorizer].
      *
      * @return the context as text.
      * @since 1.0.0
      */
-    override fun toString(): String = "TlsContext($configuration)"
+    override fun toString(): String {
+        val marker = DERIVED_MARKER.takeIf { derivation != null }.orEmpty()
+        return "TlsContext($marker$configuration)"
+    }
+
+    private fun forgetStaleSessions() {
+        val current = shared.generation
+        val previous = seenGeneration.exchange(current)
+        if (previous == current) return
+        Jsse.invalidate(sslContext.clientSessionContext)
+        Jsse.invalidate(sslContext.serverSessionContext)
+    }
 
     private fun engineFor(host: String?, port: Int): SSLEngine {
         if (host == null) return sslContext.createSSLEngine()

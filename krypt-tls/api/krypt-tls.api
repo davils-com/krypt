@@ -163,6 +163,7 @@ public final class com/davils/krypt/tls/TlsContext {
 	public fun <init> (Lcom/davils/krypt/tls/TlsConfiguration;)V
 	public final fun createEngine (Ljava/lang/String;I)Ljavax/net/ssl/SSLEngine;
 	public static synthetic fun createEngine$default (Lcom/davils/krypt/tls/TlsContext;Ljava/lang/String;IILjava/lang/Object;)Ljavax/net/ssl/SSLEngine;
+	public final fun getAuthorizer ()Lcom/davils/krypt/tls/peer/PeerAuthorizer;
 	public final fun getCapabilities ()Lcom/davils/krypt/tls/TlsCapabilities;
 	public final fun getConfiguration ()Lcom/davils/krypt/tls/TlsConfiguration;
 	public final fun getKeyManager ()Lcom/davils/krypt/tls/RotatingKeyManager;
@@ -179,6 +180,7 @@ public final class com/davils/krypt/tls/TlsContext {
 	public final fun startTlsServer (Ljava/net/Socket;Ljava/io/InputStream;Z)Ljavax/net/ssl/SSLSocket;
 	public static synthetic fun startTlsServer$default (Lcom/davils/krypt/tls/TlsContext;Ljava/net/Socket;Ljava/io/InputStream;ZILjava/lang/Object;)Ljavax/net/ssl/SSLSocket;
 	public fun toString ()Ljava/lang/String;
+	public final fun withAuthorizer (Lcom/davils/krypt/tls/peer/PeerAuthorizer;)Lcom/davils/krypt/tls/TlsContext;
 }
 
 public final class com/davils/krypt/tls/TlsRole : java/lang/Enum {

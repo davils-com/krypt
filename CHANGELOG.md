@@ -69,6 +69,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   encipherment as its only key usage (RFC 9935).
 - **`KeyPurpose.Aead.of`, `Mac.of`, `Signing.of` and `Hybrid.of`** build the purpose of the defaults of a crypto
   policy, such as Ed25519 and DHKEM over X25519 under `Compatible` for a browser.
+- **`TlsContext.withAuthorizer`** derives a client context that admits only the peers both its own authorizer and the
+  given one grant, such as one SPIFFE id per service a client calls. The derived contexts share the key manager and
+  the anchors of the original, so one `rotate` reaches all of them, and each forgets its sessions before its next
+  connection after a rotation, so no peer is resumed past it without the authorizer. A derived context never accepts
+  more than the original, has its own `SSLContext`, cannot rotate on its own and is never referenced by the original.
+  `TlsContext.authorizer` is the authorizer a context applies.
 
 ### Changed
 
