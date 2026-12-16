@@ -162,8 +162,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Breaking: a time-stamp request hashes with SHA-384 by default.** A time-stamping authority that accepts only
   SHA-256 needs `digest = DigestAlgorithm.Sha256`.
 - **Breaking: RSA encryption has no default scheme.** `AsymmetricEncryptions.encrypt` and `decrypt` take the
-  scheme as a required argument, so RSA, which a quantum computer breaks and NIST IR 8547 deprecates after 2030 and
-  disallows after 2035, is always an explicit choice. A caller that relied on the default names
+  scheme as a required argument, so RSA, which a quantum computer breaks and NIST IR 8547 deprecates at 2048 bits
+  after 2030 and disallows at every size after 2035, is always an explicit choice. A caller that relied on the default names
   `AsymmetricEncryptionAlgorithm.RsaOaepSha256`. New data is encrypted with HPKE.
 - **HPKE takes its suite from the policy.** `Hpke.sender`, `recipient`, `seal` and `open` use `HpkeSuite.of(policy)`,
   the KEM, KDF and AEAD of the defaults of the policy, when no suite is named: composite ML-KEM-1024 with ECDH over
@@ -173,6 +173,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`Keys.fromJca` checks the key pair against the policy** of the crypto object, as every other way of reading a key
   does: an RSA key below the size the policy verifies, or a key on a curve it forbids, is refused with
   `PolicyViolationException`. Before, such a key of the JCA passed unchecked.
+- **Upgrading from 1.x.** Data and key sets of 1.x read and verify as before, because every format names its
+  algorithms. To move to post-quantum cryptography:
+  - Move key sets with `Keysets.migrate(keyset, KeyPurpose.Signing())` or `KeyPurpose.Hybrid()`; the old keys keep
+    verifying and decrypting. Store the migrated key set only once every reader runs krypt 2.0.0, since it is written
+    in version 2 of the encoding.
+  - Name `AsymmetricEncryptionAlgorithm.RsaOaepSha256` where RSA encryption relied on its default, and move new data
+    to HPKE.
+  - Name an algorithm or a suite where 1.x defaults must stay, such as SHA-256 for a peer that expects it.
+  - Serve browsers with `Compatible`: they have no ML-DSA or ML-KEM, and krypt never falls back by itself.
+  - Give TLS 1.2 its classical groups by name, and a time-stamping authority that knows only SHA-256 its digest.
 
 ## 1.2.1 - 2026-12-03
 

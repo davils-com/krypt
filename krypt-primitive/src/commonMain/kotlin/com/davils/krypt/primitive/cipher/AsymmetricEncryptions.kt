@@ -30,9 +30,10 @@ import kotlinx.io.bytestring.ByteString
  * Encryption with RSA public keys: RSAES-OAEP, and RSAES-PKCS1-v1_5 only to read old data.
  *
  * RSA encrypts only short messages, such as a symmetric key; encrypt data with an AEAD under such a key. RSA is not
- * secure against a quantum computer, and NIST IR 8547 deprecates it after 2030 and disallows it after 2035; for new
- * data use [com.davils.krypt.primitive.exchange.Hpke], whose default suite under the policy is a hybrid of ML-KEM and
- * ECDH. RSA stays for the data and the peers that need it, so every call names its scheme: there is no default.
+ * secure against a quantum computer: NIST IR 8547 deprecates RSA-2048 after 2030 and disallows RSA of every size
+ * after 2035. For new data use [com.davils.krypt.primitive.exchange.Hpke], whose default suite under the policy is a
+ * hybrid of ML-KEM and ECDH. RSA stays for the data and the peers that need it, so every call names its scheme:
+ * there is no default.
  *
  * @since 1.0.0
  */

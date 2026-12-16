@@ -166,7 +166,9 @@ traditional algorithm, which stays secure as long as either of them holds:
 
 `Modern` still runs a traditional algorithm that the caller names, and verifies and decrypts what was made before;
 `PostQuantum` and `Cnsa2` refuse a traditional algorithm for anything new. Pure ML-DSA and ML-KEM stay available by
-name, and JOSE and COSE sign with the `AKP` keys of RFC 9964.
+name, and JOSE and COSE sign with the `AKP` keys of RFC 9964. SLH-DSA of FIPS 205 signs in all twelve parameter sets,
+in X.509 by RFC 9909 and in CMS by RFC 9814, for roots and firmware that must stay trustworthy for decades: its
+security rests on hash functions alone, at the price of large and slow signatures.
 
 A platform without the default algorithm refuses it with `UnsupportedAlgorithmException` and never falls back to a
 traditional one by itself. `crypto.capabilities.postQuantum()` reports what the platform runs:
@@ -174,14 +176,36 @@ traditional one by itself. `crypto.capabilities.postQuantum()` reports what the 
 - **JVM**: ML-DSA and ML-KEM from JDK 24, and in TLS the hybrid groups the JSSE provider offers, such as
   `X25519MLKEM768`. The JDK runs ML-DSA only with an empty context, which composite ML-DSA cannot use, so composite
   signatures need a provider with a context for ML-DSA; composite keys still generate and encode, and pure ML-DSA-87
-  signs on JDK 25.
-- **Kotlin/Native**: everything with OpenSSL 3.5 or newer.
-- **Node.js 24**: ML-DSA, ML-KEM and SHA-3 of its WebCrypto, so the composites run too.
+  signs on JDK 25. The JDK has no SLH-DSA; a provider that has it adds it.
+- **Kotlin/Native**: everything with OpenSSL 3.5 or newer, SLH-DSA included.
+- **Node.js 24**: ML-DSA, ML-KEM and SHA-3 of its WebCrypto, so the composites run too; no SLH-DSA.
 - **Browsers**: no ML-DSA or ML-KEM yet; use `Compatible` there, which gives up the protection.
 
-Data made by krypt 1 stays readable: every format names its algorithms, so the defaults decide only what is new. A
-key set holds keys of one type, so moving it to post-quantum keys means a new key set of the new default purpose
-beside the old one, which keeps verifying and decrypting what it protected until that data is re-protected.
+Data made by krypt 1 stays readable: every format names its algorithms, so the defaults decide only what is new.
+`Keysets.migrate` moves a signing or hybrid key set to a post-quantum purpose: a new key becomes the primary key, and
+the keys before it keep verifying and decrypting what they protected, but never sign or encrypt again.
+
+```kotlin
+val keysets = Keysets(crypto)
+val migrated = keysets.migrate(signingKeyset, KeyPurpose.Signing())
+val signer = keysets.signer(migrated)
+```
+
+### Which algorithm should I use
+
+Take the first that fits:
+
+1. **The default of the policy.** Name no algorithm: `Modern`, `PostQuantum` and `Fips` sign with composite ML-DSA
+   and seal with a hybrid of ML-KEM, which hold while either half holds. This is the choice for anything new.
+2. **Pure ML-DSA or ML-KEM**, where a standard or a peer demands it, such as CNSA 2.0 through `Cnsa2`, or where the
+   traditional half is not available. **SLH-DSA** for long-lived roots and firmware, which must not depend on lattices
+   alone.
+3. **A traditional algorithm**, Ed25519, ECDSA P-256 or P-384 and X25519, only for peers that have nothing else, such
+   as browsers through `Compatible`. A quantum computer breaks them, and NIST IR 8547 disallows them after 2035.
+4. **RSA** only for existing keys and peers. It must be named, every call of RSA encryption names its scheme, and
+   NIST IR 8547 deprecates RSA-2048 after 2030 and disallows RSA of every size after 2035.
+
+Symmetric cryptography stays as it is: AES-256-GCM, HMAC-SHA-384 and HKDF-SHA-384 resist a quantum computer.
 
 ## Security
 

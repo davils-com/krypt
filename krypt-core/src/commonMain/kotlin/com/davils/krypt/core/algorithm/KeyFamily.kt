@@ -44,7 +44,8 @@ public enum class KeyFamily {
     Ec,
 
     /**
-     * An RSA key, for RSA-PSS, RSA PKCS #1 signatures or RSA-OAEP.
+     * An RSA key, for RSA-PSS, RSA PKCS #1 signatures or RSA-OAEP. NIST IR 8547 deprecates RSA-2048 after 2030
+     * and disallows RSA of every size after 2035, because a quantum computer breaks it.
      *
      * @since 1.0.0
      */

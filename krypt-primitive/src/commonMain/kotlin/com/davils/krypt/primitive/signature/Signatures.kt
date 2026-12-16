@@ -35,7 +35,11 @@ private const val ML_DSA_44: Int = 44
 private const val ML_DSA_65: Int = 65
 
 /**
- * Digital signatures: EdDSA, ECDSA, RSA-PSS, RSA PKCS #1 v1.5 and, on the JVM, ML-DSA.
+ * Digital signatures: ML-DSA, composite ML-DSA, SLH-DSA, EdDSA, ECDSA, RSA-PSS and RSA PKCS #1 v1.5, as far as
+ * the platform offers them; [com.davils.krypt.primitive.Capabilities] tells which.
+ *
+ * RSA, ECDSA and EdDSA fall to a quantum computer. NIST IR 8547 deprecates them at 112-bit strength, such as
+ * RSA-2048, after 2030 and disallows them after 2035; composite ML-DSA or ML-DSA signs what must outlast that.
  *
  * The algorithm must belong to the family of the key; ECDSA uses the curve of the key. [defaultFor] picks the
  * algorithm that fits a key best: the matching hash for ECDSA, RSA-PSS with SHA-256 for RSA.

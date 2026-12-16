@@ -21,6 +21,10 @@ import com.davils.krypt.core.LegacyCryptography
 /**
  * An encryption with a public key of RSA.
  *
+ * RSA falls to a quantum computer. NIST IR 8547 deprecates RSA of 112-bit strength, RSA-2048, after 2030 and
+ * disallows RSA of every size after 2035, so new data is better sealed with HPKE and a suite of ML-KEM; RSA stays
+ * for the peers and the data that need it, under the policy.
+ *
  * @property algorithmName the canonical name of the algorithm.
  * @property securityBits the security strength in bits.
  * @property digest the digest of OAEP and of its MGF1, or null for PKCS #1 v1.5.

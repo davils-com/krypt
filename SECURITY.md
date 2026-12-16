@@ -62,6 +62,19 @@ a flaw found in the young lattice schemes does not expose what the traditional h
 computer does not expose what the lattice half protects. Both components of a composite signature are always
 verified, and a composite signature never verifies as one of its components alone.
 
+Hybrid is the default rather than pure ML-DSA and ML-KEM because the lattice schemes are young. Their mathematical
+problems are studied far less than factoring and discrete logarithms, side channels in their implementations are
+still being found, and the estimates of their strength have moved with new attacks before, while SIKE and Rainbow,
+candidates of other families, were broken outright during the standardisation of NIST. A hybrid
+costs some bytes and time, and keeps every guarantee of today should a lattice attack appear. SLH-DSA, whose security
+rests on hash functions alone, is offered for roots and firmware that must not depend on lattices at all.
+
+NIST IR 8547 sets the timeline for the traditional algorithms: those of 112-bit strength, such as RSA-2048, are
+deprecated after 2030, and RSA of every size, ECDSA, EdDSA, ECDH and X25519 are disallowed after 2035. krypt keeps them
+for interoperability under the policy, but never as a default of `Modern`, `PostQuantum`, `Fips` or `Cnsa2`; RSA
+encryption has no default at all, and the policy refuses RSA below 2048 bits for every use, verification included.
+`Keysets.migrate` moves key sets to post-quantum keys without losing what the old keys protected.
+
 What is not covered:
 
 - **The JVM runs composite ML-DSA only with a provider that has an ML-DSA context.** The JDK lacks one, so composite
@@ -75,7 +88,14 @@ What is not covered:
 - **Certificate Transparency** and the thumbprints and fingerprints of JOSE, COSE and X.509 stay as their standards
   define them, with traditional signatures and SHA-256.
 - **JWE, COSE encryption and composite ML-DSA in COSE** stay traditional until their standards assign post-quantum
-  identifiers.
+  identifiers. The HPKE algorithms of JOSE in draft-ietf-jose-hpke-encrypt are registered for traditional KEMs only,
+  and those of COSE in draft-ietf-cose-hpke are not registered yet; neither defines a suite of ML-KEM. The COSE
+  identifiers of draft-ietf-jose-pq-composite-sigs are still unassigned. krypt does not ship identifiers that may
+  still change in a format that is stored and exchanged.
+- **SLH-DSA in JOSE and COSE** is refused until IANA registers it; draft-ietf-cose-sphincs-plus has no assigned
+  values yet. X.509 and CMS sign with SLH-DSA by RFC 9909 and RFC 9814.
+- **SLH-DSA runs where the platform has it**: with OpenSSL 3.5 on Kotlin/Native and with a provider that offers it on
+  the JVM. The JDK and WebCrypto lack it, and krypt refuses it there with `UnsupportedAlgorithmException`.
 
 ### What the application is responsible for
 
