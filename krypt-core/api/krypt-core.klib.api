@@ -685,6 +685,20 @@ final class com.davils.krypt.core.telemetry/AuditTrail { // com.davils.krypt.cor
     final suspend fun require(com.davils.krypt.core.audit/AuditAction, kotlin/String, com.davils.krypt.core.audit/AuditOutcome = ..., kotlin.collections/Map<kotlin/String, kotlin/String> = ...) // com.davils.krypt.core.telemetry/AuditTrail.require|require(com.davils.krypt.core.audit.AuditAction;kotlin.String;com.davils.krypt.core.audit.AuditOutcome;kotlin.collections.Map<kotlin.String,kotlin.String>){}[0]
 }
 
+final class com.davils.krypt.core.telemetry/LogThrottle { // com.davils.krypt.core.telemetry/LogThrottle|null[0]
+    constructor <init>(com.davils.krypt.core.telemetry/LogWriter, kotlin.time/Clock, kotlin.time/Duration = ...) // com.davils.krypt.core.telemetry/LogThrottle.<init>|<init>(com.davils.krypt.core.telemetry.LogWriter;kotlin.time.Clock;kotlin.time.Duration){}[0]
+
+    final fun write(kotlin/String, com.davils.kore.kheck/LogLevel, kotlin/Function1<com.davils.kore.kheck.record/LogEventBuilder, kotlin/String>) // com.davils.krypt.core.telemetry/LogThrottle.write|write(kotlin.String;com.davils.kore.kheck.LogLevel;kotlin.Function1<com.davils.kore.kheck.record.LogEventBuilder,kotlin.String>){}[0]
+
+    final object Companion { // com.davils.krypt.core.telemetry/LogThrottle.Companion|null[0]
+        final const val MAXIMUM_CATEGORIES // com.davils.krypt.core.telemetry/LogThrottle.Companion.MAXIMUM_CATEGORIES|{}MAXIMUM_CATEGORIES[0]
+            final fun <get-MAXIMUM_CATEGORIES>(): kotlin/Int // com.davils.krypt.core.telemetry/LogThrottle.Companion.MAXIMUM_CATEGORIES.<get-MAXIMUM_CATEGORIES>|<get-MAXIMUM_CATEGORIES>(){}[0]
+
+        final val DEFAULT_WINDOW // com.davils.krypt.core.telemetry/LogThrottle.Companion.DEFAULT_WINDOW|{}DEFAULT_WINDOW[0]
+            final fun <get-DEFAULT_WINDOW>(): kotlin.time/Duration // com.davils.krypt.core.telemetry/LogThrottle.Companion.DEFAULT_WINDOW.<get-DEFAULT_WINDOW>|<get-DEFAULT_WINDOW>(){}[0]
+    }
+}
+
 final class com.davils.krypt.core.telemetry/LogWriter { // com.davils.krypt.core.telemetry/LogWriter|null[0]
     constructor <init>(com.davils.kore.kheck/Logger, kotlin/String) // com.davils.krypt.core.telemetry/LogWriter.<init>|<init>(com.davils.kore.kheck.Logger;kotlin.String){}[0]
 
