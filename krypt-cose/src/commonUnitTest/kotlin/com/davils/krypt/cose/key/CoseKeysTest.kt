@@ -19,6 +19,7 @@ package com.davils.krypt.cose.key
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.core.algorithm.KeyType
+import com.davils.krypt.core.encoding.Hex
 import com.davils.krypt.cose.CoseAlgorithm
 import com.davils.krypt.cose.CoseFailure
 import com.davils.krypt.cose.CoseLimits
@@ -37,11 +38,15 @@ import com.davils.krypt.cose.fixture.utf8
 import com.davils.krypt.cose.fixture.value
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
 import kotlinx.io.bytestring.ByteString
+
+private const val SLH_DSA_SPKI: String = "3030300b0609608648016503040315032100"
+private const val SLH_DSA_PUBLIC_BYTES: Int = 32
 
 private const val AKP_TYPE: Long = 7
 private const val THUMBPRINT_KEY: String =
@@ -71,6 +76,11 @@ private suspend fun roundTrips(type: KeyType) {
     val private = outcome1.use { encoded -> encoded.reveal { bytes -> coseKeys.decode(ByteString(bytes)) } }
     private.value().publicKey shouldBe pair.publicKey
     crypto.keys.pair(checkNotNull(private.value().privateKey), pair.publicKey) shouldNotBe null
+}
+
+private fun slhDsaPublicKey(): ByteString {
+    val decoded = Hex.decode(SLH_DSA_SPKI + "00".repeat(SLH_DSA_PUBLIC_BYTES))
+    return checkNotNull(decoded.getOrNull())
 }
 
 class CoseKeysTest : FunSpec({
@@ -188,6 +198,8 @@ class CoseKeysTest : FunSpec({
         shouldThrow<IllegalArgumentException> {
             CoseKey.of(pair.privateKey, publicKey = crypto.keys.generate(KeyType.Ed25519).publicKey)
         }
+        val hashBased = crypto.keys.decodePublic(slhDsaPublicKey()).getOrNull()
+        shouldThrow<IllegalArgumentException> { CoseKey.of(hashBased.shouldNotBeNull()) }
         val noCose = KeyType.MlKem768.takeIf { type -> crypto.capabilities.supports(type) }
         noCose?.let { type ->
             shouldThrow<IllegalArgumentException> { CoseKey.of(crypto.keys.generate(type).publicKey) }

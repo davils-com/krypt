@@ -145,7 +145,7 @@ public class JsonWebKeys(public val crypto: Crypto, public val limits: JoseLimit
      * @param algorithm the `alg` member, or null; a key of the type `AKP` of RFC 9964 always names its algorithm,
      *   such as `ML-DSA-87` or `ML-DSA-87-ES384`, which [algorithm] may repeat but never change.
      * @return the JWK.
-     * @throws IllegalArgumentException if JOSE has no key type for [key], such as ML-KEM or the composite
+     * @throws IllegalArgumentException if JOSE has no key type for [key], such as ML-KEM, SLH-DSA or the composite
      *   ML-DSA-65 with Ed25519, which JOSE does not name, or [algorithm] contradicts the algorithm of an `AKP` key.
      * @since 1.0.0
      */

@@ -19,9 +19,11 @@
 package com.davils.krypt.jose.jwk
 
 import com.davils.kore.core.annotation.DavilsInternal
+import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.algorithm.SignatureAlgorithm
+import com.davils.krypt.core.encoding.Hex
 import com.davils.krypt.jose.JoseFailure
 import com.davils.krypt.jose.JoseKey
 import com.davils.krypt.jose.JsonValue
@@ -32,8 +34,13 @@ import com.davils.krypt.jose.fixture.utf8
 import com.davils.krypt.jose.fixture.value
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.io.bytestring.ByteString
+
+private const val SLH_DSA_SPKI: String = "3030300b0609608648016503040315032100"
+private const val SLH_DSA_PUBLIC_BYTES: Int = 32
 
 private const val SEED_BYTES: Int = 32
 
@@ -68,6 +75,11 @@ private fun changed(jwk: Jwk, name: String, value: JsonValue?): String {
     val members = objectOf(jwk).members.filter { (found, _) -> found != name }
     val replaced = members + listOfNotNull(value?.let { found -> name to found })
     return JsonValue.Object(replaced).encode()
+}
+
+private fun slhDsaPublicKey(): ByteString {
+    val decoded = Hex.decode(SLH_DSA_SPKI + "00".repeat(SLH_DSA_PUBLIC_BYTES))
+    return checkNotNull(decoded.getOrNull())
 }
 
 class AkpTest : FunSpec({
@@ -118,6 +130,8 @@ class AkpTest : FunSpec({
         shouldThrow<IllegalArgumentException> { keys.of(unnamed.publicKey) }
         val kem = crypto.keys.generate(KeyType.MlKem768)
         shouldThrow<IllegalArgumentException> { keys.of(kem.publicKey) }
+        val hashBased = crypto.keys.decodePublic(slhDsaPublicKey()).getOrNull()
+        shouldThrow<IllegalArgumentException> { keys.of(hashBased.shouldNotBeNull()) }
     }
 
     test("hostile AKP keys are refused") {
