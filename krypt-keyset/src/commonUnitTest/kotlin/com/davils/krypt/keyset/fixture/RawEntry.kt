@@ -24,4 +24,5 @@ internal data class RawEntry(
     val secret: ByteString? = null,
     val privateKey: ByteString? = null,
     val publicKey: ByteString? = null,
+    val retired: List<String>? = null,
 )

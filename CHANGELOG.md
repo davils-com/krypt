@@ -105,6 +105,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   has no signature scheme for it, so a TLS identity never offers an SLH-DSA key, and JOSE and COSE refuse its keys
   until IANA registers its identifiers.
 
+- **`Keysets.migrate`** moves a signing or hybrid key set to a new purpose of its kind, such as Ed25519 to ML-DSA or
+  composite ML-DSA, or a hybrid key set of X25519 to a suite of ML-KEM: a new key of the new purpose becomes the
+  primary key, and every key before it is retired with its own algorithm, so it still verifies or decrypts what it
+  protected but never signs or encrypts again. No key is deleted or disabled. `Keyset.purposeOf` tells the purpose
+  of each key, and `KeysetAction.Migrated` is audited and emitted. A migrated key set is encoded in version 2, which
+  krypt before 2.0.0 cannot read; a key set that was never migrated keeps version 1. Decoding refuses a retired
+  primary key, a retired purpose of another kind or equal to the purpose of the key set, and version 2 without a
+  retired key.
+
 ### Changed
 
 - **Breaking: built with Kotlin 2.5.0 on Kore 3.4.1, konfetti 2.1.1, kollect 3.0.0, kontinuity 3.0.0 and Konnect

@@ -73,4 +73,12 @@ public enum class KeysetAction(public val audit: AuditAction) {
      * @since 1.0.0
      */
     Destroyed(AuditAction("keyset.destroy")),
+
+    /**
+     * A key of a new purpose became the primary key and the keys before it were retired, so they only verify or
+     * decrypt what they protected.
+     *
+     * @since 2.0.0
+     */
+    Migrated(AuditAction("keyset.migrate")),
 }

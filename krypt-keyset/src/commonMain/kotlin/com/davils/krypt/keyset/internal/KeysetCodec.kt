@@ -37,13 +37,18 @@ import kotlinx.io.bytestring.ByteString
 private const val SECRET: Int = 0
 private const val PRIVATE: Int = 1
 private const val PUBLIC: Int = 2
+private const val RETIRED: Int = 3
 
 internal object KeysetCodec {
     const val VERSION: Int = 1
 
+    const val MIGRATED_VERSION: Int = 2
+
     fun encode(crypto: Crypto, keyset: Keyset): ByteString = Der.encode {
+        val isMigrated = keyset.keys.any { key -> key.retiredPurpose != null }
+        val version = MIGRATED_VERSION.takeIf { isMigrated } ?: VERSION
         sequence {
-            integer(VERSION.toLong())
+            integer(version.toLong())
             writePurpose(keyset.purpose)
             octetString(keyset.primaryId.bytes)
             sequence {
@@ -104,6 +109,7 @@ internal object KeysetCodec {
                 explicit(PRIVATE) { encoded.use { owned -> owned.reveal { bytes -> octetString(ByteString(bytes)) } } }
             }
             key.publicKey?.let { public -> explicit(PUBLIC) { octetString(public.encoded) } }
+            key.retiredPurpose?.let { retired -> explicit(RETIRED) { writePurpose(retired) } }
         }
     }
 
@@ -123,6 +129,7 @@ internal object KeysetCodec {
             secret = readOptionalExplicit(SECRET) { readOctetString() },
             privateKey = readOptionalExplicit(PRIVATE) { readOctetString() },
             publicKey = readOptionalExplicit(PUBLIC) { readOctetString() },
+            retiredPurpose = readOptionalExplicit(RETIRED) { RetiredPurpose(readPurpose()) },
         )
     }
 }

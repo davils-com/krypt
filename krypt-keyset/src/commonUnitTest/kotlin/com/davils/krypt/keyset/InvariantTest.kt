@@ -92,6 +92,30 @@ class InvariantTest : FunSpec({
         destroyed.keys.size shouldBe 2
     }
 
+    test("a retired key keeps another purpose of the kind of its key set and is never the primary key") {
+        val ed25519 = KeyPurpose.Signing(KeyType.Ed25519)
+        val p256 = KeyPurpose.Signing(KeyType.P256)
+        val old = keysets.generate(ed25519).primary
+        val primary = keysets.generate(p256).primary
+        val keyset = Keyset(purpose = p256, keys = listOf(old.retired(ed25519), primary), primaryId = primary.id)
+        keyset.purposeOf(keyset.keys.first()) shouldBe ed25519
+        shouldThrow<IllegalArgumentException> {
+            Keyset(purpose = p256, keys = listOf(primary.retired(ed25519)), primaryId = primary.id)
+        }
+        shouldThrow<IllegalArgumentException> {
+            Keyset(purpose = p256, keys = listOf(primary, old.retired(p256)), primaryId = primary.id)
+        }
+        val aead = keysets.generate(KeyPurpose.Aead()).primary
+        val other = keysets.generate(KeyPurpose.Aead()).primary
+        shouldThrow<IllegalArgumentException> {
+            Keyset(
+                purpose = KeyPurpose.Aead(),
+                keys = listOf(aead, other.retired(KeyPurpose.Aead())),
+                primaryId = aead.id,
+            )
+        }
+    }
+
     test("a primitive of a key set matches the purpose of the key set") {
         val aead = keysets.generate(KeyPurpose.Aead())
         val mac = keysets.generate(KeyPurpose.Mac())

@@ -85,14 +85,32 @@ public class Keyset internal constructor(
         return Keyset(purpose = purpose, keys = replaced, primaryId = primaryId)
     }
 
+    /**
+     * The purpose of [key]: the purpose of the key set, or for a key that [Keysets.migrate] retired the purpose of the
+     * key set it came from, so that what it protected can still be verified or decrypted.
+     *
+     * @param key a key of this key set.
+     * @return the purpose of the key.
+     * @since 2.0.0
+     */
+    public fun purposeOf(key: KeysetKey): KeyPurpose = key.retiredPurpose ?: purpose
+
+    private fun isRetirable(key: KeysetKey): Boolean {
+        val retired = key.retiredPurpose ?: return true
+        val isSigning = purpose is KeyPurpose.Signing && retired is KeyPurpose.Signing
+        val isHybrid = purpose is KeyPurpose.Hybrid && retired is KeyPurpose.Hybrid
+        return (isSigning || isHybrid) && retired != purpose && key.id != primaryId
+    }
+
     private fun fits(key: KeysetKey): Boolean {
-        val type = purpose.keyType
+        val owner = purposeOf(key)
+        val type = owner.keyType
         val secret = key.secret
         val public = key.publicKey
-        val isSized = secret == null || secret.bits == purpose.secretBytes * Byte.SIZE_BITS
+        val isSized = secret == null || secret.bits == owner.secretBytes * Byte.SIZE_BITS
         val isSymmetric = type == null && public == null && isSized
         val isAsymmetric = type != null && secret == null && (public == null || KeyTypes.matches(type, public))
-        return isSymmetric || isAsymmetric
+        return (isSymmetric || isAsymmetric) && isRetirable(key)
     }
 
     internal fun keyOf(id: KeyId): KeysetKey = requireNotNull(get(id)) { "The key set has no key $id" }

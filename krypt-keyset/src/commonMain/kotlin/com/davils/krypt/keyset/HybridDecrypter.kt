@@ -40,6 +40,8 @@ public class HybridDecrypter internal constructor(
 ) {
     private val privateKeys: List<Pair<KeyId, PrivateKey>> = keyset.usable { key -> key.privateKey }
 
+    private val suites: Map<KeyId, HpkeSuite> = keyset.usable { key -> keyset.purposeOf(key).hpkeSuite }.toMap()
+
     init {
         val purpose = keyset.purpose
         require(purpose is KeyPurpose.Hybrid && purpose.suite == suite && !keyset.isPublic) {
@@ -64,7 +66,7 @@ public class HybridDecrypter internal constructor(
         val parsed = Prefix.parseOrNull(ciphertext)
         val private = parsed?.let { found -> privateKeys.materialOf(found.id) } ?: return null
         return crypto.hpke.open(
-            suite = suite,
+            suite = suites.getValue(parsed.id),
             recipient = private,
             sealed = parsed.rest,
             info = info,

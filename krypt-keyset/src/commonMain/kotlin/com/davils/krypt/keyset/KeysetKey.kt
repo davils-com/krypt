@@ -33,6 +33,7 @@ import kotlin.time.Instant
  * @property secret the symmetric key, or null.
  * @property privateKey the private key, or null.
  * @property publicKey the public key, or null.
+ * @property retiredPurpose the purpose of the key set the key came from, if [Keysets.migrate] retired it.
  * @since 1.0.0
  */
 public class KeysetKey internal constructor(
@@ -42,6 +43,7 @@ public class KeysetKey internal constructor(
     public val secret: SecretKey?,
     public val privateKey: PrivateKey?,
     public val publicKey: PublicKey?,
+    internal val retiredPurpose: KeyPurpose? = null,
 ) {
     /**
      * Whether the key may be used: it is enabled, so its material is there.
@@ -70,6 +72,17 @@ public class KeysetKey internal constructor(
         secret = secret,
         privateKey = privateKey,
         publicKey = publicKey,
+        retiredPurpose = retiredPurpose,
+    )
+
+    internal fun retired(purpose: KeyPurpose): KeysetKey = KeysetKey(
+        id = id,
+        status = status,
+        createdAt = createdAt,
+        secret = secret,
+        privateKey = privateKey,
+        publicKey = publicKey,
+        retiredPurpose = retiredPurpose ?: purpose,
     )
 
     internal fun destroyed(): KeysetKey = KeysetKey(
@@ -79,6 +92,7 @@ public class KeysetKey internal constructor(
         secret = null,
         privateKey = null,
         publicKey = null,
+        retiredPurpose = retiredPurpose,
     )
 
     internal fun publicOnly(): KeysetKey = KeysetKey(
@@ -88,11 +102,12 @@ public class KeysetKey internal constructor(
         secret = null,
         privateKey = null,
         publicKey = publicKey,
+        retiredPurpose = retiredPurpose,
     )
 
     /**
-     * Compares the id, the status, the time of creation and the material: a secret in constant time, a key pair by its
-     * public key, which the private key was proven to belong to.
+     * Compares the id, the status, the time of creation, the material and the purpose of a key that a migration
+     * retired: a secret in constant time, a key pair by its public key, which the private key was proven to belong to.
      *
      * @param other the other object.
      * @return true if [other] is the same key.
@@ -103,7 +118,8 @@ public class KeysetKey internal constructor(
         status == other.status &&
         createdAt == other.createdAt &&
         secret == other.secret &&
-        publicKey == other.publicKey
+        publicKey == other.publicKey &&
+        retiredPurpose == other.retiredPurpose
 
     /**
      * Hashes the id.

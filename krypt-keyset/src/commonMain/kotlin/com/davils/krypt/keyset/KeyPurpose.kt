@@ -38,6 +38,8 @@ public sealed class KeyPurpose {
 
     internal abstract val secretBytes: Int
 
+    internal abstract val hpkeSuite: HpkeSuite?
+
     /**
      * Authenticated encryption with symmetric keys of [algorithm].
      *
@@ -49,6 +51,8 @@ public sealed class KeyPurpose {
         override val keyType: KeyType? get() = null
 
         override val secretBytes: Int get() = algorithm.keyBytes
+
+        override val hpkeSuite: HpkeSuite? get() = null
 
         /**
          * Compares the algorithm.
@@ -106,6 +110,8 @@ public sealed class KeyPurpose {
         override val keyType: KeyType? get() = null
 
         override val secretBytes: Int get() = algorithm.tagBytes
+
+        override val hpkeSuite: HpkeSuite? get() = null
 
         /**
          * Compares the algorithm.
@@ -168,6 +174,8 @@ public sealed class KeyPurpose {
         override val keyType: KeyType get() = type
 
         override val secretBytes: Int get() = 0
+
+        override val hpkeSuite: HpkeSuite? get() = null
 
         init {
             require(type in KeyTypes.SIGNING) { "A key of $type does not sign" }
@@ -233,6 +241,8 @@ public sealed class KeyPurpose {
         override val keyType: KeyType = KeyTypes.ofKem(suite.kem)
 
         override val secretBytes: Int get() = 0
+
+        override val hpkeSuite: HpkeSuite get() = suite
 
         internal val aead: AeadAlgorithm = requireNotNull(suite.aead) { "An export-only suite encrypts nothing" }
 

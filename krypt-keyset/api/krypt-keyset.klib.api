@@ -24,6 +24,7 @@ final enum class com.davils.krypt.keyset/KeysetAction : kotlin/Enum<com.davils.k
     enum entry Disabled // com.davils.krypt.keyset/KeysetAction.Disabled|null[0]
     enum entry Enabled // com.davils.krypt.keyset/KeysetAction.Enabled|null[0]
     enum entry Generated // com.davils.krypt.keyset/KeysetAction.Generated|null[0]
+    enum entry Migrated // com.davils.krypt.keyset/KeysetAction.Migrated|null[0]
     enum entry Promoted // com.davils.krypt.keyset/KeysetAction.Promoted|null[0]
     enum entry Rotated // com.davils.krypt.keyset/KeysetAction.Rotated|null[0]
 
@@ -191,6 +192,7 @@ final class com.davils.krypt.keyset/Keyset { // com.davils.krypt.keyset/Keyset|n
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.krypt.keyset/Keyset.equals|equals(kotlin.Any?){}[0]
     final fun get(com.davils.krypt.keyset/KeyId): com.davils.krypt.keyset/KeysetKey? // com.davils.krypt.keyset/Keyset.get|get(com.davils.krypt.keyset.KeyId){}[0]
     final fun hashCode(): kotlin/Int // com.davils.krypt.keyset/Keyset.hashCode|hashCode(){}[0]
+    final fun purposeOf(com.davils.krypt.keyset/KeysetKey): com.davils.krypt.keyset/KeyPurpose // com.davils.krypt.keyset/Keyset.purposeOf|purposeOf(com.davils.krypt.keyset.KeysetKey){}[0]
     final fun toString(): kotlin/String // com.davils.krypt.keyset/Keyset.toString|toString(){}[0]
 }
 
@@ -330,6 +332,7 @@ final class com.davils.krypt.keyset/Keysets { // com.davils.krypt.keyset/Keysets
     final suspend fun enable(com.davils.krypt.keyset/Keyset, com.davils.krypt.keyset/KeyId): com.davils.krypt.keyset/Keyset // com.davils.krypt.keyset/Keysets.enable|enable(com.davils.krypt.keyset.Keyset;com.davils.krypt.keyset.KeyId){}[0]
     final suspend fun encrypt(com.davils.krypt.keyset/Keyset, com.davils.krypt.keyset.kms/KeyManagementService, kotlinx.io.bytestring/ByteString = ...): kotlinx.io.bytestring/ByteString // com.davils.krypt.keyset/Keysets.encrypt|encrypt(com.davils.krypt.keyset.Keyset;com.davils.krypt.keyset.kms.KeyManagementService;kotlinx.io.bytestring.ByteString){}[0]
     final suspend fun generate(com.davils.krypt.keyset/KeyPurpose): com.davils.krypt.keyset/Keyset // com.davils.krypt.keyset/Keysets.generate|generate(com.davils.krypt.keyset.KeyPurpose){}[0]
+    final suspend fun migrate(com.davils.krypt.keyset/Keyset, com.davils.krypt.keyset/KeyPurpose): com.davils.krypt.keyset/Keyset // com.davils.krypt.keyset/Keysets.migrate|migrate(com.davils.krypt.keyset.Keyset;com.davils.krypt.keyset.KeyPurpose){}[0]
     final suspend fun promote(com.davils.krypt.keyset/Keyset, com.davils.krypt.keyset/KeyId): com.davils.krypt.keyset/Keyset // com.davils.krypt.keyset/Keysets.promote|promote(com.davils.krypt.keyset.Keyset;com.davils.krypt.keyset.KeyId){}[0]
     final suspend fun rotate(com.davils.krypt.keyset/Keyset): com.davils.krypt.keyset/Keyset // com.davils.krypt.keyset/Keysets.rotate|rotate(com.davils.krypt.keyset.Keyset){}[0]
 }

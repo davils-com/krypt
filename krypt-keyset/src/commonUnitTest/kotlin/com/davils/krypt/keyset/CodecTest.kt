@@ -126,8 +126,10 @@ class CodecTest : FunSpec({
         val public = publicOf(KeyType.Ed25519)
         val p256 = publicOf(KeyType.P256)
         val cases = mapOf(
-            keysetOf(listOf(SIGNING, ED25519), listOf(RawEntry(publicKey = public)), version = 2L) to
+            keysetOf(listOf(SIGNING, ED25519), listOf(RawEntry(publicKey = public)), version = 3L) to
                 KeysetFailure.Unsupported,
+            keysetOf(listOf(SIGNING, ED25519), listOf(RawEntry(publicKey = public)), version = 2L) to
+                KeysetFailure.Malformed,
             keysetOf(listOf(SIGNING, "Ed99"), listOf(RawEntry(publicKey = public))) to KeysetFailure.Unsupported,
             keysetOf(listOf("none", ED25519), listOf(RawEntry(publicKey = public))) to KeysetFailure.Unsupported,
             keysetOf(listOf(SIGNING, "X25519"), listOf(RawEntry(publicKey = public))) to KeysetFailure.Unsupported,

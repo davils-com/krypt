@@ -20,6 +20,8 @@ import com.davils.krypt.asn1.Der
 import com.davils.krypt.asn1.DerWriter
 import kotlinx.io.bytestring.ByteString
 
+private const val RETIRED: Int = 3
+
 internal val ID: ByteString = ByteString(1, 2, 3, 4, 5, 6, 7, 8)
 internal val OTHER_ID: ByteString = ByteString(8, 7, 6, 5, 4, 3, 2, 1)
 
@@ -53,5 +55,6 @@ private fun DerWriter.writeEntry(entry: RawEntry) {
         entry.secret?.let { secret -> explicit(0) { octetString(secret) } }
         entry.privateKey?.let { private -> explicit(1) { octetString(private) } }
         entry.publicKey?.let { public -> explicit(2) { octetString(public) } }
+        entry.retired?.let { names -> explicit(RETIRED) { sequence { names.forEach { name -> utf8String(name) } } } }
     }
 }

@@ -117,6 +117,37 @@ public class Keysets(public val crypto: Crypto, public val limits: KeysetLimits 
     }
 
     /**
+     * Moves [keyset] to [purpose], such as an Ed25519 signing key set to ML-DSA or composite ML-DSA, or a hybrid key
+     * set of X25519 to a suite of ML-KEM: a new key of [purpose] becomes the primary key, and every key before it is
+     * retired, so it keeps its own algorithm and still verifies or decrypts what it protected, but never signs or
+     * encrypts again. No key is deleted or disabled; [disable] or [destroy] a retired key once nothing it protected
+     * is needed any more. [Keyset.purposeOf] tells the purpose of each key.
+     *
+     * A migrated key set is written in version 2 of the encoding, which krypt before 2.0.0 cannot read; one that was
+     * never migrated keeps version 1.
+     *
+     * @param keyset the private key set, of signing or hybrid keys.
+     * @param purpose the new purpose, of the same kind as the purpose of [keyset] and different from it.
+     * @return the migrated key set.
+     * @throws IllegalArgumentException if [keyset] is public or full, holds keys of another kind, or [purpose] is of
+     *   another kind or the purpose [keyset] already has.
+     * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids the algorithm of [purpose].
+     * @throws com.davils.krypt.primitive.UnsupportedAlgorithmException if the platform lacks it.
+     * @throws com.davils.krypt.core.audit.AuditRefusedException if a required audit could not record the change.
+     * @since 2.0.0
+     */
+    public suspend fun migrate(keyset: Keyset, purpose: KeyPurpose): Keyset {
+        val isSigning = keyset.purpose is KeyPurpose.Signing && purpose is KeyPurpose.Signing
+        val isHybrid = keyset.purpose is KeyPurpose.Hybrid && purpose is KeyPurpose.Hybrid
+        require((isSigning || isHybrid) && purpose != keyset.purpose) {
+            "A key set migrates only to another purpose of the same kind, signing or hybrid"
+        }
+        val key = newKey(keyset = keyset, action = KeysetAction.Migrated, purpose = purpose)
+        val retired = keyset.keys.map { old -> old.retired(keyset.purposeOf(old)) }
+        return Keyset(purpose = purpose, keys = retired + key, primaryId = key.id)
+    }
+
+    /**
      * Makes the enabled key [id] the primary key.
      *
      * @param keyset the key set.
@@ -146,7 +177,8 @@ public class Keysets(public val crypto: Crypto, public val limits: KeysetLimits 
     public suspend fun enable(keyset: Keyset, id: KeyId): Keyset {
         val key = keyset.keyOf(id)
         require(key.status == KeyStatus.Disabled) { "Only a disabled key is enabled" }
-        return change(keyset = keyset, key = key, status = KeyStatus.Enabled, action = KeysetAction.Enabled)
+        record(action = KeysetAction.Enabled, key = key, purpose = keyset.purpose)
+        return keyset.replaced(key.withStatus(KeyStatus.Enabled))
     }
 
     /**
@@ -164,7 +196,8 @@ public class Keysets(public val crypto: Crypto, public val limits: KeysetLimits 
         require(key.status == KeyStatus.Enabled && id != keyset.primaryId) {
             "Only an enabled key that is not the primary key is disabled"
         }
-        return change(keyset = keyset, key = key, status = KeyStatus.Disabled, action = KeysetAction.Disabled)
+        record(action = KeysetAction.Disabled, key = key, purpose = keyset.purpose)
+        return keyset.replaced(key.withStatus(KeyStatus.Disabled))
     }
 
     /**
@@ -432,19 +465,14 @@ public class Keysets(public val crypto: Crypto, public val limits: KeysetLimits 
         )
     }
 
-    private suspend fun newKey(keyset: Keyset, action: KeysetAction): KeysetKey {
+    private suspend fun newKey(keyset: Keyset, action: KeysetAction, purpose: KeyPurpose = keyset.purpose): KeysetKey {
         require(!keyset.isPublic) { "A public key set gets no new keys" }
         require(keyset.keys.size < limits.maximumKeys) {
             "A key set holds at most ${limits.maximumKeys} keys; prune destroyed keys first"
         }
-        val key = KeyFactory.generate(crypto, keyset.purpose)
-        record(action = action, key = key, purpose = keyset.purpose)
+        val key = KeyFactory.generate(crypto, purpose)
+        record(action = action, key = key, purpose = purpose)
         return key
-    }
-
-    private suspend fun change(keyset: Keyset, key: KeysetKey, status: KeyStatus, action: KeysetAction): Keyset {
-        record(action = action, key = key, purpose = keyset.purpose)
-        return keyset.replaced(key.withStatus(status))
     }
 
     private suspend fun record(action: KeysetAction, key: KeysetKey, purpose: KeyPurpose) {

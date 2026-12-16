@@ -37,7 +37,10 @@ import kotlin.time.Instant
 
 internal class KeysetAssembly(private val crypto: Crypto, private val isPublic: Boolean) {
     suspend fun assemble(raw: RawKeyset): Keyset {
-        ensure(raw.version == KeysetCodec.VERSION, KeysetFailure.Unsupported)
+        val isMigrated = raw.keys.any { key -> key.retiredPurpose != null }
+        val version = KeysetCodec.MIGRATED_VERSION.takeIf { isMigrated } ?: KeysetCodec.VERSION
+        ensure(raw.version <= KeysetCodec.MIGRATED_VERSION, KeysetFailure.Unsupported)
+        ensure(raw.version == version, KeysetFailure.Malformed)
         val purpose = raw.purpose ?: refuse(KeysetFailure.Unsupported)
         ensure(raw.primary.size == KeyId.SIZE && raw.keys.isNotEmpty(), KeysetFailure.Malformed)
         val primaryId = KeyId.of(raw.primary)
@@ -45,12 +48,23 @@ internal class KeysetAssembly(private val crypto: Crypto, private val isPublic: 
         val ids = keys.map { key -> key.id }
         ensure(ids.toSet().size == ids.size, KeysetFailure.Malformed)
         val primary = keys.firstOrNull { key -> key.id == primaryId }
-        ensure(primary?.status == KeyStatus.Enabled, KeysetFailure.Malformed)
+        ensure(primary?.status == KeyStatus.Enabled && primary.retiredPurpose == null, KeysetFailure.Malformed)
+        val isRetirable = keys.all { key -> isRetirable(purpose = purpose, retired = key.retiredPurpose) }
+        ensure(isRetirable, KeysetFailure.Malformed)
         return Keyset(purpose = purpose, keys = keys, primaryId = primaryId)
     }
 
-    private suspend fun keyOf(purpose: KeyPurpose, raw: RawKey): KeysetKey {
+    private fun isRetirable(purpose: KeyPurpose, retired: KeyPurpose?): Boolean {
+        val isSigning = purpose is KeyPurpose.Signing && retired is KeyPurpose.Signing
+        val isHybrid = purpose is KeyPurpose.Hybrid && retired is KeyPurpose.Hybrid
+        val isAnother = (isSigning || isHybrid) && retired != purpose
+        return retired == null || isAnother
+    }
+
+    private suspend fun keyOf(keysetPurpose: KeyPurpose, raw: RawKey): KeysetKey {
         ensure(raw.id.size == KeyId.SIZE, KeysetFailure.Malformed)
+        val retired = raw.retiredPurpose?.let { found -> found.purpose ?: refuse(KeysetFailure.Unsupported) }
+        val purpose = retired ?: keysetPurpose
         val status = KeyStatus.entries.getOrNull(raw.status) ?: refuse(KeysetFailure.Malformed)
         val base = KeysetKey(
             id = KeyId.of(raw.id),
@@ -59,6 +73,7 @@ internal class KeysetAssembly(private val crypto: Crypto, private val isPublic: 
             secret = null,
             privateKey = null,
             publicKey = null,
+            retiredPurpose = retired,
         )
         val hasNoMaterial = raw.secret == null && raw.privateKey == null && raw.publicKey == null
         return when (status == KeyStatus.Destroyed) {
@@ -85,6 +100,7 @@ internal class KeysetAssembly(private val crypto: Crypto, private val isPublic: 
             secret = key,
             privateKey = null,
             publicKey = null,
+            retiredPurpose = base.retiredPurpose,
         )
     }
 
@@ -100,6 +116,7 @@ internal class KeysetAssembly(private val crypto: Crypto, private val isPublic: 
             secret = null,
             privateKey = private,
             publicKey = public,
+            retiredPurpose = base.retiredPurpose,
         )
     }
 

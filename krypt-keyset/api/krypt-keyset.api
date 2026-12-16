@@ -117,6 +117,7 @@ public final class com/davils/krypt/keyset/Keyset {
 	public final fun getPurpose ()Lcom/davils/krypt/keyset/KeyPurpose;
 	public fun hashCode ()I
 	public final fun isPublic ()Z
+	public final fun purposeOf (Lcom/davils/krypt/keyset/KeysetKey;)Lcom/davils/krypt/keyset/KeyPurpose;
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -126,6 +127,7 @@ public final class com/davils/krypt/keyset/KeysetAction : java/lang/Enum {
 	public static final field Disabled Lcom/davils/krypt/keyset/KeysetAction;
 	public static final field Enabled Lcom/davils/krypt/keyset/KeysetAction;
 	public static final field Generated Lcom/davils/krypt/keyset/KeysetAction;
+	public static final field Migrated Lcom/davils/krypt/keyset/KeysetAction;
 	public static final field Promoted Lcom/davils/krypt/keyset/KeysetAction;
 	public static final field Rotated Lcom/davils/krypt/keyset/KeysetAction;
 	public final fun getAudit ()Lcom/davils/krypt/core/audit/AuditAction;
@@ -251,6 +253,7 @@ public final class com/davils/krypt/keyset/Keysets {
 	public final fun getEvents ()Lkotlinx/coroutines/flow/Flow;
 	public final fun getLimits ()Lcom/davils/krypt/keyset/KeysetLimits;
 	public final fun mac (Lcom/davils/krypt/keyset/Keyset;)Lcom/davils/krypt/keyset/KeysetMac;
+	public final fun migrate (Lcom/davils/krypt/keyset/Keyset;Lcom/davils/krypt/keyset/KeyPurpose;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun promote (Lcom/davils/krypt/keyset/Keyset;Lcom/davils/krypt/keyset/KeyId;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun prune (Lcom/davils/krypt/keyset/Keyset;)Lcom/davils/krypt/keyset/Keyset;
 	public final fun publicKeyset (Lcom/davils/krypt/keyset/Keyset;)Lcom/davils/krypt/keyset/Keyset;

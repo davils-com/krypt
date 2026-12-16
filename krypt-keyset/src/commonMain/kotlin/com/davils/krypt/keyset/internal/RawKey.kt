@@ -25,4 +25,5 @@ internal data class RawKey(
     val secret: ByteString?,
     val privateKey: ByteString?,
     val publicKey: ByteString?,
+    val retiredPurpose: RetiredPurpose?,
 )
