@@ -257,8 +257,8 @@ public abstract interface class com/davils/krypt/spiffe/source/SvidSource {
 
 public final class com/davils/krypt/spiffe/source/X509Source : com/davils/krypt/spiffe/source/BundleSource, com/davils/krypt/spiffe/source/SvidSource {
 	public fun <init> ()V
-	public fun <init> (Lcom/davils/krypt/spiffe/SpiffeLimits;)V
-	public synthetic fun <init> (Lcom/davils/krypt/spiffe/SpiffeLimits;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Lcom/davils/krypt/spiffe/SpiffeLimits;Lcom/davils/krypt/core/Environment;)V
+	public synthetic fun <init> (Lcom/davils/krypt/spiffe/SpiffeLimits;Lcom/davils/krypt/core/Environment;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun bundle (Lcom/davils/krypt/spiffe/TrustDomain;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getBundles ()Lcom/davils/krypt/spiffe/bundle/BundleSet;
 	public final fun getLimits ()Lcom/davils/krypt/spiffe/SpiffeLimits;

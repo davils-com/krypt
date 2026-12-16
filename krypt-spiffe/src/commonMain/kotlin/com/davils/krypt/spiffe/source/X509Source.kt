@@ -19,12 +19,14 @@
 package com.davils.krypt.spiffe.source
 
 import com.davils.kore.core.outcome.Outcome
+import com.davils.krypt.core.Environment
 import com.davils.krypt.spiffe.SpiffeLimits
 import com.davils.krypt.spiffe.TrustDomain
 import com.davils.krypt.spiffe.bundle.BundleSet
 import com.davils.krypt.spiffe.bundle.TrustBundle
 import com.davils.krypt.spiffe.internal.SequenceMarks
 import com.davils.krypt.spiffe.internal.SourceState
+import com.davils.krypt.spiffe.internal.SpiffeLog
 import com.davils.krypt.spiffe.x509.X509Svid
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
@@ -48,12 +50,23 @@ import kotlin.concurrent.atomics.update
  * The source neither validates the SVIDs against the bundles, which the Workload API vouches for, nor destroys the
  * private keys of replaced SVIDs, which readers may still use.
  *
+ * Every bundle an update brings in that differs from the one it replaces is logged at `Info` with its trust domain,
+ * its sequence and the number of its authorities, and every refused update at `Warn` with its [SourceFailure], at most
+ * once a minute per failure, to the logger of [environment]. No record holds a key or a certificate.
+ *
  * Safe to share between threads; no update blocks a reader.
  *
  * @property limits the number of SVIDs and trust domains.
+ * @param environment the environment whose logger and clock the source writes to, since 2.0.0; the default
+ * environment, which logs nothing, unless given.
  * @since 1.0.0
  */
-public class X509Source(public val limits: SpiffeLimits = SpiffeLimits.Default) : SvidSource, BundleSource {
+public class X509Source(
+    public val limits: SpiffeLimits = SpiffeLimits.Default,
+    environment: Environment = Environment.Default,
+) : SvidSource, BundleSource {
+    private val log = SpiffeLog(environment)
+
     private val state = AtomicReference(
         SourceState(svids = emptyList(), bundles = BundleSet.Empty, marks = emptyList()),
     )
@@ -132,16 +145,25 @@ public class X509Source(public val limits: SpiffeLimits = SpiffeLimits.Default) 
 
     private fun swap(isSvidRequired: Boolean, next: (SourceState) -> SourceState): Outcome<Unit, SourceFailure> {
         var failure: SourceFailure? = null
+        var replaced: List<TrustBundle> = emptyList()
+        var placed: List<TrustBundle> = emptyList()
         state.update { current ->
             val candidate = next(current)
             val found = failureOf(current = current, next = candidate, isSvidRequired = isSvidRequired)
             failure = found
+            replaced = current.bundles.bundles
+            placed = candidate.bundles.bundles
             val marks = SequenceMarks.advanced(marks = current.marks, bundles = candidate.bundles)
             val accepted = candidate.copy(marks = marks)
             accepted.takeIf { found == null } ?: current
         }
         val refused = failure
-        if (refused != null) return Outcome.Failure(refused)
+        if (refused != null) {
+            log.refused(refused)
+            return Outcome.Failure(refused)
+        }
+        val added = placed.filter { bundle -> bundle !in replaced }
+        added.forEach { bundle -> log.accepted(bundle) }
         return Outcome.Success(Unit)
     }
 

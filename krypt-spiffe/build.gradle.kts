@@ -29,3 +29,13 @@ kreate {
 dependencies {
     commonMainApi(project(":krypt-jose"))
 }
+
+val testConfigurations: Set<String> = setOf(
+    "commonUnitTestImplementation",
+    "wasmJsTestImplementation",
+    "nativeTestImplementation",
+)
+
+configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
+    dependencies.add(project.dependencies.create(project(":krypt-testing")))
+}

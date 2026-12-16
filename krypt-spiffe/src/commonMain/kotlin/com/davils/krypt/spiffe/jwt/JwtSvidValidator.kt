@@ -18,6 +18,7 @@ package com.davils.krypt.spiffe.jwt
 
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.onFailure
 import com.davils.krypt.jose.JoseFailure
 import com.davils.krypt.jose.JoseKey
 import com.davils.krypt.jose.JoseLimits
@@ -30,6 +31,7 @@ import com.davils.krypt.jose.jwt.jwtValidator
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.spiffe.SpiffeLimits
 import com.davils.krypt.spiffe.internal.CheckedJwtSvid
+import com.davils.krypt.spiffe.internal.SpiffeLog
 import com.davils.krypt.spiffe.internal.TokenReader
 import com.davils.krypt.spiffe.internal.checking
 import com.davils.krypt.spiffe.internal.refuse
@@ -83,6 +85,8 @@ public class JwtSvidValidator(
 
     private val jwt = Jwt(crypto = crypto, limits = joseLimits)
 
+    private val log = SpiffeLog(crypto.environment)
+
     private val reader = TokenReader(
         jws = Jws(crypto = crypto, limits = joseLimits),
         keys = JsonWebKeys(crypto = crypto, limits = joseLimits),
@@ -107,7 +111,7 @@ public class JwtSvidValidator(
      */
     public suspend fun validate(token: String, audience: String): Outcome<JwtSvid, JwtSvidFailure> {
         require(audience.isNotEmpty()) { "An audience is not empty" }
-        return checking {
+        val outcome = checking {
             val unverified = reader.read(token)
             val id = unverified.id
             val bundle = attempted { bundles.bundle(id.trustDomain) }.getOrNull() ?: refuse(JwtSvidFailure.NoBundle)
@@ -128,6 +132,7 @@ public class JwtSvidValidator(
             )
             JwtSvid(checked)
         }
+        return outcome.onFailure { failure -> log.refused(failure) }
     }
 
     /**

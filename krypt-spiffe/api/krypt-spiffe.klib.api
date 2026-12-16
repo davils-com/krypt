@@ -260,7 +260,7 @@ final class com.davils.krypt.spiffe.jwt/JwtSvidValidator { // com.davils.krypt.s
 }
 
 final class com.davils.krypt.spiffe.source/X509Source : com.davils.krypt.spiffe.source/BundleSource, com.davils.krypt.spiffe.source/SvidSource { // com.davils.krypt.spiffe.source/X509Source|null[0]
-    constructor <init>(com.davils.krypt.spiffe/SpiffeLimits = ...) // com.davils.krypt.spiffe.source/X509Source.<init>|<init>(com.davils.krypt.spiffe.SpiffeLimits){}[0]
+    constructor <init>(com.davils.krypt.spiffe/SpiffeLimits = ..., com.davils.krypt.core/Environment = ...) // com.davils.krypt.spiffe.source/X509Source.<init>|<init>(com.davils.krypt.spiffe.SpiffeLimits;com.davils.krypt.core.Environment){}[0]
 
     final val bundles // com.davils.krypt.spiffe.source/X509Source.bundles|{}bundles[0]
         final fun <get-bundles>(): com.davils.krypt.spiffe.bundle/BundleSet // com.davils.krypt.spiffe.source/X509Source.bundles.<get-bundles>|<get-bundles>(){}[0]

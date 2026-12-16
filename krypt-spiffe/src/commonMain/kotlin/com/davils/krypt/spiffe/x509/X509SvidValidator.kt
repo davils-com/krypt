@@ -20,10 +20,12 @@ import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.flatMap
 import com.davils.kore.core.outcome.map
+import com.davils.kore.core.outcome.onFailure
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.spiffe.SpiffeId
 import com.davils.krypt.spiffe.SpiffeLimits
 import com.davils.krypt.spiffe.internal.CheckedX509Svid
+import com.davils.krypt.spiffe.internal.SpiffeLog
 import com.davils.krypt.spiffe.source.BundleSource
 import com.davils.krypt.x509.Certificate
 import com.davils.krypt.x509.X509Limits
@@ -59,6 +61,8 @@ public class X509SvidValidator(
     public val limits: SpiffeLimits = SpiffeLimits.Default,
     private val x509Limits: X509Limits = X509Limits.Default,
 ) {
+    private val log = SpiffeLog(crypto.environment)
+
     /**
      * Validates [chain] as an X.509-SVID.
      *
@@ -73,10 +77,9 @@ public class X509SvidValidator(
     ): Outcome<ValidatedX509Svid, X509SvidFailure> {
         val failure = X509SvidFailure.EmptyChain.takeIf { chain.isEmpty() }
             ?: X509SvidFailure.LimitExceeded.takeIf { chain.size > limits.maximumChainLength }
-        if (failure != null) return Outcome.Failure(failure)
-        return X509SvidRules.leaf(chain.first()).flatMap { id ->
-            validated(id = id, chain = chain, parameters = parameters)
-        }
+        val outcome = failure?.let { found -> Outcome.Failure(found) }
+            ?: validatedLeaf(chain = chain, parameters = parameters)
+        return outcome.onFailure { refused -> log.refused(refused) }
     }
 
     /**
@@ -86,6 +89,13 @@ public class X509SvidValidator(
      * @since 1.0.0
      */
     override fun toString(): String = "X509SvidValidator($limits)"
+
+    private suspend fun validatedLeaf(
+        chain: List<Certificate>,
+        parameters: ValidationParameters,
+    ): Outcome<ValidatedX509Svid, X509SvidFailure> = X509SvidRules.leaf(chain.first()).flatMap { id ->
+        validated(id = id, chain = chain, parameters = parameters)
+    }
 
     private suspend fun validated(
         id: SpiffeId,

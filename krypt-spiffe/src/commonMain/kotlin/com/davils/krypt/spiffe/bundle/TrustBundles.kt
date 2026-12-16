@@ -17,6 +17,7 @@
 package com.davils.krypt.spiffe.bundle
 
 import com.davils.kore.core.outcome.Outcome
+import com.davils.kore.core.outcome.onFailure
 import com.davils.krypt.jose.JoseLimits
 import com.davils.krypt.jose.jwk.JsonWebKeys
 import com.davils.krypt.primitive.Crypto
@@ -24,6 +25,7 @@ import com.davils.krypt.spiffe.SpiffeLimits
 import com.davils.krypt.spiffe.TrustDomain
 import com.davils.krypt.spiffe.internal.BundleReader
 import com.davils.krypt.spiffe.internal.BundleWriter
+import com.davils.krypt.spiffe.internal.SpiffeLog
 import com.davils.krypt.spiffe.internal.reading
 
 /**
@@ -52,6 +54,7 @@ public class TrustBundles(public val crypto: Crypto, public val limits: SpiffeLi
     private val keys = JsonWebKeys(crypto = crypto, limits = joseLimitsOf(limits))
     private val reader = BundleReader(keys = keys, limits = limits)
     private val writer = BundleWriter(keys)
+    private val log = SpiffeLog(crypto.environment)
 
     /**
      * Reads the bundle of [trustDomain].
@@ -61,8 +64,10 @@ public class TrustBundles(public val crypto: Crypto, public val limits: SpiffeLi
      * @return the bundle, or why it was refused.
      * @since 1.0.0
      */
-    public fun decode(trustDomain: TrustDomain, text: String): Outcome<TrustBundle, BundleFailure> =
-        reading { reader.bundle(trustDomain = trustDomain, text = text) }
+    public fun decode(trustDomain: TrustDomain, text: String): Outcome<TrustBundle, BundleFailure> {
+        val read = reading { reader.bundle(trustDomain = trustDomain, text = text) }
+        return read.onFailure { failure -> log.refused(failure = failure, trustDomain = trustDomain) }
+    }
 
     /**
      * Writes [bundle] as a SPIFFE bundle: `spiffe_sequence` and `spiffe_refresh_hint` if set, then `keys` with one
@@ -84,7 +89,10 @@ public class TrustBundles(public val crypto: Crypto, public val limits: SpiffeLi
      * @return the bundles, or why the map was refused.
      * @since 1.0.0
      */
-    public fun decodeMap(text: String): Outcome<BundleSet, BundleFailure> = reading { reader.map(text) }
+    public fun decodeMap(text: String): Outcome<BundleSet, BundleFailure> {
+        val read = reading { reader.map(text) }
+        return read.onFailure { failure -> log.refused(failure = failure, trustDomain = null) }
+    }
 
     /**
      * Writes [bundles] as a SPIFFE bundle map.
