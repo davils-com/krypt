@@ -2,6 +2,36 @@
     "schemaVersion": 1,
     "standards": [
         {
+            "id": "draft:draft-ietf-cose-hpke",
+            "reviewedOn": "2026-12-16",
+            "note": "Named in SECURITY.md as a reason why JOSE and COSE carry no post-quantum HPKE or SLH-DSA identifiers yet; reviewed 2026-12-16.",
+            "snapshot": {
+                "title": "Use of Hybrid Public-Key Encryption (HPKE) with CBOR Object Signing and Encryption (COSE)",
+                "status": "Active",
+                "revision": "27",
+                "published": "2026-10-23",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
+            "id": "draft:draft-ietf-cose-sphincs-plus",
+            "reviewedOn": "2026-12-16",
+            "note": "Named in SECURITY.md as a reason why JOSE and COSE carry no post-quantum HPKE or SLH-DSA identifiers yet; reviewed 2026-12-16.",
+            "snapshot": {
+                "title": "SLH-DSA for JOSE and COSE",
+                "status": "Active",
+                "revision": "12",
+                "published": "2026-12-15",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
             "id": "draft:draft-ietf-hpke-pq",
             "reviewedOn": "2026-12-15",
             "note": "Reviewed for the post-quantum defaults of krypt 2.0.0.",
@@ -10,6 +40,21 @@
                 "status": "Active",
                 "revision": "05",
                 "published": "2026-07-06",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
+            "id": "draft:draft-ietf-jose-hpke-encrypt",
+            "reviewedOn": "2026-12-16",
+            "note": "Named in SECURITY.md as a reason why JOSE and COSE carry no post-quantum HPKE or SLH-DSA identifiers yet; reviewed 2026-12-16.",
+            "snapshot": {
+                "title": "Use of Hybrid Public Key Encryption (HPKE) with JSON Web Encryption (JWE)",
+                "status": "Active",
+                "revision": "22",
+                "published": "2026-11-20",
                 "withdrawn": false,
                 "replacedBy": [],
                 "updatedBy": [],

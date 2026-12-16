@@ -337,6 +337,18 @@ kreate {
             draft("draft-ietf-jose-pq-composite-sigs") {
                 note = "Composite ML-DSA in JOSE: the JWS algorithms such as ML-DSA-87-ES384 of krypt-jose."
             }
+            draft("draft-ietf-jose-hpke-encrypt") {
+                note = "HPKE in JWE, watched and not implemented: its algorithms are registered for traditional " +
+                    "KEMs only, with no suite of ML-KEM."
+            }
+            draft("draft-ietf-cose-hpke") {
+                note = "HPKE in COSE, watched and not implemented: its algorithms are not registered yet and " +
+                    "define no suite of ML-KEM."
+            }
+            draft("draft-ietf-cose-sphincs-plus") {
+                note = "SLH-DSA in COSE and JOSE, watched and not implemented: its algorithms are not registered " +
+                    "yet, so krypt-cose and krypt-jose refuse SLH-DSA keys."
+            }
             github("spiffe/spiffe") {
                 note = "SPIFFE: ids and trust domains, X.509-SVIDs, JWT-SVIDs, trust bundles and bundle maps, " +
                     "federation and the Workload API, which krypt-spiffe follows without opening a socket."
