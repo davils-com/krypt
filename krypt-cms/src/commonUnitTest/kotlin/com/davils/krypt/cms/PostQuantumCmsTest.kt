@@ -28,16 +28,21 @@ import com.davils.krypt.cms.fixture.cms
 import com.davils.krypt.cms.fixture.crypto
 import com.davils.krypt.cms.fixture.value
 import com.davils.krypt.cms.fixture.verified
+import com.davils.krypt.cms.internal.SignedWriter
+import com.davils.krypt.cms.internal.SlhDsaDigests
 import com.davils.krypt.cms.timestamp.TimeStampAuthority
 import com.davils.krypt.cms.timestamp.TimeStamps
 import com.davils.krypt.core.algorithm.DigestAlgorithm
 import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.core.algorithm.KemAlgorithm
+import com.davils.krypt.core.algorithm.KeyFamily
 import com.davils.krypt.core.algorithm.KeyType
 import com.davils.krypt.core.algorithm.SignatureAlgorithm
 import com.davils.krypt.x509.extension.KeyPurposes
 import com.davils.krypt.x509.extension.KeyUsage
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 
@@ -49,6 +54,11 @@ private val SIGNERS: Map<KeyType, SignatureAlgorithm> = mapOf(
     KeyType.MlDsa87 to SignatureAlgorithm.MlDsa87,
     KeyType.MlDsa87EcdsaP384 to SignatureAlgorithm.MlDsa87EcdsaP384Sha512,
     KeyType.MlDsa65Ed25519 to SignatureAlgorithm.MlDsa65Ed25519Sha512,
+)
+
+private val SLH_DSA_SIGNERS: Map<SignatureAlgorithm, DigestAlgorithm> = mapOf(
+    SignatureAlgorithm.SlhDsaSha2Fast128 to DigestAlgorithm.Sha256,
+    SignatureAlgorithm.SlhDsaShakeFast192 to DigestAlgorithm.Sha512,
 )
 
 private val KEMS: Map<KeyType, KemAlgorithm> = mapOf(
@@ -74,6 +84,37 @@ class PostQuantumCmsTest : FunSpec({
             val decoded = cms.decodeSigned(signed.encoded).value()
             cms.verified(decoded, parameters = pki.parameters).single().certificate shouldBe identity.certificate
         }
+    }
+
+    test("SLH-DSA signs SignedData over the digest of RFC 9814 where the platform has it") {
+        val pki = Pki.create()
+        val supported = SLH_DSA_SIGNERS.filterKeys { algorithm -> crypto.capabilities.supports(algorithm) }
+        supported.forEach { (algorithm, digest) ->
+            val identity = pki.issue(KeyType.valueOf(algorithm.name), NAME)
+            val signed = cms.sign(CONTENT) { signer(identity.signer, identity.certificate) }
+            val signer = signed.signers.single()
+            signer.signatureAlgorithm shouldBe algorithm
+            signer.digestAlgorithm shouldBe digest
+            val decoded = cms.decodeSigned(signed.encoded).value()
+            cms.verified(decoded, parameters = pki.parameters).single().certificate shouldBe identity.certificate
+        }
+    }
+
+    test("SLH-DSA over signed attributes needs a digest of twice its security strength, as RFC 9814 demands") {
+        SignatureAlgorithm.entries.filter { algorithm -> algorithm.family == KeyFamily.SlhDsa }.forEach { algorithm ->
+            val digest = SignedWriter.digestOf(algorithm).shouldNotBeNull()
+            SlhDsaDigests.isStrongEnough(algorithm = algorithm, digest = digest, isAttributed = true) shouldBe true
+        }
+        val strong = SignatureAlgorithm.SlhDsaSha2Fast256
+        SlhDsaDigests.isStrongEnough(algorithm = strong, digest = DigestAlgorithm.Sha256, isAttributed = true) shouldBe
+            false
+        SlhDsaDigests.isStrongEnough(algorithm = strong, digest = null, isAttributed = true) shouldBe false
+        SlhDsaDigests.isStrongEnough(algorithm = strong, digest = DigestAlgorithm.Sha256, isAttributed = false) shouldBe
+            true
+        val ecdsa = SignatureAlgorithm.EcdsaSha256
+        SlhDsaDigests.isStrongEnough(algorithm = ecdsa, digest = DigestAlgorithm.Sha256, isAttributed = true) shouldBe
+            true
+        SlhDsaDigests.of(ecdsa).shouldBeNull()
     }
 
     test("ML-KEM and composite ML-KEM recipients decrypt with their own key only") {

@@ -1653,6 +1653,20 @@
             }
         },
         {
+            "id": "rfc:9814",
+            "reviewedOn": "2026-12-16",
+            "note": "Reviewed for krypt-cms: pure SLH-DSA signers, the digest table of section 4 and the strength rule for signed attributes.",
+            "snapshot": {
+                "title": "Use of the SLH-DSA Signature Algorithm in the Cryptographic Message Syntax (CMS)",
+                "status": "PROPOSED STANDARD",
+                "published": "July 2025",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
             "id": "rfc:9864",
             "reviewedOn": "2026-11-22",
             "note": "Reviewed for krypt-jose.",
@@ -1679,6 +1693,23 @@
                 "updatedBy": [],
                 "errata": {
                     "9170": "HELD"
+                }
+            }
+        },
+        {
+            "id": "rfc:9909",
+            "reviewedOn": "2026-12-16",
+            "note": "Reviewed for krypt-primitive, krypt-x509 and krypt-authority: identifiers, raw key encodings and the public half of the private key.",
+            "snapshot": {
+                "title": "Internet X.509 Public Key Infrastructure -- Algorithm Identifiers for the Stateless Hash-Based Digital Signature Algorithm (SLH-DSA)",
+                "status": "PROPOSED STANDARD",
+                "published": "December 2025",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "8891": "HELD",
+                    "8892": "HELD"
                 }
             }
         },

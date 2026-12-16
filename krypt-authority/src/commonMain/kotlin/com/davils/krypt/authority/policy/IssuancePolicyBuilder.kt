@@ -41,6 +41,7 @@ public class IssuancePolicyBuilder internal constructor() : ValidatingBuilder<Is
     internal val keyFamilies: MutableSet<KeyFamily> = mutableSetOf(
         KeyFamily.CompositeMlDsa,
         KeyFamily.MlDsa,
+        KeyFamily.SlhDsa,
         KeyFamily.CompositeMlKem,
         KeyFamily.MlKem,
         KeyFamily.Ec,
@@ -139,8 +140,9 @@ public class IssuancePolicyBuilder internal constructor() : ValidatingBuilder<Is
     }
 
     /**
-     * Permits subjects with keys of [families] only; by default composite and pure ML-DSA, composite and pure ML-KEM,
-     * ECDSA, RSA and EdDSA. A policy for post-quantum issuance only names the first four.
+     * Permits subjects with keys of [families] only; by default composite and pure ML-DSA, SLH-DSA, composite and pure
+     * ML-KEM, ECDSA, RSA and EdDSA. A policy for post-quantum issuance only names the first five. SLH-DSA, the
+     * hash-based signature of FIPS 205 since 2.0.0, suits roots and other long-lived keys whose signatures are rare.
      *
      * @param families the key families.
      * @since 1.0.0

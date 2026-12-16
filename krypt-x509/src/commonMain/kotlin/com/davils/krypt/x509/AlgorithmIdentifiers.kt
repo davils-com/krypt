@@ -34,7 +34,8 @@ private const val PSS_HASH: Int = 0
 
 /**
  * The algorithm identifiers of signatures in X.509, OCSP and CMS: the object identifier and the parameters of every
- * signature algorithm krypt verifies, with RSASSA-PSS restricted to the parameters RFC 4055 recommends.
+ * signature algorithm krypt verifies, with RSASSA-PSS restricted to the parameters RFC 4055 recommends. The twelve
+ * parameter sets of SLH-DSA carry no parameters, as RFC 9909 demands.
  *
  * SHA-1 and MD5 signatures are not mapped and read as unsupported.
  *
@@ -51,6 +52,18 @@ public object AlgorithmIdentifiers {
         X509Oids.ML_DSA_44 to SignatureAlgorithm.MlDsa44,
         X509Oids.ML_DSA_65 to SignatureAlgorithm.MlDsa65,
         X509Oids.ML_DSA_87 to SignatureAlgorithm.MlDsa87,
+        X509Oids.SLH_DSA_SHA2_128S to SignatureAlgorithm.SlhDsaSha2Small128,
+        X509Oids.SLH_DSA_SHA2_128F to SignatureAlgorithm.SlhDsaSha2Fast128,
+        X509Oids.SLH_DSA_SHA2_192S to SignatureAlgorithm.SlhDsaSha2Small192,
+        X509Oids.SLH_DSA_SHA2_192F to SignatureAlgorithm.SlhDsaSha2Fast192,
+        X509Oids.SLH_DSA_SHA2_256S to SignatureAlgorithm.SlhDsaSha2Small256,
+        X509Oids.SLH_DSA_SHA2_256F to SignatureAlgorithm.SlhDsaSha2Fast256,
+        X509Oids.SLH_DSA_SHAKE_128S to SignatureAlgorithm.SlhDsaShakeSmall128,
+        X509Oids.SLH_DSA_SHAKE_128F to SignatureAlgorithm.SlhDsaShakeFast128,
+        X509Oids.SLH_DSA_SHAKE_192S to SignatureAlgorithm.SlhDsaShakeSmall192,
+        X509Oids.SLH_DSA_SHAKE_192F to SignatureAlgorithm.SlhDsaShakeFast192,
+        X509Oids.SLH_DSA_SHAKE_256S to SignatureAlgorithm.SlhDsaShakeSmall256,
+        X509Oids.SLH_DSA_SHAKE_256F to SignatureAlgorithm.SlhDsaShakeFast256,
         X509Oids.MLDSA44_ED25519 to SignatureAlgorithm.MlDsa44Ed25519Sha512,
         X509Oids.MLDSA44_ECDSA_P256 to SignatureAlgorithm.MlDsa44EcdsaP256Sha256,
         X509Oids.MLDSA65_ECDSA_P256 to SignatureAlgorithm.MlDsa65EcdsaP256Sha512,

@@ -90,6 +90,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   more than the original, has its own `SSLContext`, cannot rotate on its own and is never referenced by the original.
   `TlsContext.authorizer` is the authorizer a context applies.
 
+- **SLH-DSA (FIPS 205)** in all twelve parameter sets, SHA2 and SHAKE at 128, 192 and 256 bits, each small (`s`) and
+  fast (`f`): `KeyFamily.SlhDsa`, `KeyType.SlhDsaSha2Small128` to `SlhDsaShakeFast256` and the matching
+  `SignatureAlgorithm`s. The hash-based signature rests on the hash function alone, which suits roots and other
+  long-lived keys. Keys are encoded by RFC 9909 with the object identifiers `2.16.840.1.101.3.4.3.20` to `.31`, raw
+  public keys of 2n bytes and raw private keys of 4n bytes; a private key of another length, or one whose claimed
+  public key is not its own last half, is refused as malformed on every platform. It runs on Kotlin/Native with
+  OpenSSL 3.5 or newer; the JDK has no SLH-DSA, so on the JVM it needs a provider that offers it, and without one
+  it is refused with an `UnsupportedAlgorithmException` whose hint says so; no browser offers it. The policies
+  `Modern`, `PostQuantum`, `Compatible` and `Fips` permit it, `Cnsa2` does not, as CNSA 2.0 names ML-DSA and LMS
+  and XMSS. X.509 and the certificate authority sign and verify with it, and its keys are permitted by the default
+  issuance policy; CMS signs over the digest of RFC 9814, SHA-256 for SLH-DSA-SHA2-128s and -128f and SHA-512
+  otherwise, and refuses signed attributes over a digest shorter than twice the strength of the signature. TLS 1.3
+  has no signature scheme for it, so a TLS identity never offers an SLH-DSA key, and JOSE and COSE refuse its keys
+  until IANA registers its identifiers.
+
 ### Changed
 
 - **Breaking: built with Kotlin 2.5.0 on Kore 3.4.1, konfetti 2.1.1, kollect 3.0.0, kontinuity 3.0.0 and Konnect

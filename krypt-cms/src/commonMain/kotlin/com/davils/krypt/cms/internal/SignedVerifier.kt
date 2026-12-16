@@ -131,7 +131,12 @@ internal class SignedVerifier(
         val isCurvePermitted = key.curve?.let { curve -> policy.permitsCurve(curve) } != false
         val isDigestConsistent = algorithm.digest == null || algorithm.digest == signer.digestAlgorithm
         val isPermitted = policy.permits(algorithm, AlgorithmUse.Verify) && algorithm.family == key.family
-        return isPermitted && isRsaPermitted && isCurvePermitted && isDigestConsistent
+        val isDigestStrong = SlhDsaDigests.isStrongEnough(
+            algorithm = algorithm,
+            digest = signer.digestAlgorithm,
+            isAttributed = signer.parts.signed != null,
+        )
+        return isPermitted && isRsaPermitted && isCurvePermitted && isDigestConsistent && isDigestStrong
     }
 
     private suspend fun attributeFailure(signer: SignerInfo, certificate: Certificate, target: Target): CmsFailure? {

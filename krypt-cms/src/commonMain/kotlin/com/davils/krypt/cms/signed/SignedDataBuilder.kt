@@ -56,7 +56,10 @@ public class SignedDataBuilder internal constructor() {
      * Adds a signer.
      *
      * @param signer the signer, possibly a key in an HSM; its algorithm decides the digest: the one of ECDSA and RSA,
-     *   SHA-512 for Ed25519 and ML-DSA.
+     *   SHA-512 for Ed25519 and ML-DSA, and for SLH-DSA the one of RFC 9814: SHA-256 for SLH-DSA-SHA2-128s and -128f,
+     *   SHA-512 for every other parameter set. SHAKE256, which RFC 9814 names for the SHAKE parameter sets, is not a
+     *   digest of the platforms krypt runs on; SHA-512 meets the rule of RFC 9814 that the digest has at least twice
+     *   the security strength of the signature.
      * @param certificate the signer's certificate, whose public key is the one of [signer].
      * @param block the options of the signer.
      * @since 1.0.0

@@ -246,7 +246,8 @@ internal class SignedWriter(private val crypto: Crypto, private val limits: CmsL
     }
 
     companion object {
-        fun digestOf(algorithm: SignatureAlgorithm): DigestAlgorithm? =
-            algorithm.digest ?: DigestAlgorithm.Sha512.takeUnless { algorithm == SignatureAlgorithm.Ed448 }
+        fun digestOf(algorithm: SignatureAlgorithm): DigestAlgorithm? = algorithm.digest
+            ?: SlhDsaDigests.of(algorithm)
+            ?: DigestAlgorithm.Sha512.takeUnless { algorithm == SignatureAlgorithm.Ed448 }
     }
 }

@@ -40,11 +40,16 @@ import com.davils.krypt.x509.path.TrustAnchor
 import com.davils.krypt.x509.path.ValidationParameters
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 
 private val COMPOSITE: SignatureAlgorithm = SignatureAlgorithm.MlDsa87EcdsaP384Sha512
+
+private val SLH_DSA_ROOT: KeyType = KeyType.SlhDsaSha2Fast128
+
+private val SLH_DSA_LEAF: KeyType = KeyType.SlhDsaShakeFast128
 
 private val KEMS: List<KeyType> =
     listOf(KeyType.MlKem768, KeyType.MlKem1024, KeyType.MlKem768X25519, KeyType.MlKem1024P384)
@@ -64,6 +69,21 @@ private suspend fun validated(root: TestAuthority, leaf: Certificate): PathValid
     val validator = PathValidator(crypto, listOf(TrustAnchor.of(root.authority.certificate)))
     val parameters = ValidationParameters(at = NOW, purpose = KeyPurposes.ServerAuth, isRevocationRequired = false)
     return validator.validate(leaf, emptyList(), parameters)
+}
+
+private suspend fun issuesWithSlhDsa() {
+    val root = rootAuthority(type = SLH_DSA_ROOT)
+    root.authority.certificate.signatureAlgorithm shouldBe SignatureAlgorithm.SlhDsaSha2Fast128
+    val leaf = root.authority.issued(serverRequest(type = SLH_DSA_LEAF))
+    leaf.signatureAlgorithm shouldBe SignatureAlgorithm.SlhDsaSha2Fast128
+    typeOf(leaf) shouldBe SLH_DSA_LEAF
+    decoded(leaf) shouldBe leaf
+    validated(root, leaf).shouldBeInstanceOf<PathValidation.Valid>()
+}
+
+private suspend fun refusesSlhDsa() {
+    val failure = shouldThrow<UnsupportedAlgorithmException> { rootAuthority(type = SLH_DSA_ROOT) }
+    failure.hint.shouldNotBeNull()
 }
 
 class PostQuantumIssuanceTest : FunSpec({
@@ -92,6 +112,14 @@ class PostQuantumIssuanceTest : FunSpec({
             val failure = shouldThrow<UnsupportedAlgorithmException> { rootAuthority(type = KeyType.MlDsa87EcdsaP384) }
             failure.hint.shouldNotBeNull()
         }
+    }
+
+    test("a root of SLH-DSA issues certificates that decode and validate where the platform has it") {
+        when (crypto.capabilities.supports(SLH_DSA_ROOT)) {
+            true -> issuesWithSlhDsa()
+            false -> refusesSlhDsa()
+        }
+        issuancePolicy {}.keyFamilies shouldContain KeyFamily.SlhDsa
     }
 
     test("a key of a KEM is issued for key encipherment only") {

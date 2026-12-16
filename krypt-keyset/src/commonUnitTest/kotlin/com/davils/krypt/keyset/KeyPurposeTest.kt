@@ -78,6 +78,10 @@ class KeyPurposeTest : FunSpec({
         KeyPurpose.Signing.of(ecdsa) shouldBe KeyPurpose.Signing(KeyType.P384)
         val rsa = cryptoPolicy(CryptoProfile.Compatible) { defaults { signature = SignatureAlgorithm.RsaPssSha256 } }
         KeyPurpose.Signing.of(rsa) shouldBe KeyPurpose.Signing(KeyType.Rsa3072)
+        val hashBased = cryptoPolicy(CryptoProfile.Modern) {
+            defaults { signature = SignatureAlgorithm.SlhDsaShakeSmall256 }
+        }
+        KeyPurpose.Signing.of(hashBased) shouldBe KeyPurpose.Signing(KeyType.SlhDsaShakeSmall256)
     }
 
     test("a purpose refuses keys and suites that cannot serve it") {

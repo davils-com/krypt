@@ -42,6 +42,18 @@ internal object KeyTypes {
         KeyType.MlDsa65EcdsaP384,
         KeyType.MlDsa65Ed25519,
         KeyType.MlDsa87EcdsaP384,
+        KeyType.SlhDsaSha2Small128,
+        KeyType.SlhDsaSha2Fast128,
+        KeyType.SlhDsaSha2Small192,
+        KeyType.SlhDsaSha2Fast192,
+        KeyType.SlhDsaSha2Small256,
+        KeyType.SlhDsaSha2Fast256,
+        KeyType.SlhDsaShakeSmall128,
+        KeyType.SlhDsaShakeFast128,
+        KeyType.SlhDsaShakeSmall192,
+        KeyType.SlhDsaShakeFast192,
+        KeyType.SlhDsaShakeSmall256,
+        KeyType.SlhDsaShakeFast256,
     )
 
     private val CURVES: Map<DigestAlgorithm?, KeyType> = mapOf(

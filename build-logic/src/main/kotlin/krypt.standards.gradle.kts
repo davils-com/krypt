@@ -288,12 +288,21 @@ kreate {
                 note = "ACME renewal information: certificate identifiers, suggested windows and replaces in " +
                     "krypt-acme."
             }
+            rfc(9814) {
+                note = "SLH-DSA in CMS: pure SLH-DSA signers of krypt-cms with SHA-256 for SLH-DSA-SHA2-128s and " +
+                    "-128f and SHA-512 for every other parameter set, and a digest of twice the security strength " +
+                    "required for signed attributes."
+            }
             rfc(9864) {
                 note = "Fully specified algorithms for JOSE: the Ed25519 and Ed448 signature algorithms of " +
                     "krypt-jose next to the deprecated EdDSA."
             }
             rfc(9882) {
                 note = "ML-DSA in CMS: pure ML-DSA signers of krypt-cms with SHA-512 for the signed attributes."
+            }
+            rfc(9909) {
+                note = "SLH-DSA in X.509: the twelve algorithm identifiers without parameters, raw public keys of " +
+                    "2n bytes and raw private keys of 4n bytes, whose last half must match a claimed public key."
             }
             rfc(9919) {
                 note = "The lightweight OCSP profile: SHA-256 identifiers by default and SHA-1 behind an opt-in, " +
