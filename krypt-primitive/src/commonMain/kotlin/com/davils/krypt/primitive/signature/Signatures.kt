@@ -25,6 +25,7 @@ import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.primitive.Verification
 import com.davils.krypt.primitive.internal.Composite
 import com.davils.krypt.primitive.internal.EcdsaSignatures
+import com.davils.krypt.primitive.internal.SlhDsaSets
 import com.davils.krypt.primitive.internal.requireSupported
 import com.davils.krypt.primitive.key.PrivateKey
 import com.davils.krypt.primitive.key.PublicKey
@@ -155,7 +156,7 @@ public class Signatures internal constructor(private val crypto: Crypto) {
      *
      * @param family the family of the key.
      * @param curve the curve of an elliptic curve key.
-     * @param bits the size of the key, which picks the parameter set of ML-DSA.
+     * @param bits the size of the key, which picks the parameter set of ML-DSA and SLH-DSA.
      * @return the algorithm.
      * @throws IllegalArgumentException if keys of [family] do not sign, as X25519 or ML-KEM keys.
      * @since 1.0.0
@@ -171,6 +172,12 @@ public class Signatures internal constructor(private val crypto: Crypto) {
         KeyFamily.MlKem -> throw IllegalArgumentException("An ML-KEM key does not sign")
         KeyFamily.CompositeMlDsa -> compositeFor(curve, bits)
         KeyFamily.CompositeMlKem -> throw IllegalArgumentException("A composite ML-KEM key does not sign")
+        KeyFamily.SlhDsa -> slhDsaFor(bits)
+    }
+
+    private fun slhDsaFor(bits: Int): SignatureAlgorithm {
+        val type = requireNotNull(SlhDsaSets.typeOf(bits)) { "No parameter set of SLH-DSA has the number $bits" }
+        return SlhDsaSets.algorithmOf(type)
     }
 
     private fun compositeFor(curve: EllipticCurve?, bits: Int): SignatureAlgorithm {

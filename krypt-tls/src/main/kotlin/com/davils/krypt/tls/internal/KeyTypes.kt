@@ -29,5 +29,6 @@ internal object KeyTypes {
         KeyFamily.MlDsa -> setOf("ML-DSA")
         KeyFamily.X25519, KeyFamily.X448, KeyFamily.MlKem -> emptySet()
         KeyFamily.CompositeMlDsa, KeyFamily.CompositeMlKem -> emptySet()
+        KeyFamily.SlhDsa -> emptySet()
     }
 }

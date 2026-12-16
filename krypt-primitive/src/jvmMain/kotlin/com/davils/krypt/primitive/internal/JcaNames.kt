@@ -48,32 +48,36 @@ internal object JcaNames {
 
     private val PAIR_GENERATORS: Map<KeyFamily, String> = mapOf(KeyFamily.Ec to EC, KeyFamily.Rsa to "RSA")
 
-    private val GENERATORS: Map<KeyType, String> = mapOf(
-        KeyType.MlDsa44 to "ML-DSA-44",
-        KeyType.MlDsa65 to "ML-DSA-65",
-        KeyType.MlDsa87 to "ML-DSA-87",
-        KeyType.MlKem768 to "ML-KEM-768",
-        KeyType.MlKem1024 to "ML-KEM-1024",
-    )
+    private val GENERATORS: Map<KeyType, String> =
+        mapOf(
+            KeyType.MlDsa44 to "ML-DSA-44",
+            KeyType.MlDsa65 to "ML-DSA-65",
+            KeyType.MlDsa87 to "ML-DSA-87",
+            KeyType.MlKem768 to "ML-KEM-768",
+            KeyType.MlKem1024 to "ML-KEM-1024",
+        ) +
+            SlhDsaSets.TYPES.associateWith { type -> SlhDsaSets.nameOf(type) }
 
-    private val SIGNATURES: Map<SignatureAlgorithm, String> = mapOf(
-        SignatureAlgorithm.Ed25519 to "Ed25519",
-        SignatureAlgorithm.Ed448 to "Ed448",
-        SignatureAlgorithm.EcdsaSha256 to "SHA256withECDSAinP1363Format",
-        SignatureAlgorithm.EcdsaSha384 to "SHA384withECDSAinP1363Format",
-        SignatureAlgorithm.EcdsaSha512 to "SHA512withECDSAinP1363Format",
-        SignatureAlgorithm.EcdsaSha1 to "SHA1withECDSAinP1363Format",
-        SignatureAlgorithm.RsaPssSha256 to RSA_PSS,
-        SignatureAlgorithm.RsaPssSha384 to RSA_PSS,
-        SignatureAlgorithm.RsaPssSha512 to RSA_PSS,
-        SignatureAlgorithm.RsaPkcs1Sha256 to "SHA256withRSA",
-        SignatureAlgorithm.RsaPkcs1Sha384 to "SHA384withRSA",
-        SignatureAlgorithm.RsaPkcs1Sha512 to "SHA512withRSA",
-        SignatureAlgorithm.RsaPkcs1Sha1 to "SHA1withRSA",
-        SignatureAlgorithm.MlDsa44 to "ML-DSA-44",
-        SignatureAlgorithm.MlDsa65 to "ML-DSA-65",
-        SignatureAlgorithm.MlDsa87 to "ML-DSA-87",
-    )
+    private val SIGNATURES: Map<SignatureAlgorithm, String> =
+        mapOf(
+            SignatureAlgorithm.Ed25519 to "Ed25519",
+            SignatureAlgorithm.Ed448 to "Ed448",
+            SignatureAlgorithm.EcdsaSha256 to "SHA256withECDSAinP1363Format",
+            SignatureAlgorithm.EcdsaSha384 to "SHA384withECDSAinP1363Format",
+            SignatureAlgorithm.EcdsaSha512 to "SHA512withECDSAinP1363Format",
+            SignatureAlgorithm.EcdsaSha1 to "SHA1withECDSAinP1363Format",
+            SignatureAlgorithm.RsaPssSha256 to RSA_PSS,
+            SignatureAlgorithm.RsaPssSha384 to RSA_PSS,
+            SignatureAlgorithm.RsaPssSha512 to RSA_PSS,
+            SignatureAlgorithm.RsaPkcs1Sha256 to "SHA256withRSA",
+            SignatureAlgorithm.RsaPkcs1Sha384 to "SHA384withRSA",
+            SignatureAlgorithm.RsaPkcs1Sha512 to "SHA512withRSA",
+            SignatureAlgorithm.RsaPkcs1Sha1 to "SHA1withRSA",
+            SignatureAlgorithm.MlDsa44 to "ML-DSA-44",
+            SignatureAlgorithm.MlDsa65 to "ML-DSA-65",
+            SignatureAlgorithm.MlDsa87 to "ML-DSA-87",
+        ) +
+            SlhDsaSets.TYPES.associate { type -> SlhDsaSets.algorithmOf(type) to SlhDsaSets.nameOf(type) }
 
     fun digest(algorithm: DigestAlgorithm): String = when (algorithm) {
         DigestAlgorithm.Sha256 -> "SHA-256"
@@ -105,6 +109,7 @@ internal object JcaNames {
         KeyFamily.MlKem -> "ML-KEM"
         KeyFamily.CompositeMlDsa -> throw UnsupportedAlgorithmException(family.name)
         KeyFamily.CompositeMlKem -> throw UnsupportedAlgorithmException(family.name)
+        KeyFamily.SlhDsa -> "SLH-DSA"
     }
 
     fun generator(type: KeyType): String = GENERATORS[type] ?: keyFactory(type.family)

@@ -93,4 +93,11 @@ public enum class KeyFamily {
      * @since 2.0.0
      */
     CompositeMlKem,
+
+    /**
+     * An SLH-DSA signing key of FIPS 205, the stateless hash-based signature, in one of its twelve parameter sets.
+     *
+     * @since 2.0.0
+     */
+    SlhDsa,
 }

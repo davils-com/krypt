@@ -74,7 +74,8 @@ internal object KeyCodec {
         Composite.entries.associate { composite ->
             val type = composite.type
             composite.objectIdentifier to KeyInfo(type.family, curve = type.curve, bits = type.bits)
-        }
+        } +
+        SlhDsaSets.OIDS.mapValues { (_, type) -> KeyInfo(type.family, curve = null, bits = type.bits) }
 
     private val PUBLIC_SIZES: Map<Pair<KeyFamily, Int>, Int> = mapOf(
         (KeyFamily.Ed25519 to ED25519_BITS) to ED25519_PUBLIC,
@@ -86,7 +87,8 @@ internal object KeyCodec {
         (KeyFamily.MlDsa to ML_DSA_87_BITS) to ML_DSA_87_PUBLIC,
         (KeyFamily.MlKem to ML_KEM_768_BITS) to ML_KEM_768_PUBLIC,
         (KeyFamily.MlKem to ML_KEM_1024_BITS) to ML_KEM_1024_PUBLIC,
-    )
+    ) +
+        SlhDsaSets.TYPES.associate { type -> (type.family to type.bits) to SlhDsaSets.publicBytesOf(type) }
 
     private val CURVES: Map<ObjectIdentifier, EllipticCurve> =
         EllipticCurve.entries.associateBy { curve -> ObjectIdentifier.of(curve.objectIdentifier) }
@@ -126,7 +128,9 @@ internal object KeyCodec {
         val info = infoOf(algorithm = parts.algorithm, modulus = rsa?.first)
         val composite = info?.let { found -> Composite.of(found) }
         val isCompositeMalformed = composite != null && !CompositeKeys.isWellFormed(composite, parts.privateKey)
-        if (isRsaMalformed || isPublicMalformed || isCompositeMalformed) return Outcome.Failure(KeyFailure.Malformed)
+        val isSlhDsaMalformed = SlhDsaSets.isMalformed(oid = parts.algorithm.oid, privateKey = parts.privateKey)
+        val isMalformed = isRsaMalformed || isPublicMalformed || isCompositeMalformed || isSlhDsaMalformed
+        if (isMalformed) return Outcome.Failure(KeyFailure.Malformed)
         return outcomeOf(info) { found -> PrivateKeyParts(info = found, publicKey = publicKey?.getOrNull()) }
     }
 
@@ -201,7 +205,8 @@ internal object KeyCodec {
     private fun publicClaimsOf(parts: PrivateParts, rsaPublic: BitString?): List<BitString> {
         val isEc = parts.algorithm.oid == Oids.EC_PUBLIC_KEY
         val ecPublic = parts.privateKey.takeIf { isEc }?.let { key -> ecPublicBitsOf(key) }
-        return listOfNotNull(parts.publicBits, rsaPublic, ecPublic)
+        val slhDsaPublic = SlhDsaSets.publicOf(oid = parts.algorithm.oid, privateKey = parts.privateKey)
+        return listOfNotNull(parts.publicBits, rsaPublic, ecPublic, slhDsaPublic)
     }
 
     private fun algorithmOf(parts: PrivateParts): ByteString =

@@ -48,6 +48,7 @@ internal object KeyConsistency {
         KeyFamily.Ed448 -> signing(crypto = crypto, key = key)
         KeyFamily.Ec -> signing(crypto = crypto, key = key)
         KeyFamily.MlDsa -> signing(crypto = crypto, key = key)
+        KeyFamily.SlhDsa -> signing(crypto = crypto, key = key)
         KeyFamily.MlKem -> encapsulating(crypto = crypto, key = key)
         KeyFamily.CompositeMlDsa -> composite(crypto = crypto, key = key)
         KeyFamily.CompositeMlKem -> composite(crypto = crypto, key = key)

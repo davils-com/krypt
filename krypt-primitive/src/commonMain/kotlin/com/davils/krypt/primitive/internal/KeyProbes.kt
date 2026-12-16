@@ -34,6 +34,7 @@ internal object KeyProbes {
             KeyFamily.Ec -> signs(crypto, privateKey, publicKey)
             KeyFamily.Rsa -> signs(crypto, privateKey, publicKey)
             KeyFamily.MlDsa -> signs(crypto, privateKey, publicKey)
+            KeyFamily.SlhDsa -> signs(crypto, privateKey, publicKey)
             KeyFamily.X25519 -> agrees(crypto, privateKey, publicKey)
             KeyFamily.X448 -> agrees(crypto, privateKey, publicKey)
             KeyFamily.MlKem -> encapsulates(crypto, privateKey, publicKey)

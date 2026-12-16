@@ -20,8 +20,8 @@ package com.davils.krypt.core.algorithm
  * What to generate for a new asymmetric key pair.
  *
  * @property family the family of the key.
- * @property bits the size of the key in bits: the modulus of RSA, the order of a curve or the security category of
- *   ML-DSA and ML-KEM.
+ * @property bits the size of the key in bits: the modulus of RSA, the order of a curve, the security category of
+ *   ML-DSA and ML-KEM or, for SLH-DSA, the last arc of the object identifier of its parameter set.
  * @property curve the curve of an elliptic curve key, or null.
  * @since 1.0.0
  */
@@ -282,5 +282,161 @@ public enum class KeyType(
         family = KeyFamily.CompositeMlKem,
         bits = 1024,
         curve = EllipticCurve.P384,
+    ),
+
+    /**
+     * An SLH-DSA-SHA2-128s signing key of FIPS 205, on Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a
+     * provider that offers it, which the JDK does not; never on WebAssembly. Its [bits] is the last arc of the object
+     * identifier of the parameter set, 20, which tells the twelve parameter sets of SLH-DSA apart.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaSha2Small128(
+        family = KeyFamily.SlhDsa,
+        bits = 20,
+        curve = null,
+    ),
+
+    /**
+     * An SLH-DSA-SHA2-128f signing key of FIPS 205, on Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a
+     * provider that offers it, which the JDK does not; never on WebAssembly. Its [bits] is the last arc of the object
+     * identifier of the parameter set, 21, which tells the twelve parameter sets of SLH-DSA apart.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaSha2Fast128(
+        family = KeyFamily.SlhDsa,
+        bits = 21,
+        curve = null,
+    ),
+
+    /**
+     * An SLH-DSA-SHA2-192s signing key of FIPS 205, on Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a
+     * provider that offers it, which the JDK does not; never on WebAssembly. Its [bits] is the last arc of the object
+     * identifier of the parameter set, 22, which tells the twelve parameter sets of SLH-DSA apart.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaSha2Small192(
+        family = KeyFamily.SlhDsa,
+        bits = 22,
+        curve = null,
+    ),
+
+    /**
+     * An SLH-DSA-SHA2-192f signing key of FIPS 205, on Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a
+     * provider that offers it, which the JDK does not; never on WebAssembly. Its [bits] is the last arc of the object
+     * identifier of the parameter set, 23, which tells the twelve parameter sets of SLH-DSA apart.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaSha2Fast192(
+        family = KeyFamily.SlhDsa,
+        bits = 23,
+        curve = null,
+    ),
+
+    /**
+     * An SLH-DSA-SHA2-256s signing key of FIPS 205, on Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a
+     * provider that offers it, which the JDK does not; never on WebAssembly. Its [bits] is the last arc of the object
+     * identifier of the parameter set, 24, which tells the twelve parameter sets of SLH-DSA apart.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaSha2Small256(
+        family = KeyFamily.SlhDsa,
+        bits = 24,
+        curve = null,
+    ),
+
+    /**
+     * An SLH-DSA-SHA2-256f signing key of FIPS 205, on Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a
+     * provider that offers it, which the JDK does not; never on WebAssembly. Its [bits] is the last arc of the object
+     * identifier of the parameter set, 25, which tells the twelve parameter sets of SLH-DSA apart.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaSha2Fast256(
+        family = KeyFamily.SlhDsa,
+        bits = 25,
+        curve = null,
+    ),
+
+    /**
+     * An SLH-DSA-SHAKE-128s signing key of FIPS 205, on Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a
+     * provider that offers it, which the JDK does not; never on WebAssembly. Its [bits] is the last arc of the object
+     * identifier of the parameter set, 26, which tells the twelve parameter sets of SLH-DSA apart.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaShakeSmall128(
+        family = KeyFamily.SlhDsa,
+        bits = 26,
+        curve = null,
+    ),
+
+    /**
+     * An SLH-DSA-SHAKE-128f signing key of FIPS 205, on Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a
+     * provider that offers it, which the JDK does not; never on WebAssembly. Its [bits] is the last arc of the object
+     * identifier of the parameter set, 27, which tells the twelve parameter sets of SLH-DSA apart.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaShakeFast128(
+        family = KeyFamily.SlhDsa,
+        bits = 27,
+        curve = null,
+    ),
+
+    /**
+     * An SLH-DSA-SHAKE-192s signing key of FIPS 205, on Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a
+     * provider that offers it, which the JDK does not; never on WebAssembly. Its [bits] is the last arc of the object
+     * identifier of the parameter set, 28, which tells the twelve parameter sets of SLH-DSA apart.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaShakeSmall192(
+        family = KeyFamily.SlhDsa,
+        bits = 28,
+        curve = null,
+    ),
+
+    /**
+     * An SLH-DSA-SHAKE-192f signing key of FIPS 205, on Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a
+     * provider that offers it, which the JDK does not; never on WebAssembly. Its [bits] is the last arc of the object
+     * identifier of the parameter set, 29, which tells the twelve parameter sets of SLH-DSA apart.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaShakeFast192(
+        family = KeyFamily.SlhDsa,
+        bits = 29,
+        curve = null,
+    ),
+
+    /**
+     * An SLH-DSA-SHAKE-256s signing key of FIPS 205, on Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a
+     * provider that offers it, which the JDK does not; never on WebAssembly. Its [bits] is the last arc of the object
+     * identifier of the parameter set, 30, which tells the twelve parameter sets of SLH-DSA apart.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaShakeSmall256(
+        family = KeyFamily.SlhDsa,
+        bits = 30,
+        curve = null,
+    ),
+
+    /**
+     * An SLH-DSA-SHAKE-256f signing key of FIPS 205, on Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a
+     * provider that offers it, which the JDK does not; never on WebAssembly. Its [bits] is the last arc of the object
+     * identifier of the parameter set, 31, which tells the twelve parameter sets of SLH-DSA apart.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaShakeFast256(
+        family = KeyFamily.SlhDsa,
+        bits = 31,
+        curve = null,
     ),
 }

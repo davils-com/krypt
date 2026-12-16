@@ -73,4 +73,9 @@ class JcaContextEngineTest : FunSpec({
         jca.probe(KemAlgorithm.MlKem768X25519) shouldBe false
         jca.probe(KemAlgorithm.MlKem1024P384) shouldBe false
     }
+
+    test("SLH-DSA is asked of a provider by the names of FIPS 205, which the JDK does not know") {
+        JcaNames.keyFactory(KeyFamily.SlhDsa) shouldBe "SLH-DSA"
+        jca.probe(SignatureAlgorithm.SlhDsaSha2Small128) shouldBe false
+    }
 })

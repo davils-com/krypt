@@ -77,7 +77,7 @@ public class Keys internal constructor(private val crypto: Crypto) {
         val protecting = crypto.environment.policy.protecting
         val isUsed = protecting.any { algorithm -> familyOf(algorithm) == type.family }
         if (!isUsed) throw PolicyViolationException("${type.name} keys, which no permitted algorithm uses")
-        if (!crypto.capabilities.supports(type)) throw UnsupportedAlgorithmException(type.name)
+        if (!crypto.capabilities.supports(type)) throw refusalOf(type)
         return crypto.backend.generate(type)
     }
 
@@ -314,6 +314,12 @@ public class Keys internal constructor(private val crypto: Crypto) {
             KeyFailure.WrongPassword,
         )[(failure == KeyFailure.Malformed).compareTo(false)]
     }
+
+    private suspend fun refusalOf(type: KeyType): UnsupportedAlgorithmException = UnsupportedAlgorithmException(
+        algorithmName = type.name,
+        cause = null,
+        hint = crypto.capabilities.hintFor(type),
+    )
 
     private fun familyOf(algorithm: Algorithm): KeyFamily? = when (algorithm) {
         is SignatureAlgorithm -> algorithm.family

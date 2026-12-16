@@ -25,7 +25,7 @@ import com.davils.krypt.core.LegacyCryptography
  * @property securityBits the security strength in bits.
  * @property family the family of the keys that sign and verify.
  * @property digest the digest the message is hashed with first, or null for a scheme that hashes on its own, such as
- *   EdDSA and ML-DSA.
+ *   EdDSA, ML-DSA and SLH-DSA.
  * @property isLegacy whether the algorithm is broken or weak and exists only to read old data.
  * @property isFipsApproved whether FIPS 140-3 approves the algorithm.
  * @property isPostQuantum whether the algorithm resists a quantum computer.
@@ -322,6 +322,198 @@ public enum class SignatureAlgorithm(
         securityBits = 256,
         family = KeyFamily.CompositeMlDsa,
         digest = DigestAlgorithm.Sha512,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * SLH-DSA-SHA2-128s of FIPS 205, the stateless hash-based signature, small, slow signing, on Kotlin/Native with
+     * OpenSSL 3.5 or newer and on the JVM with a provider that offers it, which the JDK does not; never on WebAssembly.
+     * Its security rests on the hash function alone, which suits long-lived keys such as roots and the signing of
+     * firmware.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaSha2Small128(
+        algorithmName = "SLH-DSA-SHA2-128s",
+        securityBits = 128,
+        family = KeyFamily.SlhDsa,
+        digest = null,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * SLH-DSA-SHA2-128f of FIPS 205, the stateless hash-based signature, fast signing, large signatures, on
+     * Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a provider that offers it, which the JDK does not;
+     * never on WebAssembly. Its security rests on the hash function alone, which suits long-lived keys such as roots
+     * and the signing of firmware.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaSha2Fast128(
+        algorithmName = "SLH-DSA-SHA2-128f",
+        securityBits = 128,
+        family = KeyFamily.SlhDsa,
+        digest = null,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * SLH-DSA-SHA2-192s of FIPS 205, the stateless hash-based signature, small, slow signing, on Kotlin/Native with
+     * OpenSSL 3.5 or newer and on the JVM with a provider that offers it, which the JDK does not; never on WebAssembly.
+     * Its security rests on the hash function alone, which suits long-lived keys such as roots and the signing of
+     * firmware.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaSha2Small192(
+        algorithmName = "SLH-DSA-SHA2-192s",
+        securityBits = 192,
+        family = KeyFamily.SlhDsa,
+        digest = null,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * SLH-DSA-SHA2-192f of FIPS 205, the stateless hash-based signature, fast signing, large signatures, on
+     * Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a provider that offers it, which the JDK does not;
+     * never on WebAssembly. Its security rests on the hash function alone, which suits long-lived keys such as roots
+     * and the signing of firmware.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaSha2Fast192(
+        algorithmName = "SLH-DSA-SHA2-192f",
+        securityBits = 192,
+        family = KeyFamily.SlhDsa,
+        digest = null,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * SLH-DSA-SHA2-256s of FIPS 205, the stateless hash-based signature, small, slow signing, on Kotlin/Native with
+     * OpenSSL 3.5 or newer and on the JVM with a provider that offers it, which the JDK does not; never on WebAssembly.
+     * Its security rests on the hash function alone, which suits long-lived keys such as roots and the signing of
+     * firmware.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaSha2Small256(
+        algorithmName = "SLH-DSA-SHA2-256s",
+        securityBits = 256,
+        family = KeyFamily.SlhDsa,
+        digest = null,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * SLH-DSA-SHA2-256f of FIPS 205, the stateless hash-based signature, fast signing, large signatures, on
+     * Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a provider that offers it, which the JDK does not;
+     * never on WebAssembly. Its security rests on the hash function alone, which suits long-lived keys such as roots
+     * and the signing of firmware.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaSha2Fast256(
+        algorithmName = "SLH-DSA-SHA2-256f",
+        securityBits = 256,
+        family = KeyFamily.SlhDsa,
+        digest = null,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * SLH-DSA-SHAKE-128s of FIPS 205, the stateless hash-based signature, small, slow signing, on Kotlin/Native with
+     * OpenSSL 3.5 or newer and on the JVM with a provider that offers it, which the JDK does not; never on WebAssembly.
+     * Its security rests on the hash function alone, which suits long-lived keys such as roots and the signing of
+     * firmware.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaShakeSmall128(
+        algorithmName = "SLH-DSA-SHAKE-128s",
+        securityBits = 128,
+        family = KeyFamily.SlhDsa,
+        digest = null,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * SLH-DSA-SHAKE-128f of FIPS 205, the stateless hash-based signature, fast signing, large signatures, on
+     * Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a provider that offers it, which the JDK does not;
+     * never on WebAssembly. Its security rests on the hash function alone, which suits long-lived keys such as roots
+     * and the signing of firmware.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaShakeFast128(
+        algorithmName = "SLH-DSA-SHAKE-128f",
+        securityBits = 128,
+        family = KeyFamily.SlhDsa,
+        digest = null,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * SLH-DSA-SHAKE-192s of FIPS 205, the stateless hash-based signature, small, slow signing, on Kotlin/Native with
+     * OpenSSL 3.5 or newer and on the JVM with a provider that offers it, which the JDK does not; never on WebAssembly.
+     * Its security rests on the hash function alone, which suits long-lived keys such as roots and the signing of
+     * firmware.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaShakeSmall192(
+        algorithmName = "SLH-DSA-SHAKE-192s",
+        securityBits = 192,
+        family = KeyFamily.SlhDsa,
+        digest = null,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * SLH-DSA-SHAKE-192f of FIPS 205, the stateless hash-based signature, fast signing, large signatures, on
+     * Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a provider that offers it, which the JDK does not;
+     * never on WebAssembly. Its security rests on the hash function alone, which suits long-lived keys such as roots
+     * and the signing of firmware.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaShakeFast192(
+        algorithmName = "SLH-DSA-SHAKE-192f",
+        securityBits = 192,
+        family = KeyFamily.SlhDsa,
+        digest = null,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * SLH-DSA-SHAKE-256s of FIPS 205, the stateless hash-based signature, small, slow signing, on Kotlin/Native with
+     * OpenSSL 3.5 or newer and on the JVM with a provider that offers it, which the JDK does not; never on WebAssembly.
+     * Its security rests on the hash function alone, which suits long-lived keys such as roots and the signing of
+     * firmware.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaShakeSmall256(
+        algorithmName = "SLH-DSA-SHAKE-256s",
+        securityBits = 256,
+        family = KeyFamily.SlhDsa,
+        digest = null,
+        isPostQuantum = true,
+    ),
+
+    /**
+     * SLH-DSA-SHAKE-256f of FIPS 205, the stateless hash-based signature, fast signing, large signatures, on
+     * Kotlin/Native with OpenSSL 3.5 or newer and on the JVM with a provider that offers it, which the JDK does not;
+     * never on WebAssembly. Its security rests on the hash function alone, which suits long-lived keys such as roots
+     * and the signing of firmware.
+     *
+     * @since 2.0.0
+     */
+    SlhDsaShakeFast256(
+        algorithmName = "SLH-DSA-SHAKE-256f",
+        securityBits = 256,
+        family = KeyFamily.SlhDsa,
+        digest = null,
         isPostQuantum = true,
     ),
 

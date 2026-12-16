@@ -79,6 +79,7 @@ internal object OpenSslNames {
         KeyFamily.X448 -> X448
         KeyFamily.CompositeMlDsa -> throw UnsupportedAlgorithmException(type.name)
         KeyFamily.CompositeMlKem -> throw UnsupportedAlgorithmException(type.name)
+        KeyFamily.SlhDsa -> SlhDsaSets.algorithmOf(type).algorithmName
     }
 
     fun signature(algorithm: SignatureAlgorithm): String =
@@ -95,6 +96,7 @@ internal object OpenSslNames {
         KeyFamily.MlKem -> algorithm.algorithmName
         KeyFamily.CompositeMlDsa -> algorithm.algorithmName
         KeyFamily.CompositeMlKem -> algorithm.algorithmName
+        KeyFamily.SlhDsa -> algorithm.algorithmName
     }
 
     fun isPss(algorithm: SignatureAlgorithm): Boolean = algorithm.algorithmName.startsWith("RSASSA-PSS")

@@ -99,6 +99,11 @@ public class Capabilities internal constructor(
 
     internal suspend fun hintFor(algorithm: Algorithm): String? = backend.hintFor(algorithm)
 
+    internal suspend fun hintFor(type: KeyType): String? {
+        val algorithm = SignatureAlgorithm.entries.firstOrNull { candidate -> candidate.name == type.name }
+        return algorithm?.let { found -> backend.hintFor(found) }
+    }
+
     private suspend fun probed(algorithm: Algorithm): Boolean {
         val isSupported = backend.supports(algorithm)
         if (!isSupported) report(algorithm)

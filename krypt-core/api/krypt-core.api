@@ -267,6 +267,7 @@ public final class com/davils/krypt/core/algorithm/KeyFamily : java/lang/Enum {
 	public static final field MlDsa Lcom/davils/krypt/core/algorithm/KeyFamily;
 	public static final field MlKem Lcom/davils/krypt/core/algorithm/KeyFamily;
 	public static final field Rsa Lcom/davils/krypt/core/algorithm/KeyFamily;
+	public static final field SlhDsa Lcom/davils/krypt/core/algorithm/KeyFamily;
 	public static final field X25519 Lcom/davils/krypt/core/algorithm/KeyFamily;
 	public static final field X448 Lcom/davils/krypt/core/algorithm/KeyFamily;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;
@@ -296,6 +297,18 @@ public final class com/davils/krypt/core/algorithm/KeyType : java/lang/Enum {
 	public static final field Rsa2048 Lcom/davils/krypt/core/algorithm/KeyType;
 	public static final field Rsa3072 Lcom/davils/krypt/core/algorithm/KeyType;
 	public static final field Rsa4096 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field SlhDsaSha2Fast128 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field SlhDsaSha2Fast192 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field SlhDsaSha2Fast256 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field SlhDsaSha2Small128 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field SlhDsaSha2Small192 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field SlhDsaSha2Small256 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field SlhDsaShakeFast128 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field SlhDsaShakeFast192 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field SlhDsaShakeFast256 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field SlhDsaShakeSmall128 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field SlhDsaShakeSmall192 Lcom/davils/krypt/core/algorithm/KeyType;
+	public static final field SlhDsaShakeSmall256 Lcom/davils/krypt/core/algorithm/KeyType;
 	public static final field X25519 Lcom/davils/krypt/core/algorithm/KeyType;
 	public static final field X448 Lcom/davils/krypt/core/algorithm/KeyType;
 	public final fun getBits ()I
@@ -360,6 +373,18 @@ public final class com/davils/krypt/core/algorithm/SignatureAlgorithm : java/lan
 	public static final field RsaPssSha256 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
 	public static final field RsaPssSha384 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
 	public static final field RsaPssSha512 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field SlhDsaSha2Fast128 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field SlhDsaSha2Fast192 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field SlhDsaSha2Fast256 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field SlhDsaSha2Small128 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field SlhDsaSha2Small192 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field SlhDsaSha2Small256 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field SlhDsaShakeFast128 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field SlhDsaShakeFast192 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field SlhDsaShakeFast256 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field SlhDsaShakeSmall128 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field SlhDsaShakeSmall192 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
+	public static final field SlhDsaShakeSmall256 Lcom/davils/krypt/core/algorithm/SignatureAlgorithm;
 	public fun getAlgorithmName ()Ljava/lang/String;
 	public final fun getDigest ()Lcom/davils/krypt/core/algorithm/DigestAlgorithm;
 	public static fun getEntries ()Lkotlin/enums/EnumEntries;

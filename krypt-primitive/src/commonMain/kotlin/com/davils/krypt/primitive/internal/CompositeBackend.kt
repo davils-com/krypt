@@ -89,10 +89,18 @@ internal class CompositeBackend(private val delegate: Backend) : Backend by dele
         val composite = Composite.of(algorithm)?.takeIf { found -> found.isSignature }
         val pure = composite?.postQuantumSignature
         val isContextMissing = pure != null && delegate.supports(pure) && !delegate.supportsContext(pure)
-        return CONTEXT_HINT.takeIf { isContextMissing } ?: POST_QUANTUM_HINT
+        val isSlhDsa = algorithm in SLH_DSA
+        return SLH_DSA_HINT.takeIf { isSlhDsa } ?: CONTEXT_HINT.takeIf { isContextMissing } ?: POST_QUANTUM_HINT
     }
 
     private companion object {
+        val SLH_DSA: Set<Algorithm> = SlhDsaSets.TYPES.mapTo(mutableSetOf()) { type -> SlhDsaSets.algorithmOf(type) }
+
+        const val SLH_DSA_HINT: String = "SLH-DSA of FIPS 205 runs on Kotlin/Native with OpenSSL 3.5 or newer and " +
+            "on the JVM only with a provider that offers it, which the providers of the JDK do not; name such a " +
+            "provider with provider(...) on the environment, or choose ML-DSA, which the JDK offers; no browser " +
+            "offers SLH-DSA"
+
         const val CONTEXT_HINT: String = "composite ML-DSA needs ML-DSA with a context string of FIPS 204, and the " +
             "provider here signs ML-DSA only with an empty context, as the providers of the JDK do; name a provider " +
             "that takes a context with provider(...) on the environment, or choose ML-DSA-87 on its own"
