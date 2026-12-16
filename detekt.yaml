@@ -235,6 +235,24 @@ style:
         reason: 'A formatter of the JDK depends on the default locale of the process. Write the canonical form explicitly.'
       - value: 'java.text.SimpleDateFormat'
         reason: 'A formatter of the JDK depends on the default locale of the process. Write the canonical form explicitly.'
+  ForbiddenImport/logging:
+    active: true
+    excludes:
+      - '**/krypt-core/**'
+      - '**/krypt-primitive/**'
+      - '**/krypt-keyset/**'
+      - '**/krypt-ocsp/**'
+      - '**/krypt-acme/**'
+      - '**/krypt-spiffe/**'
+      - '**/krypt-tls/**'
+      - '**/krypt-testing/**'
+    forbiddenImports:
+      - value: 'com.davils.kore.kheck.*'
+        reason: 'Only core, primitive, keyset, ocsp, acme, spiffe and tls log. Report through events, meters or the result instead, or add the module to the documented list in SECURITY.md first.'
+      - value: 'com.davils.krypt.core.telemetry.LogWriter'
+        reason: 'Only core, primitive, keyset, ocsp, acme, spiffe and tls log. Report through events, meters or the result instead, or add the module to the documented list in SECURITY.md first.'
+      - value: 'com.davils.krypt.core.telemetry.LogThrottle'
+        reason: 'Only core, primitive, keyset, ocsp, acme, spiffe and tls log. Report through events, meters or the result instead, or add the module to the documented list in SECURITY.md first.'
 
 naming:
   FunctionNameMinLength:
