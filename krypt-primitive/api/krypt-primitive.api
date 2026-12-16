@@ -84,9 +84,7 @@ public final class com/davils/krypt/primitive/cipher/Aeads {
 
 public final class com/davils/krypt/primitive/cipher/AsymmetricEncryptions {
 	public final fun decrypt (Lcom/davils/krypt/primitive/key/PrivateKey;Lkotlinx/io/bytestring/ByteString;Lcom/davils/krypt/core/algorithm/AsymmetricEncryptionAlgorithm;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun decrypt$default (Lcom/davils/krypt/primitive/cipher/AsymmetricEncryptions;Lcom/davils/krypt/primitive/key/PrivateKey;Lkotlinx/io/bytestring/ByteString;Lcom/davils/krypt/core/algorithm/AsymmetricEncryptionAlgorithm;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 	public final fun encrypt (Lcom/davils/krypt/primitive/key/PublicKey;Lkotlinx/io/bytestring/ByteString;Lcom/davils/krypt/core/algorithm/AsymmetricEncryptionAlgorithm;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public static synthetic fun encrypt$default (Lcom/davils/krypt/primitive/cipher/AsymmetricEncryptions;Lcom/davils/krypt/primitive/key/PublicKey;Lkotlinx/io/bytestring/ByteString;Lcom/davils/krypt/core/algorithm/AsymmetricEncryptionAlgorithm;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
 }
 
 public final class com/davils/krypt/primitive/cipher/BlockCiphers {
@@ -177,6 +175,7 @@ public final class com/davils/krypt/primitive/exchange/HpkeSuite$Companion {
 	public final fun getMlKem768X25519Aes256Gcm ()Lcom/davils/krypt/primitive/exchange/HpkeSuite;
 	public final fun getP384Aes256Gcm ()Lcom/davils/krypt/primitive/exchange/HpkeSuite;
 	public final fun getX25519Aes256Gcm ()Lcom/davils/krypt/primitive/exchange/HpkeSuite;
+	public final fun of (Lcom/davils/krypt/core/policy/CryptoPolicy;)Lcom/davils/krypt/primitive/exchange/HpkeSuite;
 }
 
 public final class com/davils/krypt/primitive/exchange/Kems {

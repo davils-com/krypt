@@ -20,14 +20,18 @@ import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.algorithm.AeadAlgorithm
 import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.core.algorithm.KemAlgorithm
+import com.davils.krypt.core.algorithm.KeyType
+import com.davils.krypt.core.policy.CryptoPolicy
 import com.davils.krypt.primitive.fixture.crypto
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import kotlinx.io.bytestring.ByteString
+import kotlinx.io.bytestring.encodeToByteString
 
 private const val LENGTH: Int = 32
+private const val MESSAGE: String = "sealed under the suite of the policy"
 
 class SuiteValuesTest : FunSpec({
     test("an HPKE suite equals another only with the same KEM, KDF and AEAD") {
@@ -42,6 +46,22 @@ class SuiteValuesTest : FunSpec({
         )
         suite.equals(KemAlgorithm.MlKem1024P384) shouldBe false
         suite.toString() shouldContain "export only"
+    }
+
+    test("HPKE seals and opens with the suite of the policy when none is named") {
+        HpkeSuite.of(CryptoPolicy.Modern) shouldBe HpkeSuite.MlKem1024P384Aes256Gcm
+        HpkeSuite.of(CryptoPolicy.Compatible) shouldBe HpkeSuite.X25519Aes256Gcm
+        HpkeSuite.of(CryptoPolicy.Cnsa2) shouldBe HpkeSuite.MlKem1024Aes256Gcm
+        val recipient = crypto.keys.generate(KeyType.MlKem1024P384)
+        val plaintext = MESSAGE.encodeToByteString()
+        val sealed = crypto.hpke.seal(recipient = recipient.publicKey, plaintext = plaintext)
+        val opened = crypto.hpke.open(
+            suite = HpkeSuite.MlKem1024P384Aes256Gcm,
+            recipient = recipient.privateKey,
+            sealed = sealed,
+        )
+        opened shouldBe plaintext
+        crypto.hpke.open(recipient = recipient.privateKey, sealed = sealed) shouldBe plaintext
     }
 
     test("HKDF derives with the KDF of the policy when none is named") {

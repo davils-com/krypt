@@ -29,7 +29,10 @@ import kotlinx.io.bytestring.ByteString
 /**
  * Encryption with RSA public keys: RSAES-OAEP, and RSAES-PKCS1-v1_5 only to read old data.
  *
- * RSA encrypts only short messages, such as a symmetric key; encrypt data with an AEAD under such a key, or use HPKE.
+ * RSA encrypts only short messages, such as a symmetric key; encrypt data with an AEAD under such a key. RSA is not
+ * secure against a quantum computer, and NIST IR 8547 deprecates it after 2030 and disallows it after 2035; for new
+ * data use [com.davils.krypt.primitive.exchange.Hpke], whose default suite under the policy is a hybrid of ML-KEM and
+ * ECDH. RSA stays for the data and the peers that need it, so every call names its scheme: there is no default.
  *
  * @since 1.0.0
  */
@@ -39,7 +42,7 @@ public class AsymmetricEncryptions internal constructor(private val crypto: Cryp
      *
      * @param publicKey an RSA public key.
      * @param plaintext the message, shorter than the modulus minus the padding.
-     * @param algorithm the scheme; [AsymmetricEncryptionAlgorithm.RsaOaepSha256] by default.
+     * @param algorithm the scheme, which the caller always names, since 2.0.0; RSAES-OAEP with SHA-256 or stronger.
      * @return the ciphertext.
      * @throws IllegalArgumentException if [publicKey] is no RSA key.
      * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids [algorithm] or the key size.
@@ -51,7 +54,7 @@ public class AsymmetricEncryptions internal constructor(private val crypto: Cryp
     public suspend fun encrypt(
         publicKey: PublicKey,
         plaintext: ByteString,
-        algorithm: AsymmetricEncryptionAlgorithm = AsymmetricEncryptionAlgorithm.RsaOaepSha256,
+        algorithm: AsymmetricEncryptionAlgorithm,
     ): ByteString {
         require(publicKey.family == KeyFamily.Rsa) { "RSA encryption needs an RSA key, not ${publicKey.family}" }
         crypto.permit(algorithm, AlgorithmUse.Protect)
@@ -65,7 +68,7 @@ public class AsymmetricEncryptions internal constructor(private val crypto: Cryp
      *
      * @param privateKey an RSA private key.
      * @param ciphertext the ciphertext.
-     * @param algorithm the scheme; [AsymmetricEncryptionAlgorithm.RsaOaepSha256] by default.
+     * @param algorithm the scheme the ciphertext was made with, which the caller always names, since 2.0.0.
      * @return the plaintext, or null if the ciphertext does not decrypt under this key or the platform refuses the
      *   key.
      * @throws IllegalArgumentException if [privateKey] is no RSA key.
@@ -77,7 +80,7 @@ public class AsymmetricEncryptions internal constructor(private val crypto: Cryp
     public suspend fun decrypt(
         privateKey: PrivateKey,
         ciphertext: ByteString,
-        algorithm: AsymmetricEncryptionAlgorithm = AsymmetricEncryptionAlgorithm.RsaOaepSha256,
+        algorithm: AsymmetricEncryptionAlgorithm,
     ): SecretBytes? {
         require(privateKey.family == KeyFamily.Rsa) { "RSA decryption needs an RSA key, not ${privateKey.family}" }
         crypto.permit(algorithm, AlgorithmUse.Verify)

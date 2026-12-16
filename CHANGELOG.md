@@ -137,6 +137,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `TlsCapabilities.isHybridKeyExchangeAvailable` counts every hybrid group.
 - **Breaking: a time-stamp request hashes with SHA-384 by default.** A time-stamping authority that accepts only
   SHA-256 needs `digest = DigestAlgorithm.Sha256`.
+- **Breaking: RSA encryption has no default scheme.** `AsymmetricEncryptions.encrypt` and `decrypt` take the
+  scheme as a required argument, so RSA, which a quantum computer breaks and NIST IR 8547 deprecates after 2030 and
+  disallows after 2035, is always an explicit choice. A caller that relied on the default names
+  `AsymmetricEncryptionAlgorithm.RsaOaepSha256`. New data is encrypted with HPKE.
+- **HPKE takes its suite from the policy.** `Hpke.sender`, `recipient`, `seal` and `open` use `HpkeSuite.of(policy)`,
+  the KEM, KDF and AEAD of the defaults of the policy, when no suite is named: composite ML-KEM-1024 with ECDH over
+  P-384 under `Modern`, ML-KEM-1024 under `Cnsa2` and DHKEM over X25519 under `Compatible`.
 - **Breaking: `PrivateKey` no longer overrides `equals` and `hashCode`.** Both restated the identity of `Any`, which
   a private key still has: two keys are equal only if they are the same object, and no comparison reads the key.
 - **`Keys.fromJca` checks the key pair against the policy** of the crypto object, as every other way of reading a key

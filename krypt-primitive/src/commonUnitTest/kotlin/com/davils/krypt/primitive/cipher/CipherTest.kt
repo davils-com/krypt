@@ -176,8 +176,10 @@ class CipherTest : FunSpec({
 
     test("RSA-OAEP encrypts a key for the holder of the private key") {
         val pair = crypto.keys.generate(KeyType.Rsa3072)
-        val ciphertext = crypto.encryptions.encrypt(publicKey = pair.publicKey, plaintext = utf8(MESSAGE))
-        val decrypted = crypto.encryptions.decrypt(privateKey = pair.privateKey, ciphertext = ciphertext)
+        val oaep = AsymmetricEncryptionAlgorithm.RsaOaepSha256
+        val encryptions = crypto.encryptions
+        val ciphertext = encryptions.encrypt(publicKey = pair.publicKey, plaintext = utf8(MESSAGE), algorithm = oaep)
+        val decrypted = encryptions.decrypt(privateKey = pair.privateKey, ciphertext = ciphertext, algorithm = oaep)
         decrypted?.let { plain -> hexOf(plain) } shouldBe hexOf(utf8(MESSAGE))
         crypto.encryptions.decrypt(
             privateKey = pair.privateKey,
@@ -189,12 +191,14 @@ class CipherTest : FunSpec({
             crypto.encryptions.encrypt(
                 publicKey = ed.publicKey,
                 plaintext = utf8(MESSAGE),
+                algorithm = AsymmetricEncryptionAlgorithm.RsaOaepSha256,
             )
         }
         shouldThrow<IllegalArgumentException> {
             crypto.encryptions.decrypt(
                 privateKey = ed.privateKey,
                 ciphertext = ciphertext,
+                algorithm = AsymmetricEncryptionAlgorithm.RsaOaepSha256,
             )
         }
     }

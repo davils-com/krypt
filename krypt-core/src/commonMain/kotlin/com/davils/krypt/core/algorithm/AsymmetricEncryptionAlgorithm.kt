@@ -38,7 +38,7 @@ public enum class AsymmetricEncryptionAlgorithm(
     override val isPostQuantum: Boolean = false,
 ) : Algorithm {
     /**
-     * RSAES-OAEP of RFC 8017 with SHA-256 and MGF1 with SHA-256, the default.
+     * RSAES-OAEP of RFC 8017 with SHA-256 and MGF1 with SHA-256.
      *
      * @since 1.0.0
      */

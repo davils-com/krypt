@@ -21,6 +21,7 @@ import com.davils.krypt.asn1.BitString
 import com.davils.krypt.asn1.Der
 import com.davils.krypt.asn1.DerInteger
 import com.davils.krypt.asn1.ObjectIdentifier
+import com.davils.krypt.core.algorithm.AsymmetricEncryptionAlgorithm
 import com.davils.krypt.core.algorithm.KemAlgorithm
 import com.davils.krypt.core.algorithm.KeyType
 import io.kotest.assertions.throwables.shouldThrow
@@ -66,7 +67,11 @@ class PlatformRefusalTest : FunSpec({
     test("an RSA key JCA refuses although krypt read it encrypts nothing and hides the failure of JCA") {
         val key = checkNotNull(crypto.keys.decodePublic(largeExponentSpki()).getOrNull())
         val refused = shouldThrow<CryptoException> {
-            crypto.encryptions.encrypt(publicKey = key, plaintext = "message".encodeToByteString())
+            crypto.encryptions.encrypt(
+                publicKey = key,
+                plaintext = "message".encodeToByteString(),
+                algorithm = AsymmetricEncryptionAlgorithm.RsaOaepSha256,
+            )
         }
         refused.message shouldBe REFUSAL
         refused.cause.shouldBeNull()

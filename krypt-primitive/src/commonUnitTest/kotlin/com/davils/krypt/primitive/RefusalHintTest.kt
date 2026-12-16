@@ -52,7 +52,11 @@ class RefusalHintTest : FunSpec({
         shouldThrow<PolicyViolationException> { refusing.agreements.agree(agreement.privateKey, agreement.publicKey) }
         val rsa = generator.keys.generate(KeyType.Rsa3072)
         shouldThrow<PolicyViolationException> {
-            refusing.encryptions.encrypt(publicKey = rsa.publicKey, plaintext = utf8("secret"))
+            refusing.encryptions.encrypt(
+                publicKey = rsa.publicKey,
+                plaintext = utf8("secret"),
+                algorithm = AsymmetricEncryptionAlgorithm.RsaOaepSha256,
+            )
         }
         val kem = generator.keys.generate(KeyType.MlKem1024)
         shouldThrow<PolicyViolationException> {

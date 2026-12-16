@@ -75,7 +75,11 @@ class JcaTest : FunSpec({
         val other = sunEc.keys.generate(KeyType.P256)
         sunEc.agreements.agree(pair.privateKey, other.publicKey).size shouldBe SECRET_BYTES
         val rsa = on("SunRsaSign").keys.generate(KeyType.Rsa3072)
-        val encrypted = on(SUN_JCE).encryptions.encrypt(publicKey = rsa.publicKey, plaintext = MESSAGE)
+        val encrypted = on(SUN_JCE).encryptions.encrypt(
+            publicKey = rsa.publicKey,
+            plaintext = MESSAGE,
+            algorithm = AsymmetricEncryptionAlgorithm.RsaOaepSha256,
+        )
         encrypted.size shouldBe KeyType.Rsa3072.bits / Byte.SIZE_BITS
     }
 

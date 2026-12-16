@@ -61,7 +61,7 @@ public class Hpke internal constructor(private val crypto: Crypto) {
     /**
      * Sets up a sender.
      *
-     * @param suite the cipher suite.
+     * @param suite the cipher suite; the suite of the defaults of the policy, since 2.0.0, unless given.
      * @param recipient the public key of the recipient.
      * @param info the application context both sides bind the keys to; empty by default.
      * @param sender the own key pair that authenticates the sender, or null.
@@ -73,7 +73,7 @@ public class Hpke internal constructor(private val crypto: Crypto) {
      * @since 1.0.0
      */
     public suspend fun sender(
-        suite: HpkeSuite,
+        suite: HpkeSuite = HpkeSuite.of(crypto.environment.policy),
         recipient: PublicKey,
         info: ByteString = ByteString(),
         sender: PrivateKey? = null,
@@ -92,7 +92,7 @@ public class Hpke internal constructor(private val crypto: Crypto) {
     /**
      * Sets up a recipient.
      *
-     * @param suite the cipher suite.
+     * @param suite the cipher suite; the suite of the defaults of the policy, since 2.0.0, unless given.
      * @param recipient the own private key, whose public key must be known for a DHKEM.
      * @param encapsulated the encapsulated key from the sender.
      * @param info the application context; empty by default.
@@ -105,7 +105,7 @@ public class Hpke internal constructor(private val crypto: Crypto) {
      * @since 1.0.0
      */
     public suspend fun recipient(
-        suite: HpkeSuite,
+        suite: HpkeSuite = HpkeSuite.of(crypto.environment.policy),
         recipient: PrivateKey,
         encapsulated: ByteString,
         info: ByteString = ByteString(),
@@ -145,7 +145,8 @@ public class Hpke internal constructor(private val crypto: Crypto) {
     /**
      * Seals one message for [recipient] in base mode.
      *
-     * @param suite the cipher suite, which must have an AEAD.
+     * @param suite the cipher suite, which must have an AEAD; the suite of the defaults of the policy, since 2.0.0,
+     *   unless given.
      * @param recipient the public key of the recipient.
      * @param plaintext the message.
      * @param info the application context; empty by default.
@@ -155,7 +156,7 @@ public class Hpke internal constructor(private val crypto: Crypto) {
      * @since 1.0.0
      */
     public suspend fun seal(
-        suite: HpkeSuite,
+        suite: HpkeSuite = HpkeSuite.of(crypto.environment.policy),
         recipient: PublicKey,
         plaintext: ByteString,
         info: ByteString = ByteString(),
@@ -171,7 +172,7 @@ public class Hpke internal constructor(private val crypto: Crypto) {
     /**
      * Opens one message sealed with [seal].
      *
-     * @param suite the cipher suite.
+     * @param suite the cipher suite; the suite of the defaults of the policy, since 2.0.0, unless given.
      * @param recipient the own private key.
      * @param sealed the encapsulated key followed by the ciphertext.
      * @param info the application context.
@@ -181,7 +182,7 @@ public class Hpke internal constructor(private val crypto: Crypto) {
      * @since 1.0.0
      */
     public suspend fun open(
-        suite: HpkeSuite,
+        suite: HpkeSuite = HpkeSuite.of(crypto.environment.policy),
         recipient: PrivateKey,
         sealed: ByteString,
         info: ByteString = ByteString(),

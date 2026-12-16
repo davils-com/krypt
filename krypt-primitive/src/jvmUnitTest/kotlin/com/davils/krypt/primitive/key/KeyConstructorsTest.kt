@@ -19,6 +19,7 @@ package com.davils.krypt.primitive.key
 import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.krypt.core.SecretBytes
+import com.davils.krypt.core.algorithm.AsymmetricEncryptionAlgorithm
 import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.primitive.PolicyViolationException
 import com.davils.krypt.primitive.internal.KeyCodec
@@ -51,7 +52,11 @@ class KeyConstructorsTest : FunSpec({
         key.bits shouldBe WEAK_RSA_BITS
         crypto.keys.decodePublic(ByteString(weak.public.encoded)) shouldBe Outcome.Failure(KeyFailure.Refused)
         shouldThrow<PolicyViolationException> {
-            crypto.encryptions.encrypt(publicKey = key, plaintext = "message".encodeToByteString())
+            crypto.encryptions.encrypt(
+                publicKey = key,
+                plaintext = "message".encodeToByteString(),
+                algorithm = AsymmetricEncryptionAlgorithm.RsaOaepSha256,
+            )
         }
     }
 

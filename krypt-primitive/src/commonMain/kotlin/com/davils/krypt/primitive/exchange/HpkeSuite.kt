@@ -19,6 +19,7 @@ package com.davils.krypt.primitive.exchange
 import com.davils.krypt.core.algorithm.AeadAlgorithm
 import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.core.algorithm.KemAlgorithm
+import com.davils.krypt.core.policy.CryptoPolicy
 
 /**
  * A cipher suite of HPKE: the KEM, the KDF and the AEAD.
@@ -139,5 +140,19 @@ public class HpkeSuite(public val kem: KemAlgorithm, public val kdf: KdfAlgorith
             KdfAlgorithm.HkdfSha256,
             AeadAlgorithm.Aes256Gcm,
         )
+
+        /**
+         * The suite of the defaults of [policy]: its KEM, KDF and AEAD, such as [MlKem1024P384Aes256Gcm] under
+         * `Modern`, ML-KEM-1024 with HKDF-SHA-384 and AES-256-GCM under `Cnsa2` and [X25519Aes256Gcm] under
+         * `Compatible`.
+         *
+         * @param policy the crypto policy.
+         * @return the suite.
+         * @since 2.0.0
+         */
+        public fun of(policy: CryptoPolicy): HpkeSuite {
+            val defaults = policy.defaults
+            return HpkeSuite(kem = defaults.kem, kdf = defaults.kdf, aead = defaults.aead)
+        }
     }
 }

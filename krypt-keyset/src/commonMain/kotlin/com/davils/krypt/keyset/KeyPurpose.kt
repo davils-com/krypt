@@ -274,10 +274,7 @@ public sealed class KeyPurpose {
              * @return the purpose.
              * @since 2.0.0
              */
-            public fun of(policy: CryptoPolicy): Hybrid {
-                val defaults = policy.defaults
-                return Hybrid(HpkeSuite(kem = defaults.kem, kdf = defaults.kdf, aead = defaults.aead))
-            }
+            public fun of(policy: CryptoPolicy): Hybrid = Hybrid(HpkeSuite.of(policy))
         }
     }
 }
