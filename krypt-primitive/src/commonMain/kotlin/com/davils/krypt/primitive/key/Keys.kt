@@ -329,6 +329,14 @@ public class Keys internal constructor(private val crypto: Crypto) {
 
     private fun spkiOf(block: PemBlock): ByteString? = SPKI_CONVERTERS[block.label]?.invoke(block.bytes)
 
+    internal fun permittedPair(pair: KeyPair): KeyPair {
+        val key = pair.publicKey
+        val shape = KeyShape(family = key.family, bits = key.bits, curve = key.curve)
+        if (!crypto.isPermitted(shape, AlgorithmUse.Verify)) pair.privateKey.destroy()
+        crypto.permitShape(shape, AlgorithmUse.Verify)
+        return pair
+    }
+
     private fun <T> permitted(key: T, shape: KeyShape): Outcome<T, KeyFailure> {
         val isPermitted = crypto.isPermitted(shape, AlgorithmUse.Verify)
         return Outcome.Success(key).takeIf { isPermitted } ?: Outcome.Failure(KeyFailure.Refused)

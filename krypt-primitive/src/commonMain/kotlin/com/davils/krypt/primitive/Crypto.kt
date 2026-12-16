@@ -226,7 +226,7 @@ public class Crypto(public val environment: Environment = Environment.Default) {
         if (isMissing) throw CryptoException(MISSING_PROVIDER)
     }
 
-    private fun permitShape(shape: KeyShape, use: AlgorithmUse) {
+    internal fun permitShape(shape: KeyShape, use: AlgorithmUse) {
         val isPermitted = isPermitted(shape, use)
         if (isPermitted) return
         val subject = "a ${shape.family} key of ${shape.bits} bits"

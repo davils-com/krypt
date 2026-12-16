@@ -31,8 +31,12 @@ import java.security.PublicKey as JcaPublicKey
  * @param publicKey the public key, which must encode as a SubjectPublicKeyInfo.
  * @param privateKey the private key, extractable or not.
  * @return the key pair.
+ * The key is checked against the policy of the crypto object, like every key krypt reads: an RSA key below the size
+ * the policy verifies, or a key on a curve it does not permit, is refused, and the wrapped private key is destroyed.
+ *
  * @throws IllegalArgumentException if the public key is not one krypt reads.
+ * @throws com.davils.krypt.primitive.PolicyViolationException if the policy forbids the size or the curve of the key.
  * @since 1.0.0
  */
 public fun Keys.fromJca(publicKey: JcaPublicKey, privateKey: JcaPrivateKey): KeyPair =
-    JcaKeys.pairOf(publicKey = publicKey, privateKey = privateKey)
+    permittedPair(JcaKeys.pairOf(publicKey = publicKey, privateKey = privateKey))
