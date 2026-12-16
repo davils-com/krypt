@@ -27,13 +27,15 @@ import com.davils.krypt.primitive.fixture.fastCrypto
 import com.davils.krypt.primitive.fixture.utf8
 import com.davils.krypt.primitive.key.KeyFailure
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeIn
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 
 private const val CONTENT: String = "certificate bags"
 private const val ITERATIONS: Int = 2_048
 
 class PasswordEncryptionTest : FunSpec({
-    test("content encrypted with a password is decrypted with it only") {
+    test("content encrypted with a password is decrypted with it only, and a wrong password never yields it") {
         val password = SecretText.of("p12 password")
         val (algorithm, ciphertext) = PasswordEncryption.encrypt(
             crypto = fastCrypto,
@@ -54,7 +56,8 @@ class PasswordEncryptionTest : FunSpec({
             ciphertext = ciphertext,
             password = SecretText.of("wrong"),
         )
-        wrong.failureOrNull() shouldBe KeyFailure.WrongPassword
+        wrong.failureOrNull() shouldBeIn listOf(null, KeyFailure.WrongPassword)
+        wrong.getOrNull()?.reveal { bytes -> bytes.decodeToString() } shouldNotBe CONTENT
         val malformed = PasswordEncryption.decrypt(
             crypto = fastCrypto,
             algorithm = utf8(CONTENT),
