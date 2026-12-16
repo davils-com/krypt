@@ -150,6 +150,7 @@ public final class com/davils/krypt/keyset/KeysetEvent : com/davils/krypt/core/C
 	public final fun getAction ()Lcom/davils/krypt/keyset/KeysetAction;
 	public fun getComponent ()Ljava/lang/String;
 	public final fun getKeyId ()Lcom/davils/krypt/keyset/KeyId;
+	public final fun getPurpose ()Lcom/davils/krypt/keyset/KeyPurpose;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
 }

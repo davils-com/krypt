@@ -24,6 +24,7 @@ import com.davils.kore.core.outcome.Outcome
 import com.davils.krypt.core.SecretBytes
 import com.davils.krypt.core.algorithm.KdfAlgorithm
 import com.davils.krypt.core.telemetry.ACTION_KEY
+import com.davils.krypt.core.telemetry.ALGORITHM_KEY
 import com.davils.krypt.core.telemetry.AuditTrail
 import com.davils.krypt.core.telemetry.EventSink
 import com.davils.krypt.core.telemetry.KEY_ID_KEY
@@ -58,6 +59,7 @@ public class Keysets(public val crypto: Crypto, public val limits: KeysetLimits 
     private val sink = EventSink(environment = crypto.environment, key = KeysetEvent.TOPIC) { event ->
         field(name = ACTION_KEY, value = event.action.audit.value)
         field(name = KEY_ID_KEY, value = event.keyId.hex)
+        field(name = ALGORITHM_KEY, value = event.purpose.toString())
     }
     private val trail = AuditTrail(crypto.environment)
 
@@ -447,7 +449,7 @@ public class Keysets(public val crypto: Crypto, public val limits: KeysetLimits 
 
     private suspend fun record(action: KeysetAction, key: KeysetKey, purpose: KeyPurpose) {
         trail.require(action = action.audit, subject = key.id.hex, attributes = mapOf(PURPOSE to purpose.toString()))
-        sink.emit { KeysetEvent(action = action, keyId = key.id) }
+        sink.emit { KeysetEvent(action = action, keyId = key.id, purpose = purpose) }
     }
 
     private companion object {

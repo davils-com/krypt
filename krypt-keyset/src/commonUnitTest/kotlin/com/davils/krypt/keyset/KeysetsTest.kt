@@ -132,16 +132,18 @@ class KeysetsTest : FunSpec({
         entries.first().attributes shouldBe mapOf("purpose" to "Aead(AES-256-GCM)")
     }
 
-    test("events compare by action and key") {
+    test("events compare by action, key and purpose") {
         coroutineScope {
             val event = async { keysets.events.first() }
             yield()
             val keyset = keysets.generate(KeyPurpose.Aead())
             val received = event.await()
-            received shouldBe KeysetEvent(action = KeysetAction.Generated, keyId = keyset.primaryId)
-            received shouldNotBe KeysetEvent(action = KeysetAction.Added, keyId = keyset.primaryId)
-            received.hashCode() shouldBe listOf(KeysetAction.Generated, keyset.primaryId).hashCode()
-            received.toString() shouldBe "KeysetEvent(Generated, ${keyset.primaryId})"
+            val purpose = keyset.purpose
+            received shouldBe KeysetEvent(action = KeysetAction.Generated, keyId = keyset.primaryId, purpose = purpose)
+            received shouldNotBe KeysetEvent(action = KeysetAction.Added, keyId = keyset.primaryId, purpose = purpose)
+            received.purpose shouldBe purpose
+            received.hashCode() shouldBe listOf(KeysetAction.Generated, keyset.primaryId, purpose).hashCode()
+            received.toString() shouldBe "KeysetEvent(Generated, ${keyset.primaryId}, Aead(AES-256-GCM))"
             received.component shouldBe "keyset"
         }
     }

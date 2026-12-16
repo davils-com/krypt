@@ -40,7 +40,7 @@ class EqualityTest : FunSpec({
             keyset,
             keyset.primary,
             StoredKeyset(revision = 1L, encrypted = ByteString()),
-            KeysetEvent(action = KeysetAction.Added, keyId = keyset.primaryId),
+            KeysetEvent(action = KeysetAction.Added, keyId = keyset.primaryId, purpose = keyset.purpose),
         )
         values.forEach { value ->
             values.filter { other -> other !== value }.forEach { other -> value shouldNotBe other }
@@ -98,8 +98,9 @@ class EqualityTest : FunSpec({
         )
         resecret shouldNotBe symmetric
         Keyset(purpose = keyset.purpose, keys = listOf(key), primaryId = keyset.primaryId) shouldNotBe keyset
-        KeysetEvent(action = KeysetAction.Added, keyId = key.id) shouldNotBe
-            KeysetEvent(action = KeysetAction.Added, keyId = other.id)
+        val added = KeysetEvent(action = KeysetAction.Added, keyId = key.id, purpose = keyset.purpose)
+        added shouldNotBe KeysetEvent(action = KeysetAction.Added, keyId = other.id, purpose = keyset.purpose)
+        added shouldNotBe KeysetEvent(action = KeysetAction.Added, keyId = key.id, purpose = KeyPurpose.Mac())
     }
 
     test("only enabled keys hand out their material") {

@@ -29,7 +29,7 @@ import io.kotest.matchers.shouldBe
 private const val EVENT_SENT: String = "A component of krypt sent an event"
 
 class LoggingTest : FunSpec({
-    test("a rotation is written with its action and key id, never with key material") {
+    test("a rotation is written with its action, key id and algorithm, never with key material") {
         val logger = RecordingLogger()
         val logged = Keysets(Crypto(environment { this.logger = logger }))
         val first = logged.generate(KeyPurpose.Aead())
@@ -41,6 +41,7 @@ class LoggingTest : FunSpec({
             listOf(first.primaryId.hex, rotated.primaryId.hex)
         records.forEach { record ->
             record.level shouldBe LogLevel.Info
+            record.text("krypt.algorithm") shouldBe "Aead(AES-256-GCM)"
             record.text("krypt.component") shouldBe "keyset"
         }
         rotated.keys.forEach { key ->

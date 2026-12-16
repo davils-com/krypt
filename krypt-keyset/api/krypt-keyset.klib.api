@@ -212,6 +212,8 @@ final class com.davils.krypt.keyset/KeysetEvent : com.davils.krypt.core/CryptoEv
         final fun <get-component>(): kotlin/String // com.davils.krypt.keyset/KeysetEvent.component.<get-component>|<get-component>(){}[0]
     final val keyId // com.davils.krypt.keyset/KeysetEvent.keyId|{}keyId[0]
         final fun <get-keyId>(): com.davils.krypt.keyset/KeyId // com.davils.krypt.keyset/KeysetEvent.keyId.<get-keyId>|<get-keyId>(){}[0]
+    final val purpose // com.davils.krypt.keyset/KeysetEvent.purpose|{}purpose[0]
+        final fun <get-purpose>(): com.davils.krypt.keyset/KeyPurpose // com.davils.krypt.keyset/KeysetEvent.purpose.<get-purpose>|<get-purpose>(){}[0]
 
     final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.krypt.keyset/KeysetEvent.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // com.davils.krypt.keyset/KeysetEvent.hashCode|hashCode(){}[0]

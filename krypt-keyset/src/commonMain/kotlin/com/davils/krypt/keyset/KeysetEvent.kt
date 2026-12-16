@@ -26,33 +26,45 @@ import com.davils.krypt.core.CryptoEvent
  * @property keyId the key it happened to.
  * @since 1.0.0
  */
-public class KeysetEvent internal constructor(public val action: KeysetAction, public val keyId: KeyId) : CryptoEvent {
+public class KeysetEvent internal constructor(
+    public val action: KeysetAction,
+    public val keyId: KeyId,
+    purpose: KeyPurpose,
+) : CryptoEvent {
+    /**
+     * The purpose of the key set, which names its algorithm.
+     *
+     * @since 2.0.0
+     */
+    public val purpose: KeyPurpose = purpose
+
     override val component: String get() = COMPONENT
 
     /**
-     * Compares the action and the key.
+     * Compares the action, the key and the purpose.
      *
      * @param other the other object.
      * @return true if [other] tells the same.
      * @since 1.0.0
      */
-    override fun equals(other: Any?): Boolean = other is KeysetEvent && action == other.action && keyId == other.keyId
+    override fun equals(other: Any?): Boolean =
+        other is KeysetEvent && action == other.action && keyId == other.keyId && purpose == other.purpose
 
     /**
-     * Hashes the action and the key.
+     * Hashes the action, the key and the purpose.
      *
      * @return the hash.
      * @since 1.0.0
      */
-    override fun hashCode(): Int = listOf(action, keyId).hashCode()
+    override fun hashCode(): Int = listOf(action, keyId, purpose).hashCode()
 
     /**
-     * Shows the action and the key.
+     * Shows the action, the key and the purpose.
      *
      * @return the event as text.
      * @since 1.0.0
      */
-    override fun toString(): String = "KeysetEvent($action, $keyId)"
+    override fun toString(): String = "KeysetEvent($action, $keyId, $purpose)"
 
     /**
      * The topic of the events.
