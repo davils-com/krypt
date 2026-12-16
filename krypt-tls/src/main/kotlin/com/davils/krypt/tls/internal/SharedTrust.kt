@@ -23,7 +23,7 @@ import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
-internal class SharedTrust(val system: SystemTrust, anchors: List<TrustAnchor>) {
+internal class SharedTrust(val system: SystemTrust, anchors: List<TrustAnchor>, val log: TlsLog) {
     private val ring = AtomicReference(TrustRing.of(application = anchors, system = system.anchors))
 
     private val rotations = AtomicLong(0L)

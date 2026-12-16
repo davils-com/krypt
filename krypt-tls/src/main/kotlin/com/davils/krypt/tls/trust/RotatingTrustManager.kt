@@ -90,6 +90,8 @@ public class RotatingTrustManager internal constructor(
         settings = settings,
         purpose = purpose,
         authorizer = authorizer,
+        peer = peer,
+        log = shared.log,
     )
 
     /**
@@ -158,6 +160,16 @@ public class RotatingTrustManager internal constructor(
     override fun toString(): String = "RotatingTrustManager(peer=$peer, anchors=${anchors.size})"
 
     private fun verify(side: TlsRole, chain: Array<out X509Certificate>?, authType: String?, session: SSLSession?) {
+        try {
+            verified(side = side, chain = chain, authType = authType, session = session)
+        } catch (refusal: TrustRefusedException) {
+            val failure = refusal.failure.takeUnless { found -> found == TrustFailure.Unauthorized }
+            failure?.let { found -> shared.log.refused(peer = peer, failure = found) }
+            throw refusal
+        }
+    }
+
+    private fun verified(side: TlsRole, chain: Array<out X509Certificate>?, authType: String?, session: SSLSession?) {
         if (side != peer) throw TrustRefusedException(TrustFailure.WrongSide)
         val decoded = JcaCertificates.fromJca(certificates, chain)
         val presented = decoded ?: throw TrustRefusedException(TrustFailure.Malformed)

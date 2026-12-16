@@ -25,6 +25,7 @@ import com.davils.krypt.tls.fixture.crypto
 import com.davils.krypt.tls.internal.JcaCertificates
 import com.davils.krypt.tls.internal.SharedTrust
 import com.davils.krypt.tls.internal.SystemTrust
+import com.davils.krypt.tls.internal.TlsLog
 import com.davils.krypt.tls.tls
 import com.davils.krypt.x509.Certificates
 import com.davils.krypt.x509.extension.KeyPurposes
@@ -74,7 +75,7 @@ private fun managerOf(peer: TlsRole, application: List<TrustAnchor>, system: Sys
         serverName = null,
         isHostnameVerified = false,
         authorizer = null,
-        shared = SharedTrust(system = system, anchors = settings.anchors),
+        shared = SharedTrust(system = system, anchors = settings.anchors, log = TlsLog(crypto.environment)),
     )
 }
 

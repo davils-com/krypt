@@ -23,6 +23,7 @@ import com.davils.krypt.ct.Transparency
 import com.davils.krypt.ocsp.Ocsp
 import com.davils.krypt.ocsp.OcspResponseSource
 import com.davils.krypt.primitive.Crypto
+import com.davils.krypt.tls.TlsRole
 import com.davils.krypt.tls.peer.Authorization
 import com.davils.krypt.tls.peer.PeerAuthorizer
 import com.davils.krypt.tls.peer.PeerIdentity
@@ -44,6 +45,8 @@ internal class TrustCheck(
     private val settings: TrustSettings,
     private val purpose: ObjectIdentifier,
     private val authorizer: PeerAuthorizer?,
+    private val peer: TlsRole,
+    private val log: TlsLog,
 ) {
     private val ocsp: Ocsp = Ocsp(crypto)
 
@@ -122,7 +125,9 @@ internal class TrustCheck(
 
     private suspend fun isAuthorized(identity: PeerIdentity): Boolean {
         val decider = authorizer ?: return true
-        return attempted { decider.authorize(identity) }.getOrNull() == Authorization.Granted
+        val isGranted = attempted { decider.authorize(identity) }.getOrNull() == Authorization.Granted
+        if (!isGranted) log.unauthorized(peer = peer, certificate = identity.certificate)
+        return isGranted
     }
 
     private fun refuse(isRefused: Boolean, failure: TrustFailure) {

@@ -30,6 +30,7 @@ import com.davils.krypt.tls.internal.Jsse
 import com.davils.krypt.tls.internal.NarrowedAuthorizer
 import com.davils.krypt.tls.internal.SharedTrust
 import com.davils.krypt.tls.internal.SystemTrust
+import com.davils.krypt.tls.internal.TlsLog
 import com.davils.krypt.tls.peer.PeerAuthorizer
 import com.davils.krypt.tls.trust.RotatingTrustManager
 import com.davils.krypt.x509.Certificates
@@ -79,6 +80,7 @@ public class TlsContext private constructor(
             isIncluded = configuration.trust.isSystemIncluded,
         ),
         anchors = configuration.trust.anchors,
+        log = TlsLog(crypto.environment),
     )
 
     private val seenGeneration = AtomicLong(shared.generation)
@@ -295,8 +297,14 @@ public class TlsContext private constructor(
      */
     public fun rotate(identities: List<Identity>? = null, anchors: List<TrustAnchor>? = null) {
         check(derivation == null) { "A derived context is rotated through the context it was derived from" }
-        identities?.let { found -> keyManager.rotate(found) }
-        anchors?.let { found -> trustManager.rotate(found) }
+        identities?.let { found ->
+            keyManager.rotate(found)
+            shared.log.identities(found)
+        }
+        anchors?.let { found ->
+            trustManager.rotate(found)
+            shared.log.anchors(found.size)
+        }
         seenGeneration.store(shared.advance())
         Jsse.invalidate(sslContext.clientSessionContext)
         Jsse.invalidate(sslContext.serverSessionContext)
