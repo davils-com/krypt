@@ -17,6 +17,8 @@
 package com.davils.krypt.x509.path
 
 import com.davils.krypt.asn1.ObjectIdentifier
+import com.davils.krypt.core.environment
+import com.davils.krypt.primitive.Crypto
 import com.davils.krypt.x509.Certificate
 import com.davils.krypt.x509.X509Limits
 import com.davils.krypt.x509.extension.Extension
@@ -26,6 +28,7 @@ import com.davils.krypt.x509.extension.KeyUsage
 import com.davils.krypt.x509.extension.NameConstraints
 import com.davils.krypt.x509.extension.PolicyConstraints
 import com.davils.krypt.x509.fixture.Authority
+import com.davils.krypt.x509.fixture.DAYS
 import com.davils.krypt.x509.fixture.NOW
 import com.davils.krypt.x509.fixture.crypto
 import com.davils.krypt.x509.fixture.der
@@ -39,9 +42,15 @@ import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.types.shouldBeInstanceOf
 import kotlinx.io.bytestring.ByteString
+import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 private const val HOST: String = "api.example.com"
+
+private val BEFORE_ISSUANCE: Clock = object : Clock {
+    override fun now(): Instant = NOW - (DAYS + 1).days
+}
 private val POLICY: ObjectIdentifier = ObjectIdentifier.of("1.3.6.1.4.1.99999.1")
 private val OTHER: ObjectIdentifier = ObjectIdentifier.of("1.3.6.1.4.1.99999.2")
 private val UNKNOWN: ObjectIdentifier = ObjectIdentifier.of("1.3.6.1.4.1.99999.9")
@@ -117,7 +126,9 @@ class PathValidatorTest : FunSpec({
         failureOf(
             validator(root).validate(critical.certificate, parameters = AT),
         ) shouldBe PathFailure.UnknownCriticalExtension
-        validator(root).validate(endEntity.certificate).isValid shouldBe false
+        val early = Crypto(environment { clock = BEFORE_ISSUANCE })
+        val onClock = PathValidator(crypto = early, anchors = listOf(TrustAnchor.of(root.certificate)))
+        failureOf(onClock.validate(endEntity.certificate)) shouldBe PathFailure.Expired
     }
 
     test("path lengths and the limits bound the path") {
