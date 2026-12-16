@@ -39,6 +39,9 @@ import com.davils.krypt.primitive.internal.KeyInfo
  * key refuses every operation. A private key is safe to use from several threads, but [destroy] must not race with an
  * operation.
  *
+ * Two private keys are equal only if they are the same object, and the hash code is the identity hash of the object:
+ * no comparison and no hash ever reads the key, so two keys read from the same encoding are not equal.
+ *
  * @property publicKey the public key that belongs to this key, or null if it is unknown.
  * @since 1.0.0
  */
@@ -110,24 +113,6 @@ public class PrivateKey private constructor(
         handle = null
         isDestroyed = true
     }
-
-    /**
-     * Compares by identity: two private keys are equal only if they are the same object, so no comparison ever
-     * touches the secret.
-     *
-     * @param other the other object.
-     * @return true if [other] is this key.
-     * @since 1.0.0
-     */
-    override fun equals(other: Any?): Boolean = this === other
-
-    /**
-     * Returns the identity hash.
-     *
-     * @return the hash.
-     * @since 1.0.0
-     */
-    override fun hashCode(): Int = super.hashCode()
 
     /**
      * Shows the family, the curve and the size, never the key.

@@ -279,12 +279,10 @@ public final class com/davils/krypt/primitive/key/Keys {
 
 public final class com/davils/krypt/primitive/key/PrivateKey {
 	public final fun destroy ()V
-	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBits ()I
 	public final fun getCurve ()Lcom/davils/krypt/core/algorithm/EllipticCurve;
 	public final fun getFamily ()Lcom/davils/krypt/core/algorithm/KeyFamily;
 	public final fun getPublicKey ()Lcom/davils/krypt/primitive/key/PublicKey;
-	public fun hashCode ()I
 	public final fun isDestroyed ()Z
 	public final fun isExtractable ()Z
 	public fun toString ()Ljava/lang/String;

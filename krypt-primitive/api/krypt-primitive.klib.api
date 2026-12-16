@@ -263,8 +263,6 @@ final class com.davils.krypt.primitive.key/PrivateKey { // com.davils.krypt.prim
         final fun <get-isDestroyed>(): kotlin/Boolean // com.davils.krypt.primitive.key/PrivateKey.isDestroyed.<get-isDestroyed>|<get-isDestroyed>(){}[0]
 
     final fun destroy() // com.davils.krypt.primitive.key/PrivateKey.destroy|destroy(){}[0]
-    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.krypt.primitive.key/PrivateKey.equals|equals(kotlin.Any?){}[0]
-    final fun hashCode(): kotlin/Int // com.davils.krypt.primitive.key/PrivateKey.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // com.davils.krypt.primitive.key/PrivateKey.toString|toString(){}[0]
 }
 

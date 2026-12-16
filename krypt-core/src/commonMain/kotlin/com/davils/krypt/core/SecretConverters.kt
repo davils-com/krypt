@@ -23,14 +23,12 @@ import com.davils.kore.core.arguments.conversion.Converters
 
 private const val SECRET_REASON: String = "is not a secret, expected 1 to 65536 characters"
 
-private val SECRET_TEXT: Converter<SecretText> = object : Converter<SecretText> {
-    override val typeName: String = "secret"
+private const val SECRET_TYPE: String = "secret"
 
-    override fun convert(raw: String): SecretText {
-        val isBounded = raw.isNotEmpty() && raw.length <= Limits.MAX_ARGUMENT_LENGTH
-        if (!isBounded) throw ConversionException(SECRET_REASON)
-        return SecretText.of(raw)
-    }
+private val SECRET_READER: Converter<SecretText> = Converter { raw ->
+    val isBounded = raw.isNotEmpty() && raw.length <= Limits.MAX_ARGUMENT_LENGTH
+    if (!isBounded) throw ConversionException(SECRET_REASON)
+    SecretText.of(raw)
 }
 
 /**
@@ -44,4 +42,5 @@ private val SECRET_TEXT: Converter<SecretText> = object : Converter<SecretText> 
  *
  * @since 1.2.0
  */
-public val Converters.secretText: Converter<SecretText> get() = SECRET_TEXT
+public val Converters.secretText: Converter<SecretText>
+    get() = custom(typeName = SECRET_TYPE, converter = SECRET_READER)
