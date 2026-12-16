@@ -142,9 +142,13 @@ depends on the data, such as a wrong tag, a wrong password or a malformed key, i
 an `Outcome` with a sealed failure, never an exception with details an attacker could use.
 
 `environment { logger = engine.logger("krypt") }` hands krypt a logger of kore-kheck; it writes the backend it runs
-on, the algorithms the platform lacks, refusals of the policy, the rotation of key sets, the reload of TLS material
-and the failures and retries of the transports of the application, never a key, a plaintext, a password or the
-message of a failure. Without it krypt writes nothing.
+on, the algorithms the platform lacks, refusals of the policy, the rotation of key sets with their algorithm, the
+lifecycle of ACME orders and the certificates they issue, failed challenges and rate limits, the identities a TLS
+context puts in place and the peers it refuses, the SPIFFE bundles a source accepts and the SVIDs and bundles it
+refuses, and the failures and retries of the transports of the application, never a key, a plaintext, a password, a
+token or the message of a failure. Refusals a peer can provoke are written at most once a minute per failure.
+Without it krypt writes nothing. [SECURITY.md](SECURITY.md#what-krypt-logs-and-what-it-never-logs) lists every
+record.
 
 ## Post-quantum
 

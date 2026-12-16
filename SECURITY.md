@@ -85,9 +85,10 @@ What is not covered:
   deployment hands in a validated provider and uses the `Fips` policy, which refuses to run without one. On
   Kotlin/Native, the `libcrypto` the process loads decides it; krypt refuses one older than 3.0, keeps the OpenSSL
   DRBG for the randomness of key generation and signing, and refuses the `Fips` policy there.
-- **The logger.** krypt writes algorithm names, key ids, actions and the types of failures to the logger of its
-  environment, never key material, plaintext, passwords or the message of a failure. Who may read the log is the
-  application's choice.
+- **The logger.** krypt writes algorithm names, key ids, actions, the identities of peers and the types of failures
+  to the logger of its environment, never key material, plaintext, passwords or the message of a failure; the
+  section [What krypt logs](#what-krypt-logs-and-what-it-never-logs) lists every record. Who may read the log, and
+  how long it is kept, is the application's choice.
 - **Where secrets go.** krypt hands out key material only through `SecretBytes`, which the application should `use`
   and `destroy`. A secret the application copies into a `String` or an array of its own is outside krypt's control.
 - **The interfaces it implements.** krypt opens no file and no socket: the audit sink, the material sources and
@@ -127,6 +128,46 @@ What is not covered:
   material.
 - Under the Java module system, the values krypt validates cannot be constructed around their validation: their
   constructors take types of packages that no `module-info.java` of krypt exports.
+
+## What krypt logs and what it never logs
+
+krypt logs only to the logger of its environment, `Logger.None` by default, and only from the modules below; a
+Detekt rule (`ForbiddenImport/logging`) fails the build of every other module that imports the logging API. Each
+module writes to a child logger named `krypt.<logger>`. A failing logger is contained and counted; it never changes
+an operation.
+
+| Logger | Level | Record | Fields |
+|---|---|---|---|
+| `primitive` | Info | The backend and the version of its platform | backend |
+| `primitive` | Info, Warn | An algorithm the platform lacks; Warn for a default of the policy, with a hint to the provider | algorithm, use |
+| `primitive` | Warn | A refusal of the crypto policy | algorithm, use |
+| `events` | Info | Every event of a component, such as a rotation of a key set or a reload of TLS material | component, action, key id, algorithm of the key set, generation, failure |
+| `audit` | Warn, Error | An entry the audit sink could not record; Error when the audit is required | action, outcome, type of the failure |
+| `resilience` | as kontinuity writes | The retries, caches and breakers of kontinuity | as kontinuity writes |
+| `ocsp` | Warn, Info | A response source that failed, or returned no usable response | type of the failure |
+| `acme` | Info | An order created, ready, valid; a certificate issued | status, number of identifiers; serial, not-after |
+| `acme` | Warn | An order or challenge that turned invalid | challenge type, identifier, problem type and status, problem detail cut to 256 characters |
+| `acme` | Warn | A rate limit of the server | problem type, detail, `Retry-After` in seconds |
+| `acme` | Info, Warn | A retried transport; a transport that failed after every attempt | method, attempt, type of the failure |
+| `tls` | Info | An identity put in place by `rotate` or a reload; the anchors replaced | subject, SPIFFE id, not-after; number of anchors |
+| `tls` | Warn | A peer refused, by its `TrustFailure`; for `Unauthorized` with the peer's identity | role of the peer, failure; subject, SPIFFE id, not-after |
+| `spiffe` | Info | A bundle a source accepted that differs from the one it replaces | trust domain, sequence, number of X.509 and JWT authorities |
+| `spiffe` | Warn | A refused JWT-SVID, X.509-SVID, bundle or update of a source | failure; trust domain of a bundle |
+
+**Never logged:** key material of any kind, private or secret keys in any encoding, plaintext, passwords, MAC keys of
+external account binding, JWS objects and their signatures, nonces, tokens of challenges and key authorizations,
+JWT-SVIDs and their signatures, the subject and attributes of an audit entry, and the message of a failure, which
+may carry data of the caller. Every module that logs has a test that runs it with a recording logger and proves none
+of these reaches a record.
+
+**Text an attacker controls**, such as the detail of an ACME problem document, the subject of a peer or a trust
+domain, is written as a field and escaped by the layout of the logger, once, where it is written. The detail of a
+problem document is cut to 256 characters.
+
+**Flooding.** A peer can make krypt refuse at will: a handshake, a JWT-SVID, an X.509-SVID or a bundle. These
+warnings are thinned out per failure: at most one record per failure and minute, by the clock of the environment,
+and the next record carries the number of records suppressed in between as `krypt.suppressed`. The throttle starts
+no thread and no timer, and tells at most 64 failures apart.
 
 ## Scope
 

@@ -25,6 +25,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   repeated attempts and failures of the transport, `ocsp` failing or unusable response sources and `resilience` the
   instances of kontinuity. A record never holds key material, plaintext, a password, the subject or attributes of
   an audit entry or the message of a failure, and a failing logger is contained and counted.
+- **The operational events of ACME, TLS, key sets and SPIFFE are logged.** `acme` writes the creation of an order,
+  the statuses ready, valid and invalid, the certificate issued with its serial and not-after, a failed challenge with
+  the type, status and detail (cut to 256 characters) of its problem, and a rate limit with its `Retry-After`; the
+  failure of a transport after every attempt is now named so. `tls` writes every identity `rotate` or a reload puts
+  in place with its subject, SPIFFE id and not-after, the number of anchors put in place, and every refused peer with
+  its `TrustFailure`, an unauthorized one with its subject and SPIFFE id. A key set event carries its algorithm
+  (`KeysetEvent.purpose`). `spiffe` writes every new bundle a source accepts and every refused update, JWT-SVID,
+  X.509-SVID and bundle with its failure. Refusals a peer can provoke are written at most once a minute per failure,
+  the next record counting the suppressed ones, so the log cannot be flooded. Every module that logs has a leak test
+  for its secrets, such as the JWS, nonces, tokens and MAC keys of ACME and the JWT-SVIDs of SPIFFE, and a Detekt rule
+  keeps every other module from logging. SECURITY.md lists every record.
+- **`X509Source` takes an environment** as its second parameter, whose logger and clock it writes to; the default
+  logs nothing. Source code compiles unchanged, but the JVM constructor `X509Source(SpiffeLimits)` is replaced, so a
+  caller is recompiled.
 - **`RecordingLogger`** in `krypt-testing` keeps the records of krypt in memory, and `reveals` proves in a test that
   a secret never reached the log.
 - **Post-quantum by default, hybrid at level 5.** Every new asymmetric operation defaults to an algorithm that stays
