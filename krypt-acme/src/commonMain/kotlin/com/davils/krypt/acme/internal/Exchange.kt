@@ -68,7 +68,7 @@ internal class Exchange(
     private val jws = Jws(crypto)
     private val nonces = NoncePool(limits.maximumNonces)
     private val cache = AtomicReference<AcmeDirectory?>(null)
-    private val log = AcmeLog(crypto.environment)
+    val log: AcmeLog = AcmeLog(crypto.environment)
 
     suspend fun directory(): Outcome<AcmeDirectory, AcmeFailure> {
         val cached = cache.load()
@@ -132,7 +132,9 @@ internal class Exchange(
     fun expect(reply: Reply, statuses: Set<Int>): Outcome<Reply, AcmeFailure> {
         if (reply.response.status in statuses) return Outcome.Success(reply)
         val problem = reading { readers.problem(json = objectOf(reply.response.body), retryAfter = reply.retryAfter) }
-        return Outcome.Failure(problem.getOrNull() ?: AcmeError.UnexpectedStatus)
+        val found = problem.getOrNull()
+        found?.let { refusal -> log.refused(refusal) }
+        return Outcome.Failure(found ?: AcmeError.UnexpectedStatus)
     }
 
     suspend fun send(request: AcmeRequest, isPooled: Boolean = true): Outcome<Reply, AcmeFailure> {

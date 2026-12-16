@@ -23,6 +23,7 @@ import com.davils.kore.core.outcome.Outcome
 import com.davils.kore.core.outcome.flatMap
 import com.davils.kore.core.outcome.getOrNull
 import com.davils.kore.core.outcome.map
+import com.davils.kore.core.outcome.onSuccess
 import com.davils.kore.core.text.SafeText
 import com.davils.krypt.acme.account.AccountKey
 import com.davils.krypt.acme.account.AcmeAccount
@@ -165,12 +166,13 @@ public class AcmeSession private constructor(
         val reply = exchange.directory().flatMap { directory ->
             post(url = directory.newOrder, payload = payload, statuses = Exchange.CREATED)
         }
-        return reply.flatMap { found ->
+        val created = reply.flatMap { found ->
             exchange.json(found) { json ->
                 val location = found.location ?: refuse(AcmeError.Malformed)
                 exchange.readers.order(json = json, url = location, retryAfter = found.retryAfter)
             }
         }
+        return created.onSuccess { order -> exchange.log.created(order) }
     }
 
     /**
@@ -180,8 +182,13 @@ public class AcmeSession private constructor(
      * @return the order, [AcmeError.InsecureUrl] if [url] is not acceptable, or why it failed.
      * @since 1.0.0
      */
-    public suspend fun order(url: String): Outcome<AcmeOrder, AcmeFailure> = post(url, ByteString()).flatMap { reply ->
-        exchange.json(reply) { json -> exchange.readers.order(json = json, url = url, retryAfter = reply.retryAfter) }
+    public suspend fun order(url: String): Outcome<AcmeOrder, AcmeFailure> {
+        val read = post(url, ByteString()).flatMap { reply ->
+            exchange.json(reply) { json ->
+                exchange.readers.order(json = json, url = url, retryAfter = reply.retryAfter)
+            }
+        }
+        return read.onSuccess { order -> exchange.log.read(order) }
     }
 
     /**
@@ -248,11 +255,12 @@ public class AcmeSession private constructor(
      */
     public suspend fun finalize(order: AcmeOrder, request: CertificationRequest): Outcome<AcmeOrder, AcmeFailure> {
         val payload = JsonValue.Object.of(CSR to text(base64Url(request.encoded)))
-        return post(url = order.finalize, payload = bytesOf(payload)).flatMap { reply ->
+        val finalized = post(url = order.finalize, payload = bytesOf(payload)).flatMap { reply ->
             exchange.json(reply) { json ->
                 exchange.readers.order(json = json, url = order.url, retryAfter = reply.retryAfter)
             }
         }
+        return finalized.onSuccess { read -> exchange.log.read(read) }
     }
 
     /**
@@ -280,10 +288,12 @@ public class AcmeSession private constructor(
      * @return the chain, decoded but not validated, or why it failed.
      * @since 1.0.0
      */
-    public suspend fun certificate(url: String): Outcome<CertificateChain, AcmeFailure> =
-        post(url = url, payload = ByteString(), accept = PEM_CHAIN).flatMap { reply ->
+    public suspend fun certificate(url: String): Outcome<CertificateChain, AcmeFailure> {
+        val read = post(url = url, payload = ByteString(), accept = PEM_CHAIN).flatMap { reply ->
             reading { exchange.readers.chain(body = reply.response.body, links = reply.links) }
         }
+        return read.onSuccess { chain -> exchange.log.issued(chain) }
+    }
 
     /**
      * Revokes [certificate] with a request of the account, by RFC 8555 section 7.6.
@@ -381,17 +391,21 @@ public class AcmeSession private constructor(
             exchange.json(reply) { json -> exchange.readers.account(json = json, url = accountUrl, isCreated = false) }
         }
 
-    private suspend fun authorizationWith(url: String, payload: ByteString): Outcome<AcmeAuthorization, AcmeFailure> =
-        post(url = url, payload = payload).flatMap { reply ->
+    private suspend fun authorizationWith(url: String, payload: ByteString): Outcome<AcmeAuthorization, AcmeFailure> {
+        val read = post(url = url, payload = payload).flatMap { reply ->
             exchange.json(reply) { json ->
                 exchange.readers.authorization(json = json, url = url, retryAfter = reply.retryAfter)
             }
         }
+        return read.onSuccess { authorization -> exchange.log.read(authorization) }
+    }
 
-    private suspend fun challengeWith(url: String, payload: ByteString): Outcome<AcmeChallenge, AcmeFailure> =
-        post(url = url, payload = payload).flatMap { reply ->
+    private suspend fun challengeWith(url: String, payload: ByteString): Outcome<AcmeChallenge, AcmeFailure> {
+        val read = post(url = url, payload = payload).flatMap { reply ->
             exchange.json(reply) { json -> exchange.readers.challenge(json = json, retryAfter = reply.retryAfter) }
         }
+        return read.onSuccess { challenge -> exchange.log.read(challenge = challenge) }
+    }
 
     private suspend fun post(
         url: String,
