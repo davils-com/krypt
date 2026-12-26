@@ -13,7 +13,7 @@ a logger of [kore-kheck](https://github.com/davils-com/kore) and an audit sink o
 |---|---|---|
 | `krypt-core` | `com.davils:krypt-core` | Secrets, constant-time comparison, strict hex and Base64, randomness, the algorithm catalogue, the crypto policy, byte streams and the audit trail |
 | `krypt-asn1` | `com.davils:krypt-asn1` | The strict DER reader and writer, object identifiers, times and PEM |
-| `krypt-primitive` | `com.davils:krypt-primitive` | Keys, digests, MACs, HKDF and PBKDF2, AEADs, key wraps, RSA-OAEP, signatures, key agreement, ML-KEM, HPKE and password hashing |
+| `krypt-primitive` | `com.davils:krypt-primitive` | Keys, digests, MACs, HKDF and PBKDF2, AEADs, key wraps, RSA-OAEP, signatures, key agreement, ML-KEM, HPKE, password hashing and the check of bcrypt, scrypt, Argon2 and PBKDF2 hashes imported from other systems |
 | `krypt-keyset` | `com.davils:krypt-keyset` | Key sets with rotation and a lifecycle, envelope encryption, key management services and a vault of encrypted key sets |
 | `krypt-stream` | `com.davils:krypt-stream` | The `KRYPT/1` container for bulk data with random access, several recipients and key commitment, and signed manifests |
 | `krypt-storage` | `com.davils:krypt-storage` | The encrypted blob store, field encryption, blind indexes and per-subject keys for shredding by crypto |
@@ -62,7 +62,7 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:krypt-bom:2.0.0"))
+    implementation(platform("com.davils:krypt-bom:2.1.0"))
     implementation("com.davils:krypt-primitive")
     testImplementation("com.davils:krypt-testing")
 }
@@ -92,6 +92,18 @@ val recipient = crypto.keys.generate(KeyType.X25519)
 val sealed = crypto.hpke.seal(HpkeSuite.X25519Aes256Gcm, recipient.publicKey, message)
 
 val stored = crypto.passwords.hash(SecretText.of(password))
+```
+
+Accounts of another system are imported with the hashes it made. `ForeignPasswordVerifier` checks bcrypt, scrypt,
+Argon2 and PBKDF2 of passlib, Django and Ory Kratos, refuses a bad row at once with `inspect`, and never creates such a
+hash: the first successful login replaces it.
+
+```kotlin
+val foreign = ForeignPasswordVerifier(crypto)
+val login = SecretText.of(password)
+if (foreign.verify(login, imported).getOrNull()?.isValid == true) {
+    val replacement = crypto.passwords.hash(login)
+}
 ```
 
 Whole applications keep their data encrypted with the higher modules: a key set rotates without re-encrypting, a

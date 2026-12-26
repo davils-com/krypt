@@ -17,20 +17,22 @@
 package com.davils.krypt.primitive
 
 /**
- * The result of checking a signature or a MAC.
+ * The result of checking a signature, a MAC or, with
+ * [com.davils.krypt.primitive.password.ForeignPasswordVerifier], a password.
  *
  * @since 1.0.0
  */
 public enum class Verification {
     /**
-     * The signature or the tag is valid for the data and the key.
+     * The signature or the tag is valid for the data and the key, or the password is right.
      *
      * @since 1.0.0
      */
     Valid,
 
     /**
-     * The signature or the tag is not valid, or not even well formed; krypt does not say which.
+     * The signature or the tag is not valid, or not even well formed, and krypt does not say which; or the password is
+     * wrong.
      *
      * @since 1.0.0
      */

@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.1.0 - 2026-12-26
+
+### Added
+
+- **`ForeignPasswordVerifier`** in `krypt-primitive` checks passwords against hashes that were exported from another
+  system, so that accounts can be imported and rehashed with `PasswordHasher` at their first login. It reads bcrypt
+  (`$2a$`, `$2b$`, `$2y$`), scrypt in the PHC format and in the form of Ory Kratos, Argon2d, Argon2i and Argon2id of
+  version 0x13 and 0x10, and PBKDF2 in the formats of Ory Kratos, passlib and Django, on every target. It never creates
+  such a hash. `inspect` tells the format of a hash, or why it is refused, without the expensive work;
+  `ForeignPasswordLimits` bounds memory, work, cost, iterations, lanes and every length before anything is allocated;
+  `ForeignPasswordFailure` tells an unknown format, a malformed text, a broken limit and a refusal of the policy apart.
+  bcrypt, scrypt and Argon2 yield regularly, end when their coroutine is cancelled and wipe their memory. They are
+  krypt's own code, the one exception to its rule against hand-rolled primitives, proven against published vectors, and
+  are refused under the `Fips` and `Cnsa2` policies. SECURITY.md states what the application is responsible for.
+
 ## 2.0.0 - 2026-12-16
 
 ### Added

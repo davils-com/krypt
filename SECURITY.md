@@ -33,6 +33,7 @@ that an attacker controls:
   keys, PKCS #12 files, certificates, requests, revocation lists, OCSP responses, signed certificate timestamps,
   signatures, ciphertexts, containers of `KRYPT/1`, JOSE, COSE and CMS messages, tokens, SPIFFE bundles and SVIDs,
   ACME responses and every field of every protocol message,
+- **password hashes imported from another system**, with every cost parameter in them,
 - the **size and shape** of that input, up to deeply nested, overlong, truncated, reordered and non-canonical
   encodings, and certificate chains built to make path building expensive,
 - **what the application stores**: the blob store, the key set repository and the authority repository may be read
@@ -129,8 +130,9 @@ What is not covered:
 - No krypt module opens a file, a socket or a process, or starts a thread or a timer; it writes a log only to the
   logger of its environment.
 - Every computation on a secret runs in JCA, WebCrypto or OpenSSL; krypt implements only encodings and protocols on
-  top. On Kotlin/Native it wipes every buffer of a secret with `OPENSSL_cleanse` and never passes the message of an
-  OpenSSL error on.
+  top, with the one exception of `ForeignPasswordVerifier`, which computes bcrypt, scrypt and Argon2 itself to check
+  hashes of other systems and never creates one. On Kotlin/Native it wipes every buffer of a secret with
+  `OPENSSL_cleanse` and never passes the message of an OpenSSL error on.
 - Every decoder refuses non-canonical DER, PEM, hex, Base64, JSON and CBOR and enforces its limits before it
   allocates or derives. The documented exceptions read some SET OF elements in any order: the bag attributes of
   PKCS #12 and the certificate, revocation list, signer, recipient and unsigned attribute sets of CMS, as the JDK and
@@ -225,8 +227,23 @@ The following are **not** vulnerabilities in krypt:
   available, `Crypto.capabilities.postQuantum()` how ready the platform is for post-quantum cryptography, and an
   unavailable algorithm throws `UnsupportedAlgorithmException`. Bulk data is hashed in segments, so it works on both targets.
 - **Password hashing is PBKDF2.** Neither JCA nor WebCrypto offers Argon2 or scrypt, and krypt implements no primitive
-  of its own. The stored hash records its parameters, so a verification reports `ValidButOutdated` when a stronger
-  setting is due.
+  of its own to protect anything. The stored hash records its parameters, so a verification reports `ValidButOutdated`
+  when a stronger setting is due.
+- **Foreign password hashes are checked by krypt's own code.** `ForeignPasswordVerifier` implements bcrypt, scrypt and
+  Argon2, proven against RFC 7914, RFC 9106, RFC 7693 and the vectors of crypt_blowfish, jBCrypt, passlib and the
+  Argon2 reference implementation, but not certified, so the FIPS and CNSA 2.0 policies refuse it. It exists to import
+  accounts and never creates a hash.
+  - The application must hash the password with `PasswordHasher` after the first successful check, store that hash and
+    delete the foreign one. An account that never logs in keeps its foreign hash; the application decides when such an
+    account needs a new password.
+  - The table lookups of bcrypt and the memory accesses of scrypt, Argon2d and, after the first half of its first pass,
+    Argon2id depend on the password, as their designs demand, so an attacker who shares the processor caches may
+    observe them. The final comparison takes constant time.
+  - The time of a check tells the format and the parameters of a hash, so an imported account can be told from a
+    rehashed one and from a missing one unless the application evens out the time.
+  - One check takes up to 128 MiB and 1 GiB of memory traffic by default, on one thread. `ForeignPasswordLimits` bounds
+    one check, not their number: the application limits concurrent checks and the attempts per account.
+  - bcrypt reads only 72 bytes of a password. SHA-1 in PBKDF2 needs a policy that accepts it as legacy.
 - **Blind indexes leak equality.** A `BlindIndex` is deterministic per column: whoever reads the index learns which
   rows share a value and how often a value occurs, and may guess common values by their frequency. Truncation trades
   false matches against this leakage; use it only for columns where that is acceptable.
