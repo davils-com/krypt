@@ -176,6 +176,10 @@ kreate {
             rfc(7638) {
                 note = "JWK thumbprints, computed by krypt-jose."
             }
+            rfc(7693) {
+                note = "BLAKE2b: the digest inside Argon2, only for ForeignPasswordVerifier, checked against the " +
+                    "self-test of the RFC."
+            }
             rfc(7748) {
                 note = "X25519 and X448: key agreement and the DHKEM of HPKE."
             }
@@ -183,7 +187,8 @@ kreate {
                 note = "Unencoded payloads of a JWS with the b64 header, signed and verified by krypt-jose."
             }
             rfc(7914) {
-                note = "scrypt: named as an encryption of private keys krypt refuses."
+                note = "scrypt: checked by ForeignPasswordVerifier for hashes of other systems, against the test " +
+                    "vectors of the RFC, never created, and refused as an encryption of private keys."
             }
             rfc(8017) {
                 note = "PKCS #1: RSA-PSS and RSA PKCS #1 signatures, RSA-OAEP and the PKCS #1 key formats."
@@ -250,6 +255,10 @@ kreate {
             rfc(9053) {
                 note = "COSE algorithms: ECDSA, EdDSA, HMAC, AES-GCM, ChaCha20-Poly1305, direct, AES key wrap and " +
                     "ECDH-ES with HKDF and the COSE_KDF_Context in krypt-cose."
+            }
+            rfc(9106) {
+                note = "Argon2: checked by ForeignPasswordVerifier for hashes of other systems, against the test " +
+                    "vectors of the RFC, and never created."
             }
             rfc(9110) {
                 note = "HTTP semantics: the Retry-After field and its HTTP date, read by krypt-acme."
