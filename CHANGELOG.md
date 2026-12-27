@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   krypt's own code, the one exception to its rule against hand-rolled primitives, proven against published vectors, and
   are refused under the `Fips` and `Cnsa2` policies. SECURITY.md states what the application is responsible for.
 
+### Fixed
+
+- **`SecretText.utf8`** left one copy of the text in memory that nobody wiped.
+
 ## 2.0.0 - 2026-12-16
 
 ### Added
