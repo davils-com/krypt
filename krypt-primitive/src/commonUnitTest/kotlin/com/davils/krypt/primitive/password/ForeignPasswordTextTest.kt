@@ -205,6 +205,19 @@ class ForeignPasswordTextTest : FunSpec({
         }
     }
 
+    test("the iterations of PBKDF2 count once for every block of the hash") {
+        val limits = ForeignPasswordLimits(maximumIterations = 4_000)
+        val bounded = ForeignPasswordVerifier(Crypto(), limits)
+        val one = "A".repeat(43)
+        val two = "A".repeat(44)
+        bounded.inspect($$"$pbkdf2-sha256$i=4000,l=32$$$SALT$$$one") shouldBe
+            Outcome.Success(ForeignPasswordFormat.Pbkdf2Sha256)
+        bounded.inspect($$"$pbkdf2-sha256$i=2000,l=33$$$SALT$$$two") shouldBe
+            Outcome.Success(ForeignPasswordFormat.Pbkdf2Sha256)
+        bounded.inspect($$"$pbkdf2-sha256$i=2001,l=33$$$SALT$$$two") shouldBe
+            Outcome.Failure(ForeignPasswordFailure.LimitExceeded)
+    }
+
     test("the passes of Argon2 are bounded on their own") {
         val limits = ForeignPasswordLimits(maximumIterations = 2)
         val bounded = ForeignPasswordVerifier(Crypto(), limits)

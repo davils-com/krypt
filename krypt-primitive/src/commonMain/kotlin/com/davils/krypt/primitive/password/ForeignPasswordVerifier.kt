@@ -36,7 +36,9 @@ import com.davils.krypt.primitive.internal.isWellFormed
  *
  * It reads the formats of [ForeignPasswordFormat] and never creates a hash in any of them. After a
  * [Verification.Valid], the application hashes the password with [PasswordHasher.hash], stores that hash and deletes
- * the foreign one; a foreign hash is never the permanent storage of a password.
+ * the foreign one; a foreign hash is never the permanent storage of a password. The exception is bcrypt with a password
+ * of more than 72 bytes in UTF-8: bcrypt does not check the rest, so a new hash could keep a typing error as the only
+ * right password. Keep the foreign hash then until the user chooses a new password.
  *
  * bcrypt, scrypt and Argon2 are computed by krypt itself, because no platform offers them; this is the only place
  * where krypt implements a primitive. They run on one thread, so a check takes longer than in the system that made the
@@ -94,7 +96,8 @@ public class ForeignPasswordVerifier(
      * `$2y$` are computed alike, without the defects of old implementations.
      *
      * @param password the password. One with an unpaired UTF-16 surrogate is never right, and neither is one with a
-     *   NUL character for bcrypt, whose implementations disagree on it.
+     *   NUL character, except for Argon2: implementations of bcrypt disagree on it, and PBKDF2 and scrypt cannot tell
+     *   a password from the same one with NUL characters at its end.
      * @param encoded the foreign hash.
      * @return [Verification.Valid] if the password is right, [Verification.Invalid] if it is wrong, or why it was not
      *   checked.
@@ -136,7 +139,7 @@ public class ForeignPasswordVerifier(
     }
 
     private fun isReadable(password: SecretText, hash: ForeignHash): Boolean {
-        val isComplete = hash !is ForeignHash.Bcrypt || password.reveal { chars -> Char.MIN_VALUE !in chars }
+        val isComplete = hash is ForeignHash.Argon2 || password.reveal { chars -> Char.MIN_VALUE !in chars }
         return isComplete && isWellFormed(password)
     }
 

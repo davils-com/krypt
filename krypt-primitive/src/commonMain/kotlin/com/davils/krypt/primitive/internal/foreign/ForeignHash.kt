@@ -83,7 +83,9 @@ internal sealed interface ForeignHash {
     ) : ForeignHash {
         override val format: ForeignPasswordFormat get() = function.format
 
-        override fun isWithin(limits: ForeignPasswordLimits): Boolean =
-            iterations <= limits.maximumIterations && content.isWithin(limits)
+        override fun isWithin(limits: ForeignPasswordLimits): Boolean {
+            val blocks = (content.hash.size + function.hashBytes - 1) / function.hashBytes
+            return iterations <= limits.maximumIterations / blocks.coerceAtLeast(1) && content.isWithin(limits)
+        }
     }
 }

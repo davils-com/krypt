@@ -50,8 +50,9 @@ private const val DEFAULT_MAXIMUM_HASH: Int = 128
  * @property maximumWorkKib the most memory scrypt and Argon2 fill in all lanes and passes together, `N * r * p / 8`
  *   and `m * t` in KiB, from 1 to [HARD_MAXIMUM_WORK_KIB]; 1 GiB by default.
  * @property maximumBcryptCost the highest cost of bcrypt, from 4 to [HARD_MAXIMUM_BCRYPT_COST]; 15 by default.
- * @property maximumIterations the most iterations of PBKDF2, which the crypto policy bounds as well, and the most
- *   passes of Argon2, from 1 to [HARD_MAXIMUM_ITERATIONS]; 5,000,000 by default.
+ * @property maximumIterations the most iterations of PBKDF2, counted once for every block of its hash, and the most
+ *   passes of Argon2, from 1 to [HARD_MAXIMUM_ITERATIONS]; 5,000,000 by default. The crypto policy bounds the
+ *   iterations of PBKDF2 as well.
  * @property maximumParallelism the most lanes `p` of scrypt and Argon2, from 1 to [HARD_MAXIMUM_PARALLELISM]; 16 by
  *   default. krypt computes the lanes one after the other.
  * @property saltBytes the sizes of a salt in bytes, within 1 to [HARD_MAXIMUM_SALT_BYTES]; 8 to 64 by default. The salt

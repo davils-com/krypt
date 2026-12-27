@@ -243,7 +243,8 @@ The following are **not** vulnerabilities in krypt:
     rehashed one and from a missing one unless the application evens out the time.
   - One check takes up to 128 MiB and 1 GiB of memory traffic by default, on one thread. `ForeignPasswordLimits` bounds
     one check, not their number: the application limits concurrent checks and the attempts per account.
-  - bcrypt reads only 72 bytes of a password. SHA-1 in PBKDF2 needs a policy that accepts it as legacy.
+  - bcrypt reads only 72 bytes of a password. The application must not rehash a longer one, because its unchecked end
+    may be a typing error, and keeps the foreign hash until the user chooses a new password. SHA-1 in PBKDF2 needs a policy that accepts it as legacy.
 - **Blind indexes leak equality.** A `BlindIndex` is deterministic per column: whoever reads the index learns which
   rows share a value and how often a value occurs, and may guess common values by their frequency. Truncation trades
   false matches against this leakage; use it only for columns where that is acceptable.

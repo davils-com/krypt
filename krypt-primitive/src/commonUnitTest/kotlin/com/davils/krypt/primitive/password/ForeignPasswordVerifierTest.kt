@@ -84,12 +84,14 @@ class ForeignPasswordVerifierTest : FunSpec({
         }
     }
 
-    test("a password with an unpaired surrogate is never right, nor one with a NUL for bcrypt") {
+    test("a password with an unpaired surrogate is never right, nor one with a NUL unless Argon2 tells it apart") {
         val replaced = verifier.verify(SecretText.of("\uD800"), BCRYPT)
         replaced shouldBe Outcome.Success(Verification.Invalid)
         verifier.verify(SecretText.of("U*U"), BCRYPT) shouldBe Outcome.Success(Verification.Valid)
         verifier.verify(SecretText.of("U*U\u0000"), BCRYPT) shouldBe Outcome.Success(Verification.Invalid)
-        verifier.verify(SecretText.of("$PASSWORD\u0000"), ARGON2) shouldBe Outcome.Success(Verification.Invalid)
+        listOf(SCRYPT, PBKDF2, ARGON2).forEach { encoded ->
+            verifier.verify(SecretText.of("$PASSWORD\u0000"), encoded) shouldBe Outcome.Success(Verification.Invalid)
+        }
         verifier.verify(SecretText.of("\uD800"), ARGON2) shouldBe Outcome.Success(Verification.Invalid)
     }
 
