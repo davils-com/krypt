@@ -18,13 +18,13 @@
         },
         {
             "id": "draft:draft-ietf-cose-sphincs-plus",
-            "reviewedOn": "2026-12-16",
-            "note": "Named in SECURITY.md as a reason why JOSE and COSE carry no post-quantum HPKE or SLH-DSA identifiers yet; reviewed 2026-12-16.",
+            "reviewedOn": "2026-12-26",
+            "note": "Revision 13 still only requests its algorithm identifiers from IANA, so krypt-cose and krypt-jose keep refusing SLH-DSA; named in SECURITY.md.",
             "snapshot": {
                 "title": "SLH-DSA for JOSE and COSE",
                 "status": "Active",
-                "revision": "12",
-                "published": "2026-12-15",
+                "revision": "13",
+                "published": "2026-12-20",
                 "withdrawn": false,
                 "replacedBy": [],
                 "updatedBy": [],
@@ -993,6 +993,20 @@
             }
         },
         {
+            "id": "rfc:7693",
+            "reviewedOn": "2026-12-26",
+            "note": "BLAKE2b inside Argon2 for ForeignPasswordVerifier of krypt 2.1.0: appendix A and the self-test of appendix E are checked.",
+            "snapshot": {
+                "title": "The BLAKE2 Cryptographic Hash and Message Authentication Code (MAC)",
+                "status": "INFORMATIONAL",
+                "published": "November 2015",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {}
+            }
+        },
+        {
             "id": "rfc:7748",
             "reviewedOn": "2026-11-22",
             "note": "X25519 and X448: key agreement and the DHKEM of HPKE.",
@@ -1032,8 +1046,8 @@
         },
         {
             "id": "rfc:7914",
-            "reviewedOn": "2026-11-22",
-            "note": "scrypt: named as an encryption of private keys krypt refuses.",
+            "reviewedOn": "2026-12-26",
+            "note": "scrypt: checked by ForeignPasswordVerifier for hashes of other systems, never created, and refused as an encryption of private keys; the vectors of sections 8 to 10 and 12 are checked, except those with an empty salt and with 1 GiB of memory.",
             "snapshot": {
                 "title": "The scrypt Password-Based Key Derivation Function",
                 "status": "INFORMATIONAL",
@@ -1454,8 +1468,8 @@
         },
         {
             "id": "rfc:8949",
-            "reviewedOn": "2026-12-15",
-            "note": "Errata 9408 and 9409 (reported, technical) clarify the extended generic data model and the equivalence of bignums with integers; neither changes the deterministic encoding or the validity rules, and krypt-cose interprets no bignum tags, so the codec is unaffected.",
+            "reviewedOn": "2026-12-26",
+            "note": "Errata 9435 and 9436 (reported, technical) make a big number of tag 2 or 3 the same map key as the integer of its value and state that an empty byte string is zero; krypt-cose interprets no big number, which the KDoc of Cbor now says, and COSE takes no tag as a label.",
             "snapshot": {
                 "title": "Concise Binary Object Representation (CBOR)",
                 "status": "INTERNET STANDARD",
@@ -1466,7 +1480,9 @@
                 "errata": {
                     "8589": "VERIFIED",
                     "9408": "REPORTED",
-                    "9409": "REPORTED"
+                    "9409": "REPORTED",
+                    "9435": "REPORTED",
+                    "9436": "REPORTED"
                 }
             }
         },
@@ -1505,6 +1521,22 @@
                 ],
                 "errata": {
                     "8061": "REPORTED"
+                }
+            }
+        },
+        {
+            "id": "rfc:9106",
+            "reviewedOn": "2026-12-26",
+            "note": "Argon2d, Argon2i and Argon2id: checked by ForeignPasswordVerifier for hashes of other systems, never created; the vectors of section 5 are checked.",
+            "snapshot": {
+                "title": "Argon2 Memory-Hard Function for Password Hashing and Proof-of-Work Applications",
+                "status": "INFORMATIONAL",
+                "published": "September 2021",
+                "withdrawn": false,
+                "replacedBy": [],
+                "updatedBy": [],
+                "errata": {
+                    "7721": "VERIFIED"
                 }
             }
         },

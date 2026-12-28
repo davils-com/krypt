@@ -94,7 +94,7 @@ public class SecretText private constructor(initial: CharArray) {
             index += 1 + (codePoint >= THREE_BYTE_LIMIT).compareTo(false)
             written = encode(codePoint, buffer, written)
         }
-        val result = SecretBytes.copyOf(buffer.copyOf(written))
+        val result = SecretBytes.adopt(buffer.copyOf(written))
         buffer.fill(0)
         return result
     }

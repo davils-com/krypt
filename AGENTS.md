@@ -15,7 +15,7 @@ correctness first.
 |---|---|---|
 | `krypt-core` | `com.davils:krypt-core` | `SecretBytes`, `SecretText`, constant-time comparison, strict hex and Base64, randomness, the algorithm catalogue, the crypto policy and its profiles, byte streams, the audit trail and the event and meter plumbing |
 | `krypt-asn1` | `com.davils:krypt-asn1` | The strict DER reader and writer, object identifiers, times and PEM |
-| `krypt-primitive` | `com.davils:krypt-primitive` | The `Crypto` facade: keys, digests, MACs, HKDF and PBKDF2, AEADs, key wraps, RSA-OAEP, signatures, key agreement, KEMs, HPKE and password hashing over JCA and WebCrypto |
+| `krypt-primitive` | `com.davils:krypt-primitive` | The `Crypto` facade: keys, digests, MACs, HKDF and PBKDF2, AEADs, key wraps, RSA-OAEP, signatures, key agreement, KEMs, HPKE and password hashing over JCA and WebCrypto, and the check of imported password hashes |
 | `krypt-keyset` | `com.davils:krypt-keyset` | Key sets with ids, a primary key, rotation and a lifecycle; their primitives; envelope encryption; key management services; encrypted key sets in a vault |
 | `krypt-stream` | `com.davils:krypt-stream` | The `KRYPT/1` container for bulk data: segmented streaming encryption, random access, several recipients, key commitment, rewrapping, Merkle trees and signed manifests |
 | `krypt-storage` | `com.davils:krypt-storage` | The encrypted blob store with blinded names and rollback detection, field encryption, blind indexes and per-subject keys for shredding by crypto |
@@ -116,7 +116,11 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
   `krypt-testing` only.
 - **No hand-rolled primitives.** Every computation on a secret runs in JCA or WebCrypto. krypt implements only
   encodings and protocols on top: DER, PEM, X.509, CBOR, JOSE, CMS, HKDF over HMAC, HPKE over the KEMs and AEADs,
-  path validation and its container format.
+  path validation and its container format. The one exception is `ForeignPasswordVerifier` of `krypt-primitive`:
+  bcrypt, scrypt and Argon2, with the Blowfish, Salsa20/8 and BLAKE2b beneath them, are written by hand in
+  `internal/foreign`, because no platform offers them and imported accounts need them. That code only checks a password
+  against a hash another system made, never creates a hash, is called by nothing but the verifier, is refused under the
+  FIPS and CNSA 2.0 policies and is proven against published vectors. It is no precedent for another primitive.
 - **Agility with safe defaults.** Every operation asks the `CryptoPolicy` of its environment first, on creation, on
   decoding and on verification: `Modern` by default, `Compatible`, `Cnsa2` and `Fips`, or a policy of its own DSL. It
   bounds RSA sizes, the curves and the iterations of PBKDF2 in both directions.

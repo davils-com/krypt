@@ -21,6 +21,36 @@ final enum class com.davils.krypt.primitive.key/KeyFailure : kotlin/Enum<com.dav
     final fun values(): kotlin/Array<com.davils.krypt.primitive.key/KeyFailure> // com.davils.krypt.primitive.key/KeyFailure.values|values#static(){}[0]
 }
 
+final enum class com.davils.krypt.primitive.password/ForeignPasswordFailure : kotlin/Enum<com.davils.krypt.primitive.password/ForeignPasswordFailure> { // com.davils.krypt.primitive.password/ForeignPasswordFailure|null[0]
+    enum entry LimitExceeded // com.davils.krypt.primitive.password/ForeignPasswordFailure.LimitExceeded|null[0]
+    enum entry Malformed // com.davils.krypt.primitive.password/ForeignPasswordFailure.Malformed|null[0]
+    enum entry Refused // com.davils.krypt.primitive.password/ForeignPasswordFailure.Refused|null[0]
+    enum entry UnknownFormat // com.davils.krypt.primitive.password/ForeignPasswordFailure.UnknownFormat|null[0]
+
+    final val entries // com.davils.krypt.primitive.password/ForeignPasswordFailure.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.krypt.primitive.password/ForeignPasswordFailure> // com.davils.krypt.primitive.password/ForeignPasswordFailure.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.krypt.primitive.password/ForeignPasswordFailure // com.davils.krypt.primitive.password/ForeignPasswordFailure.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.krypt.primitive.password/ForeignPasswordFailure> // com.davils.krypt.primitive.password/ForeignPasswordFailure.values|values#static(){}[0]
+}
+
+final enum class com.davils.krypt.primitive.password/ForeignPasswordFormat : kotlin/Enum<com.davils.krypt.primitive.password/ForeignPasswordFormat> { // com.davils.krypt.primitive.password/ForeignPasswordFormat|null[0]
+    enum entry Argon2d // com.davils.krypt.primitive.password/ForeignPasswordFormat.Argon2d|null[0]
+    enum entry Argon2i // com.davils.krypt.primitive.password/ForeignPasswordFormat.Argon2i|null[0]
+    enum entry Argon2id // com.davils.krypt.primitive.password/ForeignPasswordFormat.Argon2id|null[0]
+    enum entry Bcrypt // com.davils.krypt.primitive.password/ForeignPasswordFormat.Bcrypt|null[0]
+    enum entry Pbkdf2Sha1 // com.davils.krypt.primitive.password/ForeignPasswordFormat.Pbkdf2Sha1|null[0]
+    enum entry Pbkdf2Sha256 // com.davils.krypt.primitive.password/ForeignPasswordFormat.Pbkdf2Sha256|null[0]
+    enum entry Pbkdf2Sha512 // com.davils.krypt.primitive.password/ForeignPasswordFormat.Pbkdf2Sha512|null[0]
+    enum entry Scrypt // com.davils.krypt.primitive.password/ForeignPasswordFormat.Scrypt|null[0]
+
+    final val entries // com.davils.krypt.primitive.password/ForeignPasswordFormat.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.krypt.primitive.password/ForeignPasswordFormat> // com.davils.krypt.primitive.password/ForeignPasswordFormat.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.krypt.primitive.password/ForeignPasswordFormat // com.davils.krypt.primitive.password/ForeignPasswordFormat.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.krypt.primitive.password/ForeignPasswordFormat> // com.davils.krypt.primitive.password/ForeignPasswordFormat.values|values#static(){}[0]
+}
+
 final enum class com.davils.krypt.primitive.password/PasswordVerification : kotlin/Enum<com.davils.krypt.primitive.password/PasswordVerification> { // com.davils.krypt.primitive.password/PasswordVerification|null[0]
     enum entry Invalid // com.davils.krypt.primitive.password/PasswordVerification.Invalid|null[0]
     enum entry Malformed // com.davils.krypt.primitive.password/PasswordVerification.Malformed|null[0]
@@ -301,6 +331,72 @@ final class com.davils.krypt.primitive.key/SecretKey { // com.davils.krypt.primi
 
         final fun of(com.davils.krypt.core/SecretBytes): com.davils.krypt.primitive.key/SecretKey // com.davils.krypt.primitive.key/SecretKey.Companion.of|of(com.davils.krypt.core.SecretBytes){}[0]
     }
+}
+
+final class com.davils.krypt.primitive.password/ForeignPasswordLimits : com.davils.kore.core.validation/Validatable { // com.davils.krypt.primitive.password/ForeignPasswordLimits|null[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin.ranges/IntRange = ..., kotlin.ranges/IntRange = ...) // com.davils.krypt.primitive.password/ForeignPasswordLimits.<init>|<init>(kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.ranges.IntRange;kotlin.ranges.IntRange){}[0]
+
+    final val hashBytes // com.davils.krypt.primitive.password/ForeignPasswordLimits.hashBytes|{}hashBytes[0]
+        final fun <get-hashBytes>(): kotlin.ranges/IntRange // com.davils.krypt.primitive.password/ForeignPasswordLimits.hashBytes.<get-hashBytes>|<get-hashBytes>(){}[0]
+    final val maximumBcryptCost // com.davils.krypt.primitive.password/ForeignPasswordLimits.maximumBcryptCost|{}maximumBcryptCost[0]
+        final fun <get-maximumBcryptCost>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.maximumBcryptCost.<get-maximumBcryptCost>|<get-maximumBcryptCost>(){}[0]
+    final val maximumEncodedLength // com.davils.krypt.primitive.password/ForeignPasswordLimits.maximumEncodedLength|{}maximumEncodedLength[0]
+        final fun <get-maximumEncodedLength>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.maximumEncodedLength.<get-maximumEncodedLength>|<get-maximumEncodedLength>(){}[0]
+    final val maximumIterations // com.davils.krypt.primitive.password/ForeignPasswordLimits.maximumIterations|{}maximumIterations[0]
+        final fun <get-maximumIterations>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.maximumIterations.<get-maximumIterations>|<get-maximumIterations>(){}[0]
+    final val maximumMemoryKib // com.davils.krypt.primitive.password/ForeignPasswordLimits.maximumMemoryKib|{}maximumMemoryKib[0]
+        final fun <get-maximumMemoryKib>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.maximumMemoryKib.<get-maximumMemoryKib>|<get-maximumMemoryKib>(){}[0]
+    final val maximumParallelism // com.davils.krypt.primitive.password/ForeignPasswordLimits.maximumParallelism|{}maximumParallelism[0]
+        final fun <get-maximumParallelism>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.maximumParallelism.<get-maximumParallelism>|<get-maximumParallelism>(){}[0]
+    final val maximumPasswordLength // com.davils.krypt.primitive.password/ForeignPasswordLimits.maximumPasswordLength|{}maximumPasswordLength[0]
+        final fun <get-maximumPasswordLength>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.maximumPasswordLength.<get-maximumPasswordLength>|<get-maximumPasswordLength>(){}[0]
+    final val maximumWorkKib // com.davils.krypt.primitive.password/ForeignPasswordLimits.maximumWorkKib|{}maximumWorkKib[0]
+        final fun <get-maximumWorkKib>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.maximumWorkKib.<get-maximumWorkKib>|<get-maximumWorkKib>(){}[0]
+    final val saltBytes // com.davils.krypt.primitive.password/ForeignPasswordLimits.saltBytes|{}saltBytes[0]
+        final fun <get-saltBytes>(): kotlin.ranges/IntRange // com.davils.krypt.primitive.password/ForeignPasswordLimits.saltBytes.<get-saltBytes>|<get-saltBytes>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.krypt.primitive.password/ForeignPasswordLimits.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.krypt.primitive.password/ForeignPasswordLimits.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.krypt.primitive.password/ForeignPasswordLimits.toString|toString(){}[0]
+
+    final object Companion { // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion|null[0]
+        final const val HARD_MAXIMUM_BCRYPT_COST // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_BCRYPT_COST|{}HARD_MAXIMUM_BCRYPT_COST[0]
+            final fun <get-HARD_MAXIMUM_BCRYPT_COST>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_BCRYPT_COST.<get-HARD_MAXIMUM_BCRYPT_COST>|<get-HARD_MAXIMUM_BCRYPT_COST>(){}[0]
+        final const val HARD_MAXIMUM_ENCODED_LENGTH // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_ENCODED_LENGTH|{}HARD_MAXIMUM_ENCODED_LENGTH[0]
+            final fun <get-HARD_MAXIMUM_ENCODED_LENGTH>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_ENCODED_LENGTH.<get-HARD_MAXIMUM_ENCODED_LENGTH>|<get-HARD_MAXIMUM_ENCODED_LENGTH>(){}[0]
+        final const val HARD_MAXIMUM_HASH_BYTES // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_HASH_BYTES|{}HARD_MAXIMUM_HASH_BYTES[0]
+            final fun <get-HARD_MAXIMUM_HASH_BYTES>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_HASH_BYTES.<get-HARD_MAXIMUM_HASH_BYTES>|<get-HARD_MAXIMUM_HASH_BYTES>(){}[0]
+        final const val HARD_MAXIMUM_ITERATIONS // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_ITERATIONS|{}HARD_MAXIMUM_ITERATIONS[0]
+            final fun <get-HARD_MAXIMUM_ITERATIONS>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_ITERATIONS.<get-HARD_MAXIMUM_ITERATIONS>|<get-HARD_MAXIMUM_ITERATIONS>(){}[0]
+        final const val HARD_MAXIMUM_MEMORY_KIB // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_MEMORY_KIB|{}HARD_MAXIMUM_MEMORY_KIB[0]
+            final fun <get-HARD_MAXIMUM_MEMORY_KIB>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_MEMORY_KIB.<get-HARD_MAXIMUM_MEMORY_KIB>|<get-HARD_MAXIMUM_MEMORY_KIB>(){}[0]
+        final const val HARD_MAXIMUM_PARALLELISM // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_PARALLELISM|{}HARD_MAXIMUM_PARALLELISM[0]
+            final fun <get-HARD_MAXIMUM_PARALLELISM>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_PARALLELISM.<get-HARD_MAXIMUM_PARALLELISM>|<get-HARD_MAXIMUM_PARALLELISM>(){}[0]
+        final const val HARD_MAXIMUM_PASSWORD_LENGTH // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_PASSWORD_LENGTH|{}HARD_MAXIMUM_PASSWORD_LENGTH[0]
+            final fun <get-HARD_MAXIMUM_PASSWORD_LENGTH>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_PASSWORD_LENGTH.<get-HARD_MAXIMUM_PASSWORD_LENGTH>|<get-HARD_MAXIMUM_PASSWORD_LENGTH>(){}[0]
+        final const val HARD_MAXIMUM_SALT_BYTES // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_SALT_BYTES|{}HARD_MAXIMUM_SALT_BYTES[0]
+            final fun <get-HARD_MAXIMUM_SALT_BYTES>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_SALT_BYTES.<get-HARD_MAXIMUM_SALT_BYTES>|<get-HARD_MAXIMUM_SALT_BYTES>(){}[0]
+        final const val HARD_MAXIMUM_WORK_KIB // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_WORK_KIB|{}HARD_MAXIMUM_WORK_KIB[0]
+            final fun <get-HARD_MAXIMUM_WORK_KIB>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MAXIMUM_WORK_KIB.<get-HARD_MAXIMUM_WORK_KIB>|<get-HARD_MAXIMUM_WORK_KIB>(){}[0]
+        final const val HARD_MINIMUM_BCRYPT_COST // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MINIMUM_BCRYPT_COST|{}HARD_MINIMUM_BCRYPT_COST[0]
+            final fun <get-HARD_MINIMUM_BCRYPT_COST>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MINIMUM_BCRYPT_COST.<get-HARD_MINIMUM_BCRYPT_COST>|<get-HARD_MINIMUM_BCRYPT_COST>(){}[0]
+        final const val HARD_MINIMUM_HASH_BYTES // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MINIMUM_HASH_BYTES|{}HARD_MINIMUM_HASH_BYTES[0]
+            final fun <get-HARD_MINIMUM_HASH_BYTES>(): kotlin/Int // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.HARD_MINIMUM_HASH_BYTES.<get-HARD_MINIMUM_HASH_BYTES>|<get-HARD_MINIMUM_HASH_BYTES>(){}[0]
+
+        final val Default // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.Default|{}Default[0]
+            final fun <get-Default>(): com.davils.krypt.primitive.password/ForeignPasswordLimits // com.davils.krypt.primitive.password/ForeignPasswordLimits.Companion.Default.<get-Default>|<get-Default>(){}[0]
+    }
+}
+
+final class com.davils.krypt.primitive.password/ForeignPasswordVerifier { // com.davils.krypt.primitive.password/ForeignPasswordVerifier|null[0]
+    constructor <init>(com.davils.krypt.primitive/Crypto, com.davils.krypt.primitive.password/ForeignPasswordLimits = ...) // com.davils.krypt.primitive.password/ForeignPasswordVerifier.<init>|<init>(com.davils.krypt.primitive.Crypto;com.davils.krypt.primitive.password.ForeignPasswordLimits){}[0]
+
+    final val limits // com.davils.krypt.primitive.password/ForeignPasswordVerifier.limits|{}limits[0]
+        final fun <get-limits>(): com.davils.krypt.primitive.password/ForeignPasswordLimits // com.davils.krypt.primitive.password/ForeignPasswordVerifier.limits.<get-limits>|<get-limits>(){}[0]
+
+    final fun inspect(kotlin/String): com.davils.kore.core.outcome/Outcome<com.davils.krypt.primitive.password/ForeignPasswordFormat, com.davils.krypt.primitive.password/ForeignPasswordFailure> // com.davils.krypt.primitive.password/ForeignPasswordVerifier.inspect|inspect(kotlin.String){}[0]
+    final suspend fun verify(com.davils.krypt.core/SecretText, kotlin/String): com.davils.kore.core.outcome/Outcome<com.davils.krypt.primitive/Verification, com.davils.krypt.primitive.password/ForeignPasswordFailure> // com.davils.krypt.primitive.password/ForeignPasswordVerifier.verify|verify(com.davils.krypt.core.SecretText;kotlin.String){}[0]
 }
 
 final class com.davils.krypt.primitive.password/PasswordHasher { // com.davils.krypt.primitive.password/PasswordHasher|null[0]
