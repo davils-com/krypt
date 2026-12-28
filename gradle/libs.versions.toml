@@ -1,11 +1,11 @@
 [versions]
 kotlin = "2.5.0"
-kreate = "5.12.0"
+kreate = "5.12.1"
 kore = "3.4.1"
 konfetti = "2.1.1"
 kollect = "3.0.0"
 kontinuity = "3.0.0"
-konnect = "2.0.0"
+konnect = "2.1.0"
 coroutines = "1.11.0"
 kotlinx-io = "0.9.3"
 atomicfu = "0.33.0"
