@@ -313,6 +313,73 @@ public final class com/davils/krypt/primitive/key/SecretKey$Companion {
 	public final fun of (Lcom/davils/krypt/core/SecretBytes;)Lcom/davils/krypt/primitive/key/SecretKey;
 }
 
+public final class com/davils/krypt/primitive/password/ForeignPasswordFailure : java/lang/Enum {
+	public static final field LimitExceeded Lcom/davils/krypt/primitive/password/ForeignPasswordFailure;
+	public static final field Malformed Lcom/davils/krypt/primitive/password/ForeignPasswordFailure;
+	public static final field Refused Lcom/davils/krypt/primitive/password/ForeignPasswordFailure;
+	public static final field UnknownFormat Lcom/davils/krypt/primitive/password/ForeignPasswordFailure;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/krypt/primitive/password/ForeignPasswordFailure;
+	public static fun values ()[Lcom/davils/krypt/primitive/password/ForeignPasswordFailure;
+}
+
+public final class com/davils/krypt/primitive/password/ForeignPasswordFormat : java/lang/Enum {
+	public static final field Argon2d Lcom/davils/krypt/primitive/password/ForeignPasswordFormat;
+	public static final field Argon2i Lcom/davils/krypt/primitive/password/ForeignPasswordFormat;
+	public static final field Argon2id Lcom/davils/krypt/primitive/password/ForeignPasswordFormat;
+	public static final field Bcrypt Lcom/davils/krypt/primitive/password/ForeignPasswordFormat;
+	public static final field Pbkdf2Sha1 Lcom/davils/krypt/primitive/password/ForeignPasswordFormat;
+	public static final field Pbkdf2Sha256 Lcom/davils/krypt/primitive/password/ForeignPasswordFormat;
+	public static final field Pbkdf2Sha512 Lcom/davils/krypt/primitive/password/ForeignPasswordFormat;
+	public static final field Scrypt Lcom/davils/krypt/primitive/password/ForeignPasswordFormat;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/krypt/primitive/password/ForeignPasswordFormat;
+	public static fun values ()[Lcom/davils/krypt/primitive/password/ForeignPasswordFormat;
+}
+
+public final class com/davils/krypt/primitive/password/ForeignPasswordLimits : com/davils/kore/core/validation/Validatable {
+	public static final field Companion Lcom/davils/krypt/primitive/password/ForeignPasswordLimits$Companion;
+	public static final field HARD_MAXIMUM_BCRYPT_COST I
+	public static final field HARD_MAXIMUM_ENCODED_LENGTH I
+	public static final field HARD_MAXIMUM_HASH_BYTES I
+	public static final field HARD_MAXIMUM_ITERATIONS I
+	public static final field HARD_MAXIMUM_MEMORY_KIB I
+	public static final field HARD_MAXIMUM_PARALLELISM I
+	public static final field HARD_MAXIMUM_PASSWORD_LENGTH I
+	public static final field HARD_MAXIMUM_SALT_BYTES I
+	public static final field HARD_MAXIMUM_WORK_KIB I
+	public static final field HARD_MINIMUM_BCRYPT_COST I
+	public static final field HARD_MINIMUM_HASH_BYTES I
+	public fun <init> ()V
+	public fun <init> (IIIIIIILkotlin/ranges/IntRange;Lkotlin/ranges/IntRange;)V
+	public synthetic fun <init> (IIIIIIILkotlin/ranges/IntRange;Lkotlin/ranges/IntRange;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getHashBytes ()Lkotlin/ranges/IntRange;
+	public final fun getMaximumBcryptCost ()I
+	public final fun getMaximumEncodedLength ()I
+	public final fun getMaximumIterations ()I
+	public final fun getMaximumMemoryKib ()I
+	public final fun getMaximumParallelism ()I
+	public final fun getMaximumPasswordLength ()I
+	public final fun getMaximumWorkKib ()I
+	public final fun getSaltBytes ()Lkotlin/ranges/IntRange;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/krypt/primitive/password/ForeignPasswordLimits$Companion {
+	public final fun getDefault ()Lcom/davils/krypt/primitive/password/ForeignPasswordLimits;
+}
+
+public final class com/davils/krypt/primitive/password/ForeignPasswordVerifier {
+	public fun <init> (Lcom/davils/krypt/primitive/Crypto;Lcom/davils/krypt/primitive/password/ForeignPasswordLimits;)V
+	public synthetic fun <init> (Lcom/davils/krypt/primitive/Crypto;Lcom/davils/krypt/primitive/password/ForeignPasswordLimits;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getLimits ()Lcom/davils/krypt/primitive/password/ForeignPasswordLimits;
+	public final fun inspect (Ljava/lang/String;)Lcom/davils/kore/core/outcome/Outcome;
+	public final fun verify (Lcom/davils/krypt/core/SecretText;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class com/davils/krypt/primitive/password/PasswordHasher {
 	public final fun hash (Lcom/davils/krypt/core/SecretText;Lcom/davils/krypt/core/algorithm/KdfAlgorithm;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public static synthetic fun hash$default (Lcom/davils/krypt/primitive/password/PasswordHasher;Lcom/davils/krypt/core/SecretText;Lcom/davils/krypt/core/algorithm/KdfAlgorithm;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;

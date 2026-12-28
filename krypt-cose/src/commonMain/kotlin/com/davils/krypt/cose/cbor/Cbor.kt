@@ -30,6 +30,10 @@ import kotlinx.io.bytestring.ByteString
  * valid UTF-8 and everything beyond its [CborLimits]; in [CborMode.Deterministic], the default, it also refuses every
  * encoding that is not deterministic. The codec holds no state and is safe to use from several threads.
  *
+ * The codec reads a big number of tag 2 or 3 as a tagged item and never as an integer, so it does not notice that a
+ * map has the same number as a key twice, once as an integer and once as a big number. An application that accepts big
+ * numbers as keys checks that itself; the headers and keys of COSE and the claims of a CWT never take a tag as a key.
+ *
  * @since 1.0.0
  */
 public object Cbor {
