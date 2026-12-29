@@ -1,15 +1,15 @@
 [versions]
 kotlin = "2.5.0"
-kreate = "5.12.1"
-kore = "3.4.1"
-konfetti = "2.1.1"
-kollect = "3.0.0"
-kontinuity = "3.0.0"
-konnect = "2.1.0"
+kreate = "5.12.2"
+kore = "3.5.0"
+konfetti = "2.1.2"
+kollect = "3.1.0"
+kontinuity = "3.1.0"
+konnect = "2.3.0"
 coroutines = "1.11.0"
 kotlinx-io = "0.9.3"
 atomicfu = "0.33.0"
-jetbrains-annotations = "26.1.0"
+jetbrains-annotations = "23.0.0"
 
 # benchmark runtime, read by krypt.benchmark through findVersion; released together with the
 # kotlinx-benchmark plugin that Kreate brings along
@@ -24,11 +24,11 @@ tooling-jackson = "2.23.1"
 #noinspection UnusedVersionCatalogEntry
 tooling-bouncycastle = "1.87"
 #noinspection UnusedVersionCatalogEntry
-tooling-opentelemetry = "1.69.0"
+tooling-opentelemetry = "1.69.1"
 #noinspection UnusedVersionCatalogEntry
 tooling-guava = "33.8.0-jre"
 #noinspection UnusedVersionCatalogEntry
-tooling-lz4 = "1.16.0"
+tooling-lz4 = "1.17.1"
 
 [libraries]
 # kore

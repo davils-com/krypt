@@ -57,7 +57,7 @@ comments:
     active: true
   DocumentationOverPrivateProperty:
     active: true
-  # Detekt 2.0.0-alpha.6 reads the template inline only; kreateLicenseHeaderCheck covers the files Detekt never reads.
+  # Detekt reads the template inline only; kreateLicenseHeaderCheck covers the files Detekt never reads.
   AbsentOrWrongFileLicense:
     active: true
     licenseTemplateIsRegex: false
@@ -107,7 +107,7 @@ ktlint:
     active: false
 
 coroutines:
-  # The rule asks exceptions with fields to implement CopyableThrowable, an experimental API of kotlinx-coroutines,
+  # The rule asks exceptions with fields to implement StackTraceRecoverable, an experimental API of kotlinx-coroutines,
   # and AGENTS.md keeps experimental API out of every public signature. The fields carry the typed failure.
   MissingStackTraceRecoverable:
     active: false
