@@ -62,13 +62,39 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation(platform("com.davils:krypt-bom:2.1.0"))
+    implementation(platform("com.davils:krypt-bom:2.1.1"))
     implementation("com.davils:krypt-primitive")
     testImplementation("com.davils:krypt-testing")
 }
 ```
 
-A Maven build names the JVM artifacts directly, such as `com.davils:krypt-primitive-jvm`.
+A Maven build names the JVM artifacts directly, such as `com.davils:krypt-primitive-jvm`, and takes their version from the
+bill of materials. `krypt-tls` is a library for the JVM only and has no suffix:
+
+```xml
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>com.davils</groupId>
+            <artifactId>krypt-bom</artifactId>
+            <version>2.1.1</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependencies>
+    <dependency>
+        <groupId>com.davils</groupId>
+        <artifactId>krypt-primitive-jvm</artifactId>
+    </dependency>
+    <dependency>
+        <groupId>com.davils</groupId>
+        <artifactId>krypt-tls</artifactId>
+    </dependency>
+</dependencies>
+```
 
 ## A short tour
 

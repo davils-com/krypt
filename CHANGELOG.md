@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.1.1 - 2026-12-29
+
+### Changed
+
+- **krypt builds on Kore 3.5.0, konfetti 2.1.2, kollect 3.1.0, kontinuity 3.1.0, konnect 2.3.0, Kreate 5.12.2 and the
+  pipeline of kotlin-workflow 2.2.0.** The JVM variants of every module now declare `org.gradle.jvm.version` 25, so
+  Gradle refuses krypt on an older JDK when it resolves the dependencies and not at run time. The API and the behaviour
+  of krypt are unchanged.
+
+### Fixed
+
+- **`krypt-bom` manages the `-jvm` artifact of every multiplatform module**, such as `com.davils:krypt-primitive-jvm`,
+  so a Maven build that imports it needs no version of its own for them.
+- `SECURITY.md` names the supported versions.
+
 ## 2.1.0 - 2026-12-28
 
 ### Added
