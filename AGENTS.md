@@ -31,7 +31,7 @@ correctness first.
 | `krypt-acme` | `com.davils:krypt-acme` | The client logic of ACME by RFC 8555 over a transport of the application: the directory, nonces, accounts with external account binding and key rollover, orders, the `http-01`, `dns-01` and `tls-alpn-01` challenges, finalization, alternate chains, revocation, problem documents and renewal information |
 | `krypt-tls` | `com.davils:krypt-tls` | TLS over JSSE, for the JVM only: the `tls { }` DSL, contexts, engines and socket factories, rotating key and trust managers on the path validation of krypt, revocation, Certificate Transparency, mutual TLS with a peer policy and hot reload of material |
 | `krypt-testing` | `com.davils:krypt-testing` | Test support: deterministic and replayed randomness, audit logs, test environments and an in-memory ACME server |
-| `krypt-bom` | `com.davils:krypt-bom` | The bill of materials of every module |
+| `krypt-bom` | `com.davils:krypt-bom` | The bill of materials: one version for every module and its `-jvm` artifact for Maven; `kryptBomCheck` compares the POM with the modules |
 | `krypt-benchmark` | - | JMH throughput benchmarks of the container, the blob store, field encryption, blind indexes and the raw primitives beneath them, for the JVM; never published |
 | `build-logic` | - | One convention plugin per concern, composed by `krypt.kotlin-library` for a library module, `krypt.jvm-library` for a module only the JVM offers, `krypt.bom` for the BOM, `krypt.benchmark` for the benchmark module and `krypt.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
@@ -173,8 +173,8 @@ passwords, names and every field of every protocol message.
   on the published modules through `benchmarksImplementation`. It is never published and has no API dump, no BOM
   entry and no release entry. `check` compiles the benchmarks and runs Detekt over them, but never runs JMH; the
   commands that do are in `CONTRIBUTING.md`.
-- `build-logic` holds no Kotlin classes, no tasks and no Gradle API calls beyond reading the version catalog. Every
-  plugin configures one concern and applies `krypt.base`:
+- `build-logic` holds no Kotlin classes, no tasks and no Gradle API calls beyond reading the version catalog, with one
+  exception: `BomCheck`, the task behind `kryptBomCheck`. Every plugin configures one concern and applies `krypt.base`:
 
   | Plugin | Configures |
   |---|---|

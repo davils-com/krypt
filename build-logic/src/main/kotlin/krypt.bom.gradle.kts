@@ -21,3 +21,24 @@ plugins {
     id("krypt.git-hooks")
     id("krypt.publish")
 }
+
+val jvmSuffix = "-jvm"
+val notManaged: Set<String> = setOf(name, "krypt-benchmark")
+val jvmOnly: Set<String> = setOf("krypt-tls")
+val moduleNames: List<String> = rootProject.subprojects.map { module -> module.name } - notManaged
+val jvmArtifacts: List<String> = (moduleNames - jvmOnly).map { module -> module + jvmSuffix }
+
+afterEvaluate {
+    jvmArtifacts.forEach { artifact -> dependencies.constraints.add("api", "$group:$artifact:$version") }
+}
+
+val bomCheck: TaskProvider<BomCheck> = tasks.register<BomCheck>("kryptBomCheck") {
+    val pom = tasks.named<GenerateMavenPom>("generatePomFileForMavenPublication")
+    pomFile = layout.file(pom.map { task -> task.destination })
+    expected = moduleNames + jvmArtifacts
+    dependsOn(pom)
+}
+
+tasks.named("check") {
+    dependsOn(bomCheck)
+}
